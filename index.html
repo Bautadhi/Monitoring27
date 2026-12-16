@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monitoring Pending TSM</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230ea5e9'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='white'%3ETSM%3C/text%3E%3C/svg%3E" />
   <style>
 :root {
   --bg: #f6f8fb;
@@ -5368,18 +5369,18 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     prevPendingTotal: null,
     pendingDeltaText: "",
     gsheetConfig: {
-      gas_url: "",
-      master_spreadsheet_url: "",
-      liburnas_gas_url: "https://script.google.com/macros/s/AKfycbz-wo9BYvzzmaFbP1CLC_Q9hoPbT4fVctbZ1v5O7EUsvP_JmEKyHSzTaGLzbsgktODP/exec",
-      liburnas_read_url: "",
-      wip_comp_gas_url: "",
-      wip_comp_read_url: "",
-      absensi_gas_url: "https://script.google.com/macros/s/AKfycbySXCBkTDEGfJADsgTK5y2IhwZ5p94NpvUh8VgJ6b3E7pPGItzV4DlwdIAUHyQ-Z7DO/exec".replace("AKfycbySXCBkTDEGfJADsgTK5y2IhwZ5p94NpvUh8VgJ6b3E7pPGItzV4DlwdIAUHyQ-Z7DO", "AKfycbxK5brGPNoUY0bfeEOvh2n0BCEqKkoGTLLpJLTdZdeVk9rplxGCdXYJF7ufKATB1t2d"),
-      absensi_read_url: "",
-      no_surat_gas_url: "",
-      no_surat_read_url: "",
-      wa_gas_url: "",
-      wa_read_url: "",
+      gas_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
+      master_spreadsheet_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
+      liburnas_gas_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
+      liburnas_read_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
+      wip_comp_gas_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
+      wip_comp_read_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
+      absensi_gas_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
+      absensi_read_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
+      no_surat_gas_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
+      no_surat_read_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
+      wa_gas_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
+      wa_read_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
       rekap_pdf_gas_url: "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec",
       rekap_pdf_sheet_id: "1ApCUWcIiwDfpT4mO5f62lXzvo8rX3dFEbHvq_L_3ZRs",
     },
@@ -5886,6 +5887,14 @@ function doPost(e) {
     } catch { return false; }
   }
 
+  function _isStaticWebHost() {
+    try {
+      if (typeof window !== "undefined" && window.__SIMULATE_STATIC_WEB_HOST__) return true;
+      const h = String(window.location?.hostname || "").toLowerCase();
+      return h === "github.io" || h.endsWith(".github.io") || h.endsWith(".pages.dev") || h.endsWith(".netlify.app") || h.endsWith(".vercel.app") || h.endsWith(".web.app") || h.endsWith(".firebaseapp.com");
+    } catch { return false; }
+  }
+
   function _isExternalGoogleUrl(url) {
     const s = String(url || "").trim();
     return /^https?:\/\/([^/]*\.)?(script\.google\.com|script\.googleusercontent\.com|docs\.google\.com|drive\.google\.com)(?:\/|$|\?)/i.test(s);
@@ -6227,6 +6236,13 @@ function doPost(e) {
     const savedGcfg = await idbGet("kv", "gsheetConfig", null);
     if (savedGcfg && typeof savedGcfg === "object") {
       mem.gsheetConfig = { ...mem.gsheetConfig, ...savedGcfg };
+      const unifiedGas = DEFAULT_REKAP_PDF_GAS_LOCAL;
+      const isLegacyDoPostOnly = (u) => /AKfycbz-wo9BYvzzmaFbP1CLC_Q9hoPbT4fVctbZ1v5O7EUsvP_JmEKyHSzTaGLzbsgktODP|AKfycbxK5brGPNoUY0bfeEOvh2n0BCEqKkoGTLLpJLTdZdeVk9rplxGCdXYJF7ufKATB1t2d/.test(String(u || ""));
+      for (const k of ["gas_url", "master_spreadsheet_url", "liburnas_gas_url", "liburnas_read_url", "wip_comp_gas_url", "wip_comp_read_url", "absensi_gas_url", "absensi_read_url", "no_surat_gas_url", "no_surat_read_url", "wa_gas_url", "wa_read_url", "rekap_pdf_gas_url"]) {
+        if (!_s(mem.gsheetConfig[k]) || isLegacyDoPostOnly(mem.gsheetConfig[k])) {
+          mem.gsheetConfig[k] = unifiedGas;
+        }
+      }
     }
     mem.wipCompUpdte = (await idbGet("kv", "wipCompUpdte", {})) || {};
     mem.absensiState = await idbGet("kv", "absensiState", null);
@@ -11140,6 +11156,7 @@ function doPost(e) {
   async function detectBackend() {
     if (window.location.protocol === "file:") return false;
     if (_isPolytronSitesHost()) return false;
+    if (_isStaticWebHost()) return false;
     const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
     const timeoutMs = isLocalHost ? 8000 : 1800;
     try {
