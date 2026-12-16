@@ -3354,6 +3354,121 @@ table.clean-table thead th.col-map {
   border: 1px solid #cbd5e1;
 }
 
+/* Modal Pengaturan Kode EV */
+#modalOutputEvRules .modal,
+#modalOutputEvRules .btn,
+#modalOutputEvRules .icon-btn,
+#modalOutputEvRules input {
+  border-radius: 3px;
+}
+.ev-rule-info {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 3px;
+  padding: 9px 11px;
+  font-size: 12px;
+  color: #115e59;
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+.ev-rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ev-rule-row {
+  display: grid;
+  grid-template-columns: 64px 96px 140px 1fr;
+  gap: 8px;
+  align-items: end;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  background: #f8fafc;
+}
+@media (max-width: 600px) {
+  .ev-rule-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.ev-lvl-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.ev-lvl-badge.l1 { background: #0f766e; }
+.ev-lvl-badge.l2 { background: #0369a1; }
+.ev-lvl-badge.l3 { background: #7c3aed; }
+.ev-rule-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ev-rule-field label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+}
+.ev-rule-field input {
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  background: #ffffff;
+}
+.ev-rule-prev {
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+  padding-bottom: 6px;
+}
+.ev-rule-test-box {
+  border: 1px dashed #94a3b8;
+  border-radius: 3px;
+  padding: 8px 10px;
+  background: #ffffff;
+  margin-bottom: 12px;
+}
+.ev-rule-test-box label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 4px;
+}
+.ev-rule-test-box input {
+  width: 100%;
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 12px;
+  color: #0f172a;
+  background: #f8fafc;
+}
+.ev-test-res {
+  margin-top: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.ev-test-res.ok { color: #059669; }
+.ev-test-res.fb { color: #64748b; }
+.ev-rule-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 
 
 
@@ -4285,6 +4400,20 @@ table.clean-table thead th.col-map {
       <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalOutputHarianDetail')">✕</button>
     </div>
     <div id="outputHarianDetailBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- MODAL: PENGATURAN KODE LEVEL EV (KOLOM RESOLUSI) -->
+<div id="modalOutputEvRules" class="modal-backdrop" onclick="if(event.target===this) closeModalWithBack('modalOutputEvRules')">
+  <div class="modal modal-lg" style="max-width:600px;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalOutputEvRules')">← Kembali</button>
+        <span>⚙ Pengaturan Kode Level EV (Kolom RESOLUSI)</span>
+      </div>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalOutputEvRules')">✕</button>
+    </div>
+    <div id="outputEvRulesBody" class="modal-body"></div>
   </div>
 </div>
 
@@ -5748,6 +5877,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     absensiState: null,
     outputJobOverrides: {},
     outputIncludeBatal: false,
+    outputEvRules: { l1: { digits: 1, code: "1" }, l2: { digits: 1, code: "2" }, l3: { digits: 1, code: "3" } },
     pdfFolderConfig: null,
     pdfDirHandles: {},
     _model: null,
@@ -5891,6 +6021,50 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     return tokens.some((tok) => tok === siteUp);
   }
 
+  const DEFAULT_EV_RULES_LOCAL = {
+    l1: { digits: 1, code: "1" },
+    l2: { digits: 1, code: "2" },
+    l3: { digits: 1, code: "3" },
+  };
+
+  function normalizeEvRulesLocal(raw) {
+    const src = (raw && typeof raw === "object") ? raw : {};
+    const out = {};
+    for (const k of ["l1", "l2", "l3"]) {
+      const df = DEFAULT_EV_RULES_LOCAL[k];
+      const it = (src[k] && typeof src[k] === "object") ? src[k] : {};
+      let d = parseInt(it.digits != null ? it.digits : df.digits, 10);
+      if (!Number.isFinite(d)) d = df.digits;
+      d = Math.max(1, Math.min(20, d));
+      const c = String(it.code != null ? it.code : df.code).trim().toUpperCase();
+      out[k] = { digits: d, code: c };
+    }
+    return out;
+  }
+
+  function classifyEvLevelLocal(resolutionRaw, rulesRaw) {
+    const rules = normalizeEvRulesLocal(rulesRaw);
+    const isDef = ["l1", "l2", "l3"].every((k) => rules[k].digits === DEFAULT_EV_RULES_LOCAL[k].digits && rules[k].code === DEFAULT_EV_RULES_LOCAL[k].code);
+    const resUp = _s(resolutionRaw).toUpperCase();
+    if (!resUp) return 1;
+    if (isDef && resUp.startsWith("1,5")) return 2;
+    const ordered = [
+      [1, "l1"],
+      [2, "l2"],
+      [3, "l3"],
+    ].sort((a, b) => rules[b[1]].digits - rules[a[1]].digits);
+    for (const [lvl, key] of ordered) {
+      const r = rules[key];
+      if (!r.code) continue;
+      const head = resUp.slice(0, r.digits).trim();
+      for (const tok of r.code.split(/[;|/]+/)) {
+        const t = tok.trim().toUpperCase();
+        if (t && head === t) return lvl;
+      }
+    }
+    return 1;
+  }
+
   function computeOutputInsentifLocal(reqMonthStr = "", incBatalOverride = null) {
     const today = new Date();
     const curSite = _u(mem.siteCode || "TSM") || "TSM";
@@ -5921,7 +6095,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     const counts = new Map();
     for (const rec of (mem.records || [])) {
       if (!rowMatchesSiteLocal(rec, curSite)) continue;
-      if (!incBatal && isCanceledRow(rec)) continue;
+      if (!incBatal && isStatusBatalRec(rec)) continue;
       const dtDone = parseDateObj(rec.tglCompleteStr || rec.tglBeresStr);
       if (!dtDone) continue;
       const bDone = fmtMMMYY(dtDone).toUpperCase();
@@ -5933,11 +6107,12 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
       if (!counts.has(tName)) counts.set(tName, { in: 0, out: 0, ac: 0, ev_l1: 0, ev_l2: 0, ev_l3: 0 });
       const b = counts.get(tName);
       const kat = classifyProductCategory(rec.partDemand || rec.extDemand);
-      const resStr = _s(rec.resolution);
+      const evRules = normalizeEvRulesLocal(mem.outputEvRules);
       if (kat === "AC") b.ac++;
       else if (kat === "EV") {
-        if (resStr.startsWith("1,5") || resStr.startsWith("2")) b.ev_l2++;
-        else if (resStr.startsWith("3")) b.ev_l3++;
+        const evLvl = classifyEvLevelLocal(rec.resolution, evRules);
+        if (evLvl === 2) b.ev_l2++;
+        else if (evLvl === 3) b.ev_l3++;
         else b.ev_l1++;
       } else if (_u(rec.confirmStok) === "CONFIRMED") b.in++;
       else b.out++;
@@ -6003,6 +6178,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
       current_month: curMonth,
       months: availMonths,
       include_batal: incBatal,
+      ev_rules: normalizeEvRulesLocal(mem.outputEvRules),
       rows,
       totals: { in_cnt: totIn, out_cnt: totOut, ac_cnt: totAc, ev_l1: totL1, ev_l2: totL2, ev_l3: totL3, total_unit: totUnit, konversi: totKonv, insentif: totIns },
       tiers_in: TIERS_MULTI_IN_LOCAL,
@@ -6683,6 +6859,7 @@ function doPost(e) {
       ["absensiState", mem.absensiState],
       ["outputJobOverrides", mem.outputJobOverrides || {}],
       ["outputIncludeBatal", !!mem.outputIncludeBatal],
+      ["outputEvRules", normalizeEvRulesLocal(mem.outputEvRules)],
       ["pdfFolderConfig", mem.pdfFolderConfig || null],
     ]);
     try { localStorage.setItem("tsm_site_code", mem.siteCode || "TSM"); } catch {}
@@ -6736,6 +6913,7 @@ function doPost(e) {
     ensureLocalAbsensiState();
     mem.outputJobOverrides = (await idbGet("kv", "outputJobOverrides", {})) || {};
     mem.outputIncludeBatal = !!(await idbGet("kv", "outputIncludeBatal", false));
+    mem.outputEvRules = normalizeEvRulesLocal(await idbGet("kv", "outputEvRules", null));
     mem.pdfFolderConfig = await idbGet("kv", "pdfFolderConfig", null);
     mem.pdfDirHandles = (await idbGet("kv", "pdfDirHandles", {})) || {};
     ensureLocalPdfConfig();
@@ -10563,6 +10741,16 @@ function doPost(e) {
       };
     }
 
+    if (p === "/api/output_insentif/ev_rules") {
+      mem.outputEvRules = normalizeEvRulesLocal(body.ev_rules);
+      await idbSet("kv", "outputEvRules", mem.outputEvRules);
+      return {
+        ok: true,
+        ev_rules: mem.outputEvRules,
+        report: computeOutputInsentifLocal(body.month || "", mem.outputIncludeBatal),
+      };
+    }
+
     if (p === "/api/output_insentif/send_wa") {
       const rep = computeOutputInsentifLocal(body.month || "");
       const wc = ensureLocalWaConfig();
@@ -13028,7 +13216,7 @@ async function openWaView(pushHist = true, bypassPsw = false) {
   await _runWithLoader("Memuat MENU WA...", () => loadWaView(), pushHist ? 150 : 0);
 }
 
-const _POPUP_BACK_IDS = ["modalRowDetail", "modalSlaBreakdown", "modalSlaDetail", "modalLiburnas", "modalWipCompUpdte", "modalGsheetConfig", "modalPrintConfirm", "modalPswGate", "modalOutputHarian", "modalOutputHarianDetail"];
+const _POPUP_BACK_IDS = ["modalRowDetail", "modalSlaBreakdown", "modalSlaDetail", "modalLiburnas", "modalWipCompUpdte", "modalGsheetConfig", "modalPrintConfirm", "modalPswGate", "modalOutputHarian", "modalOutputHarianDetail", "modalOutputEvRules"];
 
 function _syncPopupsWithHistoryState(st) {
   const modalId = st && st.modal ? st.modal : null;
@@ -19675,6 +19863,7 @@ const outputInsentifState = {
   current_month: "",
   months: [],
   include_batal: false,
+  ev_rules: { l1: { digits: 1, code: "1" }, l2: { digits: 1, code: "2" }, l3: { digits: 1, code: "3" } },
   rows: [],
   totals: {},
   tiers_in: [],
@@ -19706,6 +19895,7 @@ function _ensureOutputViewDom() {
         <select id="outputMonthSel" class="select-sm" onchange="onOutputMonthChange()"></select>
         <button type="button" class="btn btn-sm" onclick="resetOutputFilter()">Reset Filter</button>
         <button type="button" id="btnOutputHarian" class="btn btn-soft btn-sm" onclick="openOutputHarianModal()">📅 Finish Harian</button>
+        <button type="button" id="btnOutputEvSettings" class="btn btn-soft btn-sm" onclick="openOutputEvRulesModal()">⚙ Pengaturan EV</button>
       </div>
       <div class="bar-group">
         <button type="button" class="btn btn-soft btn-sm" onclick="sendOutputWa('INDIVIDU')">👷 Kirim WA Teknisi</button>
@@ -19773,6 +19963,7 @@ async function loadOutputInsentifData(monthOverride = null) {
     outputInsentifState.current_month = res.current_month || res.month || "";
     outputInsentifState.months = res.months || [];
     outputInsentifState.include_batal = !!res.include_batal;
+    if (res.ev_rules) outputInsentifState.ev_rules = res.ev_rules;
     outputInsentifState.rows = res.rows || [];
     outputInsentifState.totals = res.totals || {};
     outputInsentifState.tiers_in = res.tiers_in || [];
@@ -20121,6 +20312,171 @@ function renderOutputHarianModal() {
   if (detModal && detModal.classList.contains("open") && outputInsentifState.dailyFocus) {
     openOutputHarianDetailPopup();
   }
+}
+
+function _normUiEvRules(raw) {
+  const df = { l1: { digits: 1, code: "1" }, l2: { digits: 1, code: "2" }, l3: { digits: 1, code: "3" } };
+  const out = {};
+  for (const k of ["l1", "l2", "l3"]) {
+    const it = (raw && raw[k]) || {};
+    let d = parseInt(it.digits != null ? it.digits : df[k].digits, 10);
+    if (!Number.isFinite(d)) d = df[k].digits;
+    d = Math.max(1, Math.min(20, d));
+    const c = String(it.code != null ? it.code : df[k].code).trim().toUpperCase();
+    out[k] = { digits: d, code: c };
+  }
+  return out;
+}
+
+function _readEvRulesFormValues() {
+  const readOne = (k, defD, defC) => {
+    let d = parseInt(document.getElementById(`evRule_${k}_digits`)?.value || defD, 10);
+    if (!Number.isFinite(d)) d = defD;
+    d = Math.max(1, Math.min(20, d));
+    const c = String(document.getElementById(`evRule_${k}_code`)?.value ?? defC).trim().toUpperCase();
+    return { digits: d, code: c };
+  };
+  return {
+    l1: readOne("l1", 1, "1"),
+    l2: readOne("l2", 1, "2"),
+    l3: readOne("l3", 1, "3"),
+  };
+}
+
+function _evalEvRuleTestText(resTxt, rules) {
+  const s = String(resTxt || "").trim().toUpperCase();
+  if (!s) return { lvl: 1, matched: false, info: "Kosong -> default EV L1" };
+  const isDef = rules.l1.digits === 1 && rules.l1.code === "1" && rules.l2.digits === 1 && rules.l2.code === "2" && rules.l3.digits === 1 && rules.l3.code === "3";
+  if (isDef && s.startsWith("1,5")) {
+    return { lvl: 2, matched: true, info: "Cocok EV L2 (awalan 1,5)" };
+  }
+  const ordered = [
+    [1, "l1"],
+    [2, "l2"],
+    [3, "l3"],
+  ].sort((a, b) => rules[b[1]].digits - rules[a[1]].digits);
+  for (const [lvl, k] of ordered) {
+    const r = rules[k];
+    if (!r.code) continue;
+    const head = s.slice(0, r.digits).trim();
+    for (const tok of r.code.split(/[;|/]+/)) {
+      const t = tok.trim().toUpperCase();
+      if (t && head === t) {
+        return { lvl, matched: true, info: `Ambil ${r.digits} digit depan ("${head}") -> masuk EV L${lvl}` };
+      }
+    }
+  }
+  return { lvl: 1, matched: false, info: `Tidak cocok kode mana pun -> fallback EV L1` };
+}
+
+function updateOutputEvRulesPreview() {
+  const rules = _readEvRulesFormValues();
+  for (const [lvl, k] of [[1, "l1"], [2, "l2"], [3, "l3"]]) {
+    const prevEl = document.getElementById(`evRule_${k}_prev`);
+    const r = rules[k];
+    if (prevEl) {
+      const firstTok = (r.code.split(/[;|/]+/).find((x) => x.trim()) || "").trim() || "-";
+      prevEl.textContent = r.code
+        ? `LEFT(RESOLUSI, ${r.digits}) = "${firstTok}" → EV L${lvl}`
+        : "Kode kosong";
+    }
+  }
+  const testInp = document.getElementById("evRuleTestInput");
+  const testOut = document.getElementById("evRuleTestResult");
+  if (testInp && testOut) {
+    const res = _evalEvRuleTestText(testInp.value, rules);
+    testOut.textContent = res.info;
+    testOut.className = `ev-test-res ${res.matched ? "ok" : "fb"}`;
+  }
+}
+
+async function openOutputEvRulesModal() {
+  const modal = document.getElementById("modalOutputEvRules");
+  const body = document.getElementById("outputEvRulesBody");
+  if (!modal || !body) return;
+  const res = await apiGet(`/api/output_insentif${outputInsentifState.month ? `?month=${encodeURIComponent(outputInsentifState.month)}` : ""}`);
+  if (res && res.ok && res.ev_rules) {
+    outputInsentifState.ev_rules = _normUiEvRules(res.ev_rules);
+  }
+  const rules = _normUiEvRules(outputInsentifState.ev_rules);
+  const rowHtml = (lvl, key, badgeCls, exHint) => {
+    const r = rules[key];
+    return `
+      <div class="ev-rule-row">
+        <div class="ev-lvl-badge ${badgeCls}">EV L${lvl}</div>
+        <div class="ev-rule-field">
+          <label for="evRule_${key}_digits">Digit Depan</label>
+          <input id="evRule_${key}_digits" type="number" min="1" max="20" value="${r.digits}" oninput="updateOutputEvRulesPreview()" />
+        </div>
+        <div class="ev-rule-field">
+          <label for="evRule_${key}_code">Kode RESOLUSI</label>
+          <input id="evRule_${key}_code" type="text" maxlength="30" value="${escapeHtml(r.code)}" placeholder="${escapeHtml(exHint)}" oninput="updateOutputEvRulesPreview()" />
+        </div>
+        <div id="evRule_${key}_prev" class="ev-rule-prev"></div>
+      </div>
+    `;
+  };
+  body.innerHTML = `
+    <div class="ev-rule-info">
+      <b>Khusus kategori EV:</b> Mengambil <b>N digit depan</b> dari kolom <b>RESOLUSI</b> dan mencocokkannya dengan kode tiap level (L1, L2, L3). Jika butuh lebih dari satu kode pada 1 level, pisahkan dengan tanda <code>;</code> (misal <code>2;1,5</code>). Baris EV yang tidak cocok masuk ke <b>EV L1</b>.
+    </div>
+    <div class="ev-rules-list">
+      ${rowHtml(1, "l1", "l1", "cth: 1 atau L1")}
+      ${rowHtml(2, "l2", "l2", "cth: 2 atau L2")}
+      ${rowHtml(3, "l3", "l3", "cth: 3 atau L3")}
+    </div>
+    <div class="ev-rule-test-box">
+      <label for="evRuleTestInput">Uji Teks Kolom RESOLUSI:</label>
+      <input id="evRuleTestInput" type="text" placeholder="Ketik contoh isi RESOLUSI, misal: L1 GANTI KAMPAS REM" oninput="updateOutputEvRulesPreview()" />
+      <div id="evRuleTestResult" class="ev-test-res"></div>
+    </div>
+    <div class="ev-rule-actions">
+      <button type="button" class="btn btn-soft btn-sm" onclick="resetOutputEvRulesDefaults()">↺ Reset Default</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalOutputEvRules')">Batal</button>
+        <button type="button" id="btnSaveEvRules" class="btn btn-primary btn-sm" onclick="saveOutputEvRules()">💾 Simpan &amp; Hitung Ulang</button>
+      </div>
+    </div>
+  `;
+  updateOutputEvRulesPreview();
+  if (!modal.classList.contains("open")) {
+    openModalWithBack("modalOutputEvRules");
+  }
+}
+
+function resetOutputEvRulesDefaults() {
+  const defs = { l1: [1, "1"], l2: [1, "2"], l3: [1, "3"] };
+  for (const [k, [d, c]] of Object.entries(defs)) {
+    const dEl = document.getElementById(`evRule_${k}_digits`);
+    const cEl = document.getElementById(`evRule_${k}_code`);
+    if (dEl) dEl.value = String(d);
+    if (cEl) cEl.value = c;
+  }
+  updateOutputEvRulesPreview();
+}
+
+async function saveOutputEvRules() {
+  const rules = _readEvRulesFormValues();
+  const res = await apiPost("/api/output_insentif/ev_rules", {
+    ev_rules: rules,
+    month: outputInsentifState.month || "",
+  });
+  if (!res || !res.ok) {
+    showToast((res && res.error) || "Gagal menyimpan pengaturan kode EV");
+    return;
+  }
+  outputInsentifState.ev_rules = _normUiEvRules(res.ev_rules || rules);
+  if (res.report && res.report.ok) {
+    outputInsentifState.month = res.report.month || outputInsentifState.month;
+    outputInsentifState.current_month = res.report.current_month || outputInsentifState.current_month;
+    outputInsentifState.months = res.report.months || outputInsentifState.months;
+    outputInsentifState.include_batal = !!res.report.include_batal;
+    outputInsentifState.rows = res.report.rows || [];
+    outputInsentifState.totals = res.report.totals || {};
+    renderOutputInsentifView();
+  }
+  closeModalWithBack("modalOutputEvRules");
+  showToast("Pengaturan kode level EV disimpan & dihitung ulang");
 }
 
 const rekapPendingState = {
