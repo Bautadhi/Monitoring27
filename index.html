@@ -241,6 +241,8 @@ body[data-theme="light"] .daily-tbl { color: #334155; }
 body[data-theme="light"] .daily-tbl th,
 body[data-theme="light"] .daily-tbl td { border-color: rgba(15, 23, 42, 0.12); }
 body[data-theme="light"] .daily-tbl th.row-name { color: #0f172a; }
+body[data-theme="light"] .sla-dash-tbl td.met-val { color: #059669; }
+body[data-theme="light"] .sla-dash-tbl td.over-val { color: #e11d48; }
 body[data-theme="light"] .target-box {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(241, 245, 249, 0.94));
 }
@@ -303,7 +305,8 @@ body[data-theme="light"] .tech-chart-wrap {
   background: rgba(255, 255, 255, 0.9);
   border-color: rgba(15, 23, 42, 0.14);
 }
-body[data-theme="light"] .t-val { color: #0f172a; text-shadow: none; }
+body[data-theme="light"] .t-val,
+body[data-theme="light"] .d-val { color: #0f172a; text-shadow: none; }
 body[data-theme="light"] .tech-name,
 body[data-theme="light"] .tech-legend { color: #334155; }
 .topbar-right .topbar-filter-chip,
@@ -437,9 +440,11 @@ body[data-theme="light"] .tech-legend { color: #334155; }
 }
 .daily-wrap { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; overflow: hidden; }
 .daily-bars { flex: 1; display: flex; align-items: flex-end; gap: 2px; padding-top: 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.22); }
-.d-grp { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 1px; height: 100%; }
-.d-b1 { width: 42%; background: linear-gradient(180deg, #fb923c, #ea580c); border-radius: 2px 2px 0 0; }
-.d-b2 { width: 42%; background: linear-gradient(180deg, #2dd4bf, #0d9488); border-radius: 2px 2px 0 0; }
+.d-grp { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 1px; height: 100%; min-width: 0; }
+.d-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; cursor: pointer; }
+.d-val { font-size: 7.5px; font-weight: 700; color: #f8fafc; text-shadow: 0 1px 2px rgba(2,6,23,0.9); line-height: 1; margin-bottom: 1px; }
+.d-b1 { width: 100%; max-width: 12px; background: linear-gradient(180deg, #fb923c, #ea580c); border-radius: 2px 2px 0 0; }
+.d-b2 { width: 100%; max-width: 12px; background: linear-gradient(180deg, #2dd4bf, #0d9488); border-radius: 2px 2px 0 0; }
 .daily-tbl { width: 100%; border-collapse: collapse; font-size: 7.5px; color: #cbd5e1; table-layout: fixed; }
 .daily-tbl th, .daily-tbl td { border: 1px solid rgba(148, 163, 184, 0.14); text-align: center; padding: 1px 0; overflow: hidden; }
 .daily-tbl th.row-name { text-align: left; padding-left: 3px; width: 58px; font-weight: 700; white-space: nowrap; color: #f1f5f9; }
@@ -462,13 +467,16 @@ body[data-theme="light"] .tech-legend { color: #334155; }
 .sla-dash-badge.warn { background: rgba(251, 191, 36, 0.16); color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
 .sla-dash-badge.bad { background: rgba(251, 113, 133, 0.16); color: #fb7185; border-color: rgba(251, 113, 133, 0.35); }
 .sla-dash-bars {
-  flex: 1; display: flex; align-items: flex-end; gap: 4px; padding-top: 2px;
+  flex: 1; display: flex; align-items: flex-end; gap: 0; padding-top: 2px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.22); min-height: 46px;
 }
 .sla-dash-col {
   flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 0 2px; box-sizing: border-box;
   cursor: pointer; border-radius: 2px; transition: background 0.12s;
 }
+.sla-dash-tbl td.met-val { color: #34d399; font-weight: 700; }
+.sla-dash-tbl td.over-val { color: #fb7185; font-weight: 700; }
 .sla-dash-col:hover { background: rgba(255, 255, 255, 0.06); }
 .sla-dash-pct { font-size: 8px; font-weight: 800; color: #e2e8f0; line-height: 1; margin-bottom: 2px; }
 .sla-dash-pair {
@@ -1754,7 +1762,14 @@ img.doc-trd-gbj-sig { max-width: 155px; }
     border: none !important; box-shadow: none !important;
   }
   body[data-view="TABLE"] .print-col-hide,
-  body[data-view="SLA"] .print-col-hide { display: none !important; }
+  body[data-view="SLA"] .print-col-hide {
+    display: none !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
   body[data-view="TABLE"] .print-col-only,
   body[data-view="SLA"] .print-col-only { display: table-cell !important; }
   body[data-view="TABLE"] .table-print-info[data-active="1"] {
@@ -1839,6 +1854,10 @@ img.doc-trd-gbj-sig { max-width: 155px; }
   body[data-view="TABLE"] #dataTable th.col-usia,
   body[data-view="TABLE"] #dataTable td.col-usia {
     width: 44px !important; text-align: center !important;
+  }
+  body[data-view="TABLE"] #dataTable th.col-keluhan,
+  body[data-view="TABLE"] #dataTable td.col-keluhan {
+    width: 105px !important;
   }
   body[data-view="SLA"] #slaDetailTable th.col-usia,
   body[data-view="SLA"] #slaDetailTable td.col-usia {
@@ -3084,6 +3103,257 @@ body.light-theme .pdf-notify-sub {
   background: #fff;
 }
 
+/* Google Maps Pin Column in CASE NEW */
+table.clean-table thead th.col-pdf {
+  width: 68px;
+  text-align: center;
+  cursor: default;
+}
+table.clean-table thead th.col-map {
+  width: 76px;
+  text-align: center;
+  cursor: default;
+}
+.btn-map-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #6ee7b7;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.btn-map-pin:hover {
+  background: #d1fae5;
+  border-color: #059669;
+  color: #064e3b;
+  transform: translateY(-1px);
+}
+.btn-map-pin svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+.map-pin-empty {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* Modal Finish Harian per Teknisi (Output & Insentif) */
+.out-harian-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.out-batal-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+.out-batal-chk input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: #0f766e;
+  cursor: pointer;
+}
+.out-harian-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.oh-pill {
+  font-size: 11.5px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+.oh-pill.valid {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+.oh-pill.batal-on {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+.oh-pill.batal-off {
+  background: #fff1f2;
+  border-color: #fda4af;
+  color: #9f1239;
+}
+.oh-pill.tot {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e3a8a;
+}
+.out-harian-wrap {
+  overflow: auto;
+  max-height: 54vh;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+#tblOutputHarian {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+#tblOutputHarian thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #0f766e;
+  color: #ffffff;
+  text-align: center;
+  padding: 6px 4px;
+  white-space: nowrap;
+}
+#tblOutputHarian th.oh-sticky-no,
+#tblOutputHarian td.oh-sticky-no {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 34px;
+  min-width: 34px;
+  text-align: center;
+  background: inherit;
+}
+#tblOutputHarian thead th.oh-sticky-no {
+  z-index: 5;
+  background: #0f766e;
+}
+#tblOutputHarian th.oh-sticky-name,
+#tblOutputHarian td.oh-sticky-name {
+  position: sticky;
+  left: 34px;
+  z-index: 2;
+  width: 118px;
+  min-width: 118px;
+  max-width: 124px;
+  text-align: left;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.2;
+  padding: 4px 6px;
+  background: inherit;
+  border-right: 2px solid #cbd5e1;
+}
+#tblOutputHarian tbody td.oh-sticky-name {
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 700;
+  cursor: pointer;
+}
+#tblOutputHarian tbody td.oh-sticky-no {
+  background: #ffffff;
+  color: #64748b;
+}
+#tblOutputHarian thead th.oh-sticky-name {
+  z-index: 5;
+  background: #0f766e;
+}
+#tblOutputHarian .oh-day-th,
+#tblOutputHarian .oh-day-td {
+  min-width: 26px;
+  padding: 5px 3px;
+  text-align: center;
+}
+#tblOutputHarian td.oh-pos {
+  font-weight: 800;
+  color: #0f766e;
+  background: #f0fdfa;
+  cursor: pointer;
+}
+#tblOutputHarian td.oh-pos:hover {
+  background: #ccfbf1;
+}
+#tblOutputHarian td.oh-zero {
+  color: #cbd5e1;
+  text-align: center;
+}
+#tblOutputHarian .oh-batal-td {
+  text-align: center;
+  min-width: 44px;
+}
+#tblOutputHarian td.oh-batal-on {
+  font-weight: 800;
+  color: #b45309;
+  background: #fef3c7;
+  cursor: pointer;
+}
+#tblOutputHarian td.oh-batal-off {
+  font-weight: 700;
+  color: #be123c;
+  background: #fff1f2;
+  text-decoration: line-through;
+  cursor: pointer;
+}
+#tblOutputHarian .oh-tot-td {
+  text-align: center;
+  min-width: 52px;
+  background: #f8fafc;
+  color: #0f172a;
+}
+#tblOutputHarian tfoot tr.oh-foot-row td {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: #f0fdfa;
+  color: #0f172a;
+  font-weight: 800;
+  border-top: 2px solid #0f766e;
+}
+#tblOutputHarian tfoot tr.oh-foot-row td.oh-sticky-no,
+#tblOutputHarian tfoot tr.oh-foot-row td.oh-sticky-name {
+  z-index: 5;
+  background: #f0fdfa;
+}
+#modalOutputHarianDetail { z-index: 1060; }
+#modalOutputHarian .modal,
+#modalOutputHarianDetail .modal {
+  border-radius: 3px;
+}
+#modalOutputHarian .out-batal-chk,
+#modalOutputHarian .oh-pill,
+#modalOutputHarian .out-harian-wrap,
+#modalOutputHarian .btn,
+#modalOutputHarian .icon-btn,
+#modalOutputHarianDetail .btn,
+#modalOutputHarianDetail .icon-btn,
+#modalOutputHarianDetail .badge,
+#modalOutputHarianDetail .out-harian-detail-wrap {
+  border-radius: 3px;
+}
+.out-harian-detail-wrap {
+  overflow-x: auto;
+  max-height: 62vh;
+  border: 1px solid #cbd5e1;
+}
+
 
 
 
@@ -3984,6 +4254,37 @@ body.light-theme .pdf-notify-sub {
       </div>
     </div>
     <div id="rowDetailBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- MODAL: FINISH / COMPLETE HARIAN PER TEKNISI (BULAN BERJALAN) -->
+<div id="modalOutputHarian" class="modal-backdrop" onclick="if(event.target===this) closeModalWithBack('modalOutputHarian')">
+  <div class="modal modal-xl" style="max-width:1280px;max-height:90vh;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalOutputHarian')">← Kembali</button>
+        <span id="outputHarianTitle">Finish / Complete Harian Teknisi</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" id="btnOutputHarianCameraSnap" class="btn btn-soft btn-sm btn-camera-snap" onclick="captureOutputHarianScreenshotToClipboard(this)" title="Ambil screenshot tabel Finish Harian (copy ke clipboard)">📷</button>
+        <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalOutputHarian')">✕</button>
+      </div>
+    </div>
+    <div id="outputHarianBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- MODAL: DETAIL CELL FINISH HARIAN PER TEKNISI -->
+<div id="modalOutputHarianDetail" class="modal-backdrop" onclick="if(event.target===this) closeModalWithBack('modalOutputHarianDetail')">
+  <div class="modal modal-xl" style="max-width:960px;max-height:85vh;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalOutputHarianDetail')">← Kembali</button>
+        <span id="outputHarianDetailTitle">Detail Finish Harian</span>
+      </div>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalOutputHarianDetail')">✕</button>
+    </div>
+    <div id="outputHarianDetailBody" class="modal-body"></div>
   </div>
 </div>
 
@@ -5446,6 +5747,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     wipCompUpdte: {},
     absensiState: null,
     outputJobOverrides: {},
+    outputIncludeBatal: false,
     pdfFolderConfig: null,
     pdfDirHandles: {},
     _model: null,
@@ -5589,10 +5891,11 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     return tokens.some((tok) => tok === siteUp);
   }
 
-  function computeOutputInsentifLocal(reqMonthStr = "") {
+  function computeOutputInsentifLocal(reqMonthStr = "", incBatalOverride = null) {
     const today = new Date();
     const curSite = _u(mem.siteCode || "TSM") || "TSM";
     const curMonth = fmtMMMYY(new Date(today.getFullYear(), today.getMonth(), today.getDate())).toUpperCase();
+    const incBatal = (incBatalOverride === null || incBatalOverride === undefined) ? !!mem.outputIncludeBatal : !!incBatalOverride;
     const normMon = (m) => {
       const s = _u(m);
       if (!s) return "";
@@ -5604,7 +5907,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     const meta = new Map();
     const reg = (nama, nik = "", job_title = "TEKNISI", job = "MULTI IN") => {
       const key = _u(nama).replace(/\s+/g, " ").trim();
-      if (!key) return;
+      if (!key || key === "BELUM DITUGASKAN") return;
       if (!meta.has(key)) {
         order.push(key);
         meta.set(key, { nama: key, nik, job_title, job });
@@ -5618,7 +5921,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     const counts = new Map();
     for (const rec of (mem.records || [])) {
       if (!rowMatchesSiteLocal(rec, curSite)) continue;
-      if (isCanceledRow(rec)) continue;
+      if (!incBatal && isCanceledRow(rec)) continue;
       const dtDone = parseDateObj(rec.tglCompleteStr || rec.tglBeresStr);
       if (!dtDone) continue;
       const bDone = fmtMMMYY(dtDone).toUpperCase();
@@ -5699,10 +6002,134 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
       month: reqMonth,
       current_month: curMonth,
       months: availMonths,
+      include_batal: incBatal,
       rows,
       totals: { in_cnt: totIn, out_cnt: totOut, ac_cnt: totAc, ev_l1: totL1, ev_l2: totL2, ev_l3: totL3, total_unit: totUnit, konversi: totKonv, insentif: totIns },
       tiers_in: TIERS_MULTI_IN_LOCAL,
       tiers_out: TIERS_MULTI_OUT_LOCAL,
+    };
+  }
+
+  function isStatusBatalRec(rec) {
+    if (!rec) return false;
+    for (const s of [rec.statusCase, rec.statusScl, rec.workStatus, rec.statusBeres]) {
+      const u = _u(s);
+      if (u && (u.includes("CANCEL") || u.includes("BATAL") || /\bBTL\b/.test(u))) return true;
+    }
+    if (_s(rec.alasanCancel)) return true;
+    return false;
+  }
+
+  function computeOutputInsentifDailyLocal(incBatalOverride = null) {
+    const today = new Date();
+    const curSite = _u(mem.siteCode || "TSM") || "TSM";
+    const curYear = today.getFullYear();
+    const curMonIdx = today.getMonth();
+    const curMonth = fmtMMMYY(new Date(curYear, curMonIdx, today.getDate())).toUpperCase();
+    const daysInMonth = new Date(curYear, curMonIdx + 1, 0).getDate();
+    const incBatal = (incBatalOverride === null || incBatalOverride === undefined) ? !!mem.outputIncludeBatal : !!incBatalOverride;
+
+    const order = [];
+    const meta = new Map();
+    const reg = (nama, nik = "") => {
+      const key = _u(nama).replace(/\s+/g, " ").trim();
+      if (!key || key === "BELUM DITUGASKAN") return;
+      if (!meta.has(key)) {
+        order.push(key);
+        meta.set(key, { nama: key, nik });
+      }
+    };
+    if (curSite === "TSM") {
+      for (const t of DEFAULT_OUTPUT_TECHS_LOCAL) reg(t.nama, t.nik);
+    }
+
+    const validMap = new Map();
+    const batalMap = new Map();
+    const records = [];
+    let totNonBatal = 0;
+    let totBatal = 0;
+
+    for (const rec of (mem.records || [])) {
+      if (!rowMatchesSiteLocal(rec, curSite)) continue;
+      const dtDone = parseDateObj(rec.tglCompleteStr || rec.tglBeresStr);
+      if (!dtDone) continue;
+      if (dtDone.getFullYear() !== curYear || dtDone.getMonth() !== curMonIdx) continue;
+      const tName = normTech(rec.teknisi);
+      if (!tName || tName === "BELUM DITUGASKAN") continue;
+      reg(tName, "");
+      const dayNum = dtDone.getDate();
+      const isBatal = isStatusBatalRec(rec);
+      if (isBatal) {
+        totBatal++;
+        if (!batalMap.has(tName)) batalMap.set(tName, {});
+        const bm = batalMap.get(tName);
+        bm[dayNum] = (bm[dayNum] || 0) + 1;
+      } else {
+        totNonBatal++;
+        if (!validMap.has(tName)) validMap.set(tName, {});
+        const vm = validMap.get(tName);
+        vm[dayNum] = (vm[dayNum] || 0) + 1;
+      }
+      const dd = String(dayNum).padStart(2, "0");
+      const mm = String(curMonIdx + 1).padStart(2, "0");
+      records.push({
+        day: dayNum,
+        tgl_complete: `${dd}/${mm}/${curYear}`,
+        teknisi: tName,
+        no_case: _s(rec.caseNo) || "-",
+        no_scl: _s(rec.sclNo) || "-",
+        pemilik: _s(rec.nama) || "-",
+        type_produk: _s(rec.partDemand || rec.extDemand) || "-",
+        status: _s(rec.workStatus || rec.statusScl || rec.statusCase || "-") || "-",
+        is_batal: isBatal,
+      });
+    }
+
+    const rows = [];
+    const dayTotals = {};
+    for (let d = 1; d <= daysInMonth; d++) dayTotals[String(d)] = 0;
+    let totCounted = 0;
+
+    for (const key of order) {
+      const m = meta.get(key);
+      const vm = validMap.get(key) || {};
+      const bm = batalMap.get(key) || {};
+      const nonBatalCnt = Object.values(vm).reduce((a, b) => a + b, 0);
+      const batalCnt = Object.values(bm).reduce((a, b) => a + b, 0);
+      const isDef = (curSite === "TSM") && DEFAULT_OUTPUT_TECHS_LOCAL.some((d) => _u(d.nama).replace(/\s+/g, " ") === key);
+      if (!isDef && nonBatalCnt === 0 && batalCnt === 0) continue;
+
+      const daysObj = {};
+      let rowTotal = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cnt = (vm[d] || 0) + (incBatal ? (bm[d] || 0) : 0);
+        daysObj[String(d)] = cnt;
+        rowTotal += cnt;
+        dayTotals[String(d)] += cnt;
+      }
+      totCounted += rowTotal;
+      rows.push({
+        no: rows.length + 1,
+        nama: m.nama,
+        nik: m.nik,
+        days: daysObj,
+        non_batal_cnt: nonBatalCnt,
+        batal_cnt: batalCnt,
+        total: rowTotal,
+      });
+    }
+
+    return {
+      ok: true,
+      month: curMonth,
+      days_in_month: daysInMonth,
+      include_batal: incBatal,
+      total_non_batal: totNonBatal,
+      total_batal: totBatal,
+      total_counted: totCounted,
+      rows,
+      day_totals: dayTotals,
+      records,
     };
   }
 
@@ -6255,6 +6682,7 @@ function doPost(e) {
       ["wipCompUpdte", mem.wipCompUpdte || {}],
       ["absensiState", mem.absensiState],
       ["outputJobOverrides", mem.outputJobOverrides || {}],
+      ["outputIncludeBatal", !!mem.outputIncludeBatal],
       ["pdfFolderConfig", mem.pdfFolderConfig || null],
     ]);
     try { localStorage.setItem("tsm_site_code", mem.siteCode || "TSM"); } catch {}
@@ -6307,6 +6735,7 @@ function doPost(e) {
     mem.absensiState = await idbGet("kv", "absensiState", null);
     ensureLocalAbsensiState();
     mem.outputJobOverrides = (await idbGet("kv", "outputJobOverrides", {})) || {};
+    mem.outputIncludeBatal = !!(await idbGet("kv", "outputIncludeBatal", false));
     mem.pdfFolderConfig = await idbGet("kv", "pdfFolderConfig", null);
     mem.pdfDirHandles = (await idbGet("kv", "pdfDirHandles", {})) || {};
     ensureLocalPdfConfig();
@@ -8495,7 +8924,15 @@ function doPost(e) {
     }
 
     if (p === "/api/output_insentif") {
-      return computeOutputInsentifLocal(u.searchParams.get("month") || "");
+      const bArg = u.searchParams.get("include_batal");
+      const incB = (bArg === null || bArg === "") ? null : ["1", "true", "yes", "ya"].includes(String(bArg).trim().toLowerCase());
+      return computeOutputInsentifLocal(u.searchParams.get("month") || "", incB);
+    }
+
+    if (p === "/api/output_insentif/daily") {
+      const bArg = u.searchParams.get("include_batal");
+      const incB = (bArg === null || bArg === "") ? null : ["1", "true", "yes", "ya"].includes(String(bArg).trim().toLowerCase());
+      return computeOutputInsentifDailyLocal(incB);
     }
 
     if (p === "/api/forms/kwitansi") {
@@ -10113,6 +10550,17 @@ function doPost(e) {
       mem.outputJobOverrides[nm] = job;
       await idbSet("kv", "outputJobOverrides", mem.outputJobOverrides);
       return computeOutputInsentifLocal(body.month || "");
+    }
+
+    if (p === "/api/output_insentif/batal_option") {
+      mem.outputIncludeBatal = !!body.include_batal;
+      await idbSet("kv", "outputIncludeBatal", mem.outputIncludeBatal);
+      return {
+        ok: true,
+        include_batal: mem.outputIncludeBatal,
+        daily: computeOutputInsentifDailyLocal(mem.outputIncludeBatal),
+        report: computeOutputInsentifLocal(body.month || "", mem.outputIncludeBatal),
+      };
     }
 
     if (p === "/api/output_insentif/send_wa") {
@@ -12054,8 +12502,6 @@ function renderDashMetricChart(metricData, kind = "SLA") {
 
   const metLbl = isVis ? "Visit Sesuai" : (isF7 ? "Finish < 7 Hari" : "Masuk TAT");
   const overLbl = isVis ? "Tdk Sesuai" : (isF7 ? ">= 7 Hari / Blm Tgl" : "Tdk TAT");
-  const rowMetTxt = isVis ? "SESUAI VIS" : (isF7 ? "<7 HARI" : "MASUK TAT");
-  const rowOverTxt = isVis ? "TDK VIS" : (isF7 ? ">=7 HARI" : "TDK TAT");
   const titlePrefix = isVis ? "Visited • Layanan" : (isF7 ? "Finish <7 Hari • Layanan" : "TAT • Layanan");
 
   const items = (metricData.by_service || []).map((sv) => ({
@@ -12086,16 +12532,16 @@ function renderDashMetricChart(metricData, kind = "SLA") {
   }).join("");
 
   const hdrCells = items.map((it) => `<th title="${escapeHtml(it.fullLbl)}">${escapeHtml(it.shortLbl)}</th>`).join("");
-  const metCells = items.map((it) => `<td>${it.met}</td>`).join("");
-  const overCells = items.map((it) => `<td>${it.over}</td>`).join("");
+  const metCells = items.map((it) => `<td class="met-val" title="${escapeHtml(metLbl)}: ${it.met}">${it.met}</td>`).join("");
+  const overCells = items.map((it) => `<td class="over-val" title="${escapeHtml(overLbl)}: ${it.over}">${it.over}</td>`).join("");
 
   el.innerHTML = `
     <div class="sla-dash-bars">${barsHtml}</div>
-    <table class="daily-tbl">
-      <thead><tr><th class="row-name"></th>${hdrCells}</tr></thead>
+    <table class="daily-tbl sla-dash-tbl">
+      <thead><tr>${hdrCells}</tr></thead>
       <tbody>
-        <tr><th class="row-name"><span class="sq met"></span>${rowMetTxt}</th>${metCells}</tr>
-        <tr><th class="row-name"><span class="sq over"></span>${rowOverTxt}</th>${overCells}</tr>
+        <tr>${metCells}</tr>
+        <tr>${overCells}</tr>
       </tbody>
     </table>
   `;
@@ -12158,12 +12604,12 @@ function renderDailyChart(daily) {
   const barsHtml = daily.map((d) => {
     const mVal = Number(d.masuk || 0);
     const cVal = Number(d.completed || 0);
-    const hIn = mVal > 0 ? Math.max(6, Math.round((mVal / maxV) * 100)) : 2;
-    const hDone = cVal > 0 ? Math.max(6, Math.round((cVal / maxV) * 100)) : 2;
+    const hIn = mVal > 0 ? Math.max(6, Math.round((mVal / maxV) * 80)) : 2;
+    const hDone = cVal > 0 ? Math.max(6, Math.round((cVal / maxV) * 80)) : 2;
     const dJs = _escJsStr(d.day);
     return `<div class="d-grp" title="Tgl ${escapeHtml(d.day)}: Masuk ${mVal}, Finish ${cVal} (klik untuk lihat data)" onclick="openChartRecordsPopup({ kind: 'daily', day: '${dJs}', tab: 'ALL' })">
-      <div class="d-b1" style="height:${hIn}%" title="Tgl ${escapeHtml(d.day)} • Masuk: ${mVal} (klik untuk detail)" onclick="event.stopPropagation(); openChartRecordsPopup({ kind: 'daily', day: '${dJs}', tab: 'MASUK' })"></div>
-      <div class="d-b2" style="height:${hDone}%" title="Tgl ${escapeHtml(d.day)} • Finish: ${cVal} (klik untuk detail)" onclick="event.stopPropagation(); openChartRecordsPopup({ kind: 'daily', day: '${dJs}', tab: 'FINISH' })"></div>
+      <div class="d-col" title="Tgl ${escapeHtml(d.day)} • Masuk: ${mVal} (klik untuk detail)" onclick="event.stopPropagation(); openChartRecordsPopup({ kind: 'daily', day: '${dJs}', tab: 'MASUK' })">${mVal > 0 ? `<div class="d-val">${mVal}</div>` : ""}<div class="d-b1" style="height:${hIn}%"></div></div>
+      <div class="d-col" title="Tgl ${escapeHtml(d.day)} • Finish: ${cVal} (klik untuk detail)" onclick="event.stopPropagation(); openChartRecordsPopup({ kind: 'daily', day: '${dJs}', tab: 'FINISH' })">${cVal > 0 ? `<div class="d-val">${cVal}</div>` : ""}<div class="d-b2" style="height:${hDone}%"></div></div>
     </div>`;
   }).join("");
   const dayCells = daily.map((d) => `<th title="Klik data Tgl ${escapeHtml(d.day)}" onclick="openChartRecordsPopup({ kind: 'daily', day: '${_escJsStr(d.day)}', tab: 'ALL' })">${escapeHtml(d.day)}</th>`).join("");
@@ -12582,14 +13028,16 @@ async function openWaView(pushHist = true, bypassPsw = false) {
   await _runWithLoader("Memuat MENU WA...", () => loadWaView(), pushHist ? 150 : 0);
 }
 
-const _POPUP_BACK_IDS = ["modalRowDetail", "modalSlaBreakdown", "modalSlaDetail", "modalLiburnas", "modalWipCompUpdte", "modalGsheetConfig", "modalPrintConfirm", "modalPswGate"];
+const _POPUP_BACK_IDS = ["modalRowDetail", "modalSlaBreakdown", "modalSlaDetail", "modalLiburnas", "modalWipCompUpdte", "modalGsheetConfig", "modalPrintConfirm", "modalPswGate", "modalOutputHarian", "modalOutputHarianDetail"];
 
 function _syncPopupsWithHistoryState(st) {
   const modalId = st && st.modal ? st.modal : null;
   for (const id of _POPUP_BACK_IDS) {
     const el = document.getElementById(id);
     if (!el) continue;
-    const keepOpen = (id === modalId) || (id === "modalSlaBreakdown" && modalId === "modalSlaDetail" && el.classList.contains("open"));
+    const keepOpen = (id === modalId)
+      || (id === "modalSlaBreakdown" && modalId === "modalSlaDetail" && el.classList.contains("open"))
+      || (id === "modalOutputHarian" && modalId === "modalOutputHarianDetail" && el.classList.contains("open"));
     el.classList.toggle("open", keepOpen);
   }
 }
@@ -12884,6 +13332,39 @@ function _getPrintKeepColsSet(columns, sheetName = "") {
 }
 
 const PDF_EYE_SHEETS = new Set(["WIP NR", "FBB NR", "WIP ACC PANEL", "WIP TRADE IN", "WIP TRADE IN KIRIM"]);
+const MAP_PIN_SHEETS = new Set(["CASE NEW"]);
+
+function _resolveTableMapColIds(cols) {
+  let alamatCol = null;
+  let kotaCol = null;
+  for (const col of cols || []) {
+    const u = String(col.label || "").trim().toUpperCase();
+    const k = String(col.col);
+    if (!alamatCol && /^(ALAMAT|ALAMAT PEMILIK|ALAMAT KUNJUNGAN)$/.test(u)) alamatCol = k;
+    else if (!kotaCol && /^(KOTA|KABUPATEN|KOTA KUNJUNGAN|KOTA PEMILIK)$/.test(u)) kotaCol = k;
+  }
+  return { alamat: alamatCol, kota: kotaCol };
+}
+
+function _buildGoogleMapsUrl(alamat, kota) {
+  const clean = (v) => {
+    const s = String(v || "").replace(/\s+/g, " ").trim();
+    return (!s || s === "-" || s === "0") ? "" : s;
+  };
+  const parts = [clean(alamat), clean(kota)].filter(Boolean);
+  if (!parts.length) return "";
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.join(", "))}`;
+}
+
+function _renderMapPinCellHtml(alamat, kota) {
+  const url = _buildGoogleMapsUrl(alamat, kota);
+  if (!url) return `<span class="map-pin-empty" title="Alamat &amp; kota kosong">-</span>`;
+  const qLabel = [String(alamat || "").trim(), String(kota || "").trim()]
+    .filter((v) => v && v !== "-" && v !== "0")
+    .join(", ");
+  const pinSvg = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+  return `<a class="btn-map-pin" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" ondblclick="event.stopPropagation()" title="Buka Google Maps: ${escapeHtml(qLabel)}">${pinSvg}<span>Maps</span></a>`;
+}
 const KNOWN_REKAP_PDF_STORAGE_KEY = "tsm_known_rekap_pdf_keys_v1";
 
 function _normPdfToken(v) {
@@ -13417,12 +13898,18 @@ async function loadTableData(opts = {}) {
   const printKeepCols = _getPrintKeepColsSet(d.columns, d.name);
   const hasPdfCol = PDF_EYE_SHEETS.has(d.name);
   const pdfColIdxMap = hasPdfCol ? _resolveTablePdfColIds(d.columns) : null;
+  const hasMapCol = MAP_PIN_SHEETS.has(d.name);
+  const mapColIdxMap = hasMapCol ? _resolveTableMapColIds(d.columns) : null;
+  const mapAfterKota = hasMapCol && !!(mapColIdxMap && mapColIdxMap.kota);
   state.rekapPdf.tableMatches = [];
   const tbl = document.getElementById("dataTable");
   tbl.classList.toggle("wip-update-col-hl", !!state.wipUpdateColHighlighted);
   let html = "<thead><tr class='hdr-titles'><th class='col-no' style='width:52px;text-align:center;cursor:default;'>No</th>";
   if (hasPdfCol) {
-    html += `<th class="col-pdf print-col-hide" style="width:68px;text-align:center;cursor:default;" title="PDF Surat Jalan / Dokumen">PDF</th>`;
+    html += `<th class="col-pdf print-col-hide" title="PDF Surat Jalan / Dokumen">PDF</th>`;
+  }
+  if (hasMapCol && !mapAfterKota) {
+    html += `<th class="col-map print-col-hide" title="Buka Lokasi di Google Maps">MAP</th>`;
   }
   for (const col of d.columns) {
     const isSorted = state.sortCol === col.col;
@@ -13430,17 +13917,21 @@ async function loadTableData(opts = {}) {
     const keepCls = col.ss_only ? "print-col-hide col-ss-only" : (col.print_only ? "print-col-only" : (printKeepCols.has(String(col.col)) ? "" : "print-col-hide"));
     const isWipUpdCol = Number(col.col) === 9003;
     const isUsiaCol = /\bUSIA\b|^UMUR$/i.test(col.label.trim());
-    const cls = [isSorted ? "sorted" : "", isFiltered ? "filtered" : "", keepCls, isWipUpdCol ? "col-wip-update" : "", isUsiaCol ? "col-usia" : ""].filter(Boolean).join(" ");
+    const isKeluhanCol = /\b(KELUHAN|KERUSAKAN)\b/i.test(col.label.trim());
+    const cls = [isSorted ? "sorted" : "", isFiltered ? "filtered" : "", keepCls, isWipUpdCol ? "col-wip-update" : "", isUsiaCol ? "col-usia" : "", isKeluhanCol ? "col-keluhan" : ""].filter(Boolean).join(" ");
     const sortSym = isSorted ? (state.sortDir === "asc" ? " ▲" : " ▼") : "";
     const filtSym = isFiltered ? " ⏷" : "";
     const dropSym = (!sortSym && !filtSym) ? " ▾" : "";
     const dblAttr = isWipUpdCol ? ` ondblclick="event.stopPropagation();toggleWipUpdateColHighlight()"` : "";
     html += `<th class="${cls}" onclick="openColMenu(${col.col}, event)"${dblAttr} title="Klik untuk Urutkan &amp; Filter">${escapeHtml(col.label)}<span class="no-print" style="opacity:${(sortSym || filtSym) ? 1 : 0.65};font-size:11px;">${sortSym}${filtSym}${dropSym}</span></th>`;
+    if (mapAfterKota && String(col.col) === mapColIdxMap.kota) {
+      html += `<th class="col-map print-col-hide" title="Buka Lokasi di Google Maps">MAP</th>`;
+    }
   }
   html += "</tr></thead><tbody>";
 
   if (!d.rows.length) {
-    html += `<tr><td colspan="${d.columns.length + (hasPdfCol ? 2 : 1)}" style="text-align:center;padding:32px;color:var(--muted);">Belum ada data yang cocok</td></tr>`;
+    html += `<tr><td colspan="${d.columns.length + 1 + (hasPdfCol ? 1 : 0) + (hasMapCol ? 1 : 0)}" style="text-align:center;padding:32px;color:var(--muted);">Belum ada data yang cocok</td></tr>`;
   } else {
     d.rows.forEach((rObj, idx) => {
       html += `<tr style="cursor:pointer;" ondblclick="openRowDetailModal(${idx})" title="Klik 2x pada baris untuk melihat detail"><td class="col-no">${startNo + idx + 1}</td>`;
@@ -13453,6 +13944,12 @@ async function loadTableData(opts = {}) {
         state.rekapPdf.tableMatches[idx] = matches;
         html += `<td class="col-pdf print-col-hide" style="text-align:center;" ondblclick="event.stopPropagation()">${_renderPdfEyeCellHtml(idx, matches)}</td>`;
       }
+      const mapAlamatVal = hasMapCol && mapColIdxMap.alamat ? (rObj.cells[mapColIdxMap.alamat]?.display || "") : "";
+      const mapKotaVal = hasMapCol && mapColIdxMap.kota ? (rObj.cells[mapColIdxMap.kota]?.display || "") : "";
+      const mapTdHtml = hasMapCol ? `<td class="col-map print-col-hide" style="text-align:center;" onclick="event.stopPropagation()" ondblclick="event.stopPropagation()">${_renderMapPinCellHtml(mapAlamatVal, mapKotaVal)}</td>` : "";
+      if (hasMapCol && !mapAfterKota) {
+        html += mapTdHtml;
+      }
       for (const col of d.columns) {
         const cell = rObj.cells[String(col.col)] || { raw: "", display: "", formula: "" };
         const disp = cell.display || "";
@@ -13460,7 +13957,8 @@ async function loadTableData(opts = {}) {
         const useBadge = colLbl.includes("STATUS") || colLbl.includes("KET") || colLbl.includes("STOK");
         const content = useBadge ? formatBadge(disp) : escapeHtml(disp);
         const isUsiaTd = /\bUSIA\b|^UMUR$/i.test(colLbl.trim());
-        const tdPrintCls = [col.ss_only ? "print-col-hide col-ss-only" : (col.print_only ? "print-col-only" : (printKeepCols.has(String(col.col)) ? "" : "print-col-hide")), isUsiaTd ? "col-usia" : ""].filter(Boolean).join(" ");
+        const isKeluhanTd = /\b(KELUHAN|KERUSAKAN)\b/i.test(colLbl.trim());
+        const tdPrintCls = [col.ss_only ? "print-col-hide col-ss-only" : (col.print_only ? "print-col-only" : (printKeepCols.has(String(col.col)) ? "" : "print-col-hide")), isUsiaTd ? "col-usia" : "", isKeluhanTd ? "col-keluhan" : ""].filter(Boolean).join(" ");
         if (cell.checkbox) {
           const cb = cell.checkbox;
           const rowArg = typeof cb.row === "number" ? cb.row : `'${String(cb.row).replace(/'/g, "\\'")}'`;
@@ -13482,6 +13980,9 @@ async function loadTableData(opts = {}) {
           html += `<td class="wip-updte-cell col-wip-update ${isDblHl ? "is-upd-dbl" : ""} ${tdPrintCls}" data-scl="${escapeHtml(sclKey)}" title="${escapeHtml(tip)}" onclick="event.stopPropagation();openWipCompUpdteCell(${idx}, event && event.detail >= 2)" ondblclick="event.stopPropagation();openWipCompUpdteCell(${idx}, true)">${inner}</td>`;
         } else {
           html += `<td class="${tdPrintCls}" title="${escapeHtml(disp)}">${content}</td>`;
+        }
+        if (mapAfterKota && String(col.col) === mapColIdxMap.kota) {
+          html += mapTdHtml;
         }
       }
       html += "</tr>";
@@ -13564,7 +14065,32 @@ function openRowDetailModal(idx) {
     }
   }
 
-  document.getElementById("rowDetailBody").innerHTML = `<div class="row-detail-grid">${pdfDetailHtml}${cardsHtml}</div>`;
+  let mapDetailHtml = "";
+  if (MAP_PIN_SHEETS.has(d.name)) {
+    const mapColIds = _resolveTableMapColIds(d.columns);
+    const mapAlamat = mapColIds.alamat ? (rObj.cells[mapColIds.alamat]?.display || "") : "";
+    const mapKota = mapColIds.kota ? (rObj.cells[mapColIds.kota]?.display || "") : "";
+    const mapUrl = _buildGoogleMapsUrl(mapAlamat, mapKota);
+    if (mapUrl) {
+      const locText = [String(mapAlamat || "").trim(), String(mapKota || "").trim()]
+        .filter((v) => v && v !== "-" && v !== "0")
+        .join(", ");
+      const pinSvg = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+      mapDetailHtml = `
+        <div class="row-detail-card span-all" style="border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.08);">
+          <div class="k-row">
+            <span class="k">Lokasi Google Maps</span>
+          </div>
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;">
+            <a class="btn-map-pin" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">${pinSvg}<span>Buka Google Maps</span></a>
+            <span style="font-size:12px;color:var(--muted);">${escapeHtml(locText)}</span>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  document.getElementById("rowDetailBody").innerHTML = `<div class="row-detail-grid">${pdfDetailHtml}${mapDetailHtml}${cardsHtml}</div>`;
   const modalEl = document.getElementById("modalRowDetail");
   if (modalEl && !modalEl.classList.contains("open")) {
     openModalWithBack("modalRowDetail");
@@ -19148,10 +19674,13 @@ const outputInsentifState = {
   month: "",
   current_month: "",
   months: [],
+  include_batal: false,
   rows: [],
   totals: {},
   tiers_in: [],
   tiers_out: [],
+  daily: null,
+  dailyFocus: null,
 };
 
 function _fmtRupiah(val) {
@@ -19176,6 +19705,7 @@ function _ensureOutputViewDom() {
         <label for="outputMonthSel" style="font-size:12px;font-weight:700;color:var(--muted);">Bulan:</label>
         <select id="outputMonthSel" class="select-sm" onchange="onOutputMonthChange()"></select>
         <button type="button" class="btn btn-sm" onclick="resetOutputFilter()">Reset Filter</button>
+        <button type="button" id="btnOutputHarian" class="btn btn-soft btn-sm" onclick="openOutputHarianModal()">📅 Finish Harian</button>
       </div>
       <div class="bar-group">
         <button type="button" class="btn btn-soft btn-sm" onclick="sendOutputWa('INDIVIDU')">👷 Kirim WA Teknisi</button>
@@ -19242,6 +19772,7 @@ async function loadOutputInsentifData(monthOverride = null) {
     outputInsentifState.month = res.month || "";
     outputInsentifState.current_month = res.current_month || res.month || "";
     outputInsentifState.months = res.months || [];
+    outputInsentifState.include_batal = !!res.include_batal;
     outputInsentifState.rows = res.rows || [];
     outputInsentifState.totals = res.totals || {};
     outputInsentifState.tiers_in = res.tiers_in || [];
@@ -19395,6 +19926,201 @@ async function sendOutputWa(mode = "GROUP") {
   const modeLbl = mode === "GROUP" ? "Grup WA" : mode === "INDIVIDU" ? "Teknisi" : "Grup & Teknisi";
   const dryTxt = res.dry_run ? " (Mode Preview/Dry Run di MENU WA)" : "";
   showToast(`WA Output (${modeLbl}): ${sent} pesan diproses${miss ? `, ${miss} teknisi belum ada No WA` : ""}${dryTxt}`);
+}
+
+async function openOutputHarianModal() {
+  const modal = document.getElementById("modalOutputHarian");
+  const body = document.getElementById("outputHarianBody");
+  if (!modal || !body) return;
+  outputInsentifState.dailyFocus = null;
+  body.innerHTML = `<div style="text-align:center;padding:30px;color:var(--muted);">Memuat data Finish / Complete Harian...</div>`;
+  if (!modal.classList.contains("open")) {
+    openModalWithBack("modalOutputHarian");
+  }
+  const res = await apiGet("/api/output_insentif/daily");
+  if (!res || !res.ok) {
+    body.innerHTML = `<div style="text-align:center;padding:30px;color:#b91c1c;">Gagal memuat rekap finish harian.</div>`;
+    return;
+  }
+  outputInsentifState.daily = res;
+  outputInsentifState.include_batal = !!res.include_batal;
+  renderOutputHarianModal();
+}
+
+async function onToggleOutputIncludeBatal(checked) {
+  const res = await apiPost("/api/output_insentif/batal_option", {
+    include_batal: !!checked,
+    month: outputInsentifState.month || "",
+  });
+  if (!res || !res.ok) {
+    showToast("Gagal memperbarui opsi status BATAL");
+    return;
+  }
+  outputInsentifState.include_batal = !!res.include_batal;
+  if (res.daily && res.daily.ok) {
+    outputInsentifState.daily = res.daily;
+  }
+  if (res.report && res.report.ok) {
+    outputInsentifState.month = res.report.month || outputInsentifState.month;
+    outputInsentifState.current_month = res.report.current_month || outputInsentifState.current_month;
+    outputInsentifState.months = res.report.months || outputInsentifState.months;
+    outputInsentifState.rows = res.report.rows || [];
+    outputInsentifState.totals = res.report.totals || {};
+    renderOutputInsentifView();
+  }
+  renderOutputHarianModal();
+}
+
+function selectOutputHarianCell(techName, dayNum, mode = "DAY") {
+  outputInsentifState.dailyFocus = { techName: String(techName || ""), dayNum: Number(dayNum || 0), mode };
+  openOutputHarianDetailPopup();
+}
+
+function openOutputHarianDetailPopup() {
+  const d = outputInsentifState.daily;
+  const foc = outputInsentifState.dailyFocus;
+  const modal = document.getElementById("modalOutputHarianDetail");
+  const body = document.getElementById("outputHarianDetailBody");
+  const titleEl = document.getElementById("outputHarianDetailTitle");
+  if (!d || !foc || !foc.techName || !modal || !body) return;
+  const monLbl = d.month || "-";
+  const incBatal = !!d.include_batal;
+  const recs = (d.records || []).filter((x) => {
+    if (String(x.teknisi || "") !== foc.techName) return false;
+    if (foc.mode === "BATAL") return !!x.is_batal;
+    if (foc.mode === "DAY") {
+      if (Number(x.day) !== foc.dayNum) return false;
+      return incBatal ? true : !x.is_batal;
+    }
+    return incBatal ? true : !x.is_batal;
+  });
+  const focLbl = foc.mode === "BATAL"
+    ? `${foc.techName} • Status BATAL (${monLbl})`
+    : (foc.mode === "DAY" ? `${foc.techName} • Tgl ${String(foc.dayNum).padStart(2, "0")} (${monLbl})` : `${foc.techName} • Semua Finish (${monLbl})`);
+  if (titleEl) {
+    titleEl.textContent = `${focLbl} (${recs.length} data)`;
+  }
+  body.innerHTML = `
+    <div class="out-harian-detail-wrap">
+      <table class="clean-table" style="font-size:11.5px;">
+        <thead><tr class="hdr-titles"><th>No</th><th>No Case</th><th>No SCL</th><th>Tgl Complete</th><th>Pemilik</th><th>Type</th><th>Status</th></tr></thead>
+        <tbody>
+          ${recs.length ? recs.map((rc, i) => `
+            <tr>
+              <td style="text-align:center;">${i + 1}</td>
+              <td>${escapeHtml(rc.no_case)}</td>
+              <td>${escapeHtml(rc.no_scl)}</td>
+              <td>${escapeHtml(rc.tgl_complete)}</td>
+              <td>${escapeHtml(rc.pemilik)}</td>
+              <td>${escapeHtml(rc.type_produk)}</td>
+              <td>${formatBadge(rc.status)}</td>
+            </tr>
+          `).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Tidak ada data pada filter ini</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+  if (!modal.classList.contains("open")) {
+    openModalWithBack("modalOutputHarianDetail");
+  }
+}
+
+function renderOutputHarianModal() {
+  const d = outputInsentifState.daily;
+  const body = document.getElementById("outputHarianBody");
+  const titleEl = document.getElementById("outputHarianTitle");
+  if (!body || !d) return;
+  const monLbl = d.month || "-";
+  const dim = Number(d.days_in_month || 31);
+  const incBatal = !!d.include_batal;
+  if (titleEl) {
+    titleEl.textContent = `Finish / Complete Harian Teknisi — Bulan Berjalan (${monLbl})`;
+  }
+
+  const dayHeaders = [];
+  for (let i = 1; i <= dim; i++) {
+    dayHeaders.push(`<th class="oh-day-th">${i}</th>`);
+  }
+
+  const rowsHtml = (d.rows || []).map((r) => {
+    const safeNm = _escJsStr(r.nama);
+    const dayTds = [];
+    for (let i = 1; i <= dim; i++) {
+      const val = Number((r.days && r.days[String(i)]) || 0);
+      if (val > 0) {
+        dayTds.push(`<td class="oh-day-td oh-pos" onclick="selectOutputHarianCell('${safeNm}', ${i}, 'DAY')" title="${escapeHtml(r.nama)} • Tgl ${i}: ${val} unit (klik popup detail)">${val}</td>`);
+      } else {
+        dayTds.push(`<td class="oh-day-td oh-zero">0</td>`);
+      }
+    }
+    const bCnt = Number(r.batal_cnt || 0);
+    const bCls = bCnt > 0 ? (incBatal ? "oh-batal-on" : "oh-batal-off") : "oh-zero";
+    const bHtml = bCnt > 0
+      ? `<td class="oh-batal-td ${bCls}" onclick="selectOutputHarianCell('${safeNm}', 0, 'BATAL')" title="Klik untuk lihat data status BATAL ${escapeHtml(r.nama)}">${bCnt}</td>`
+      : `<td class="oh-batal-td oh-zero">0</td>`;
+    const rowTot = Number(r.total || 0);
+    const totAttr = rowTot > 0 ? ` style="cursor:pointer;" onclick="selectOutputHarianCell('${safeNm}', 0, 'TECH')" title="Klik untuk lihat semua finish ${escapeHtml(r.nama)}"` : "";
+    return `
+      <tr>
+        <td class="oh-sticky-no">${r.no}</td>
+        <td class="oh-sticky-name" onclick="selectOutputHarianCell('${safeNm}', 0, 'TECH')" title="Klik untuk detail ${escapeHtml(r.nama)}">${escapeHtml(r.nama)}</td>
+        ${dayTds.join("")}
+        ${bHtml}
+        <td class="oh-tot-td"${totAttr}><b>${rowTot}</b></td>
+      </tr>
+    `;
+  }).join("");
+
+  const footDays = [];
+  for (let i = 1; i <= dim; i++) {
+    const dtVal = Number((d.day_totals && d.day_totals[String(i)]) || 0);
+    footDays.push(`<td class="oh-day-td">${dtVal}</td>`);
+  }
+
+  body.innerHTML = `
+    <div class="out-harian-bar">
+      <label class="out-batal-chk" title="Centang agar kasus berstatus BATAL / Canceled ikut dihitung pada Finish Harian &amp; Rekap Output">
+        <input type="checkbox" id="chkOutputIncludeBatal" ${incBatal ? "checked" : ""} onchange="onToggleOutputIncludeBatal(this.checked)" />
+        <span>Status BATAL masuk hitungan</span>
+      </label>
+      <div class="out-harian-pills">
+        <span class="oh-pill valid">Finish Valid: <b>${Number(d.total_non_batal || 0)}</b></span>
+        <span class="oh-pill ${incBatal ? "batal-on" : "batal-off"}">Status BATAL: <b>${Number(d.total_batal || 0)}</b> (${incBatal ? "Dihitung" : "Tidak Dihitung"})</span>
+        <span class="oh-pill tot">Total Dihitung: <b>${Number(d.total_counted || 0)}</b></span>
+      </div>
+    </div>
+    <div class="out-harian-wrap">
+      <table class="clean-table" id="tblOutputHarian">
+        <thead>
+          <tr class="hdr-titles">
+            <th class="oh-sticky-no">No</th>
+            <th class="oh-sticky-name">Nama Teknisi</th>
+            ${dayHeaders.join("")}
+            <th class="oh-batal-th" title="Jumlah status BATAL di bulan berjalan">Batal</th>
+            <th class="oh-tot-th">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml || `<tr><td colspan="${dim + 4}" style="text-align:center;padding:20px;color:var(--muted);">Belum ada data finish bulan ${escapeHtml(monLbl)}</td></tr>`}
+        </tbody>
+        ${(d.rows && d.rows.length) ? `
+          <tfoot>
+            <tr class="oh-foot-row">
+              <td class="oh-sticky-no"></td>
+              <td class="oh-sticky-name"><b>TOTAL</b></td>
+              ${footDays.join("")}
+              <td class="oh-batal-td"><b>${Number(d.total_batal || 0)}</b></td>
+              <td class="oh-tot-td"><b>${Number(d.total_counted || 0)}</b></td>
+            </tr>
+          </tfoot>
+        ` : ""}
+      </table>
+    </div>
+  `;
+  const detModal = document.getElementById("modalOutputHarianDetail");
+  if (detModal && detModal.classList.contains("open") && outputInsentifState.dailyFocus) {
+    openOutputHarianDetailPopup();
+  }
 }
 
 const rekapPendingState = {
@@ -20654,8 +21380,28 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
   const headers = [];
   const colWeights = [];
   const colFixed = [];
+  const isDailyMatrix = tbl.id === "tblOutputHarian";
   keepEntries.forEach((entry) => {
-    headers.push(entry.lbl);
+    headers.push(isDailyMatrix && entry.isTech ? "Nama Teknisi" : entry.lbl);
+    if (isDailyMatrix) {
+      if (entry.isNo) {
+        colFixed.push(34);
+        colWeights.push(0);
+      } else if (entry.isTech || /\bNAMA TEKNISI\b/.test(entry.up)) {
+        colFixed.push(132);
+        colWeights.push(0);
+      } else if (/^BATAL$/.test(entry.up)) {
+        colFixed.push(44);
+        colWeights.push(0);
+      } else if (/^TOTAL$/.test(entry.up)) {
+        colFixed.push(48);
+        colWeights.push(0);
+      } else {
+        colFixed.push(0);
+        colWeights.push(1.0);
+      }
+      return;
+    }
     if (entry.isNo) {
       colFixed.push(42);
       colWeights.push(0);
@@ -20672,9 +21418,11 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
   });
 
   const rows = [];
-  tbl.querySelectorAll("tbody tr").forEach((tr) => {
+  const footFlags = [];
+  tbl.querySelectorAll("tbody tr, tfoot tr").forEach((tr) => {
     const tds = Array.from(tr.children);
     if (tds.length === 1 && tds[0].colSpan > 1) return;
+    const isFoot = !!(tr.parentElement && tr.parentElement.tagName === "TFOOT");
     const rowCells = [];
     for (const entry of keepEntries) {
       const td = tds[entry.srcIdx];
@@ -20691,19 +21439,21 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
         clone.querySelectorAll(".no-print").forEach((n) => n.remove());
         txt = String(clone.textContent || "").replace(/\s+/g, " ").trim();
       }
-      if (entry.isTech) txt = _stripTechNik(txt);
+      if (entry.isTech && !isDailyMatrix) txt = _stripTechNik(txt);
+      const isCenteredDaily = isDailyMatrix && !entry.isTech && !/\bNAMA TEKNISI\b/.test(entry.up);
       rowCells.push({
         text: txt,
-        badge: entry.isTech ? null : _snapBadgePalette(td),
-        center: entry.isNo || entry.isUsia,
+        badge: (entry.isTech || isDailyMatrix) ? null : _snapBadgePalette(td),
+        center: entry.isNo || entry.isUsia || isCenteredDaily,
       });
     }
     rows.push(rowCells);
+    footFlags.push(isFoot);
   });
 
   const scale = 2;
   const padOut = 18;
-  const tableW = 1144;
+  const tableW = isDailyMatrix ? Math.max(1180, 258 + Math.max(0, headers.length - 4) * 30) : 1144;
   const totalW = tableW + padOut * 2;
   const fixedSum = colFixed.reduce((a, b) => a + b, 0);
   const weightSum = colWeights.reduce((a, b) => a + b, 0) || 1;
@@ -20784,15 +21534,16 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
   } else {
     for (let r = 0; r < rows.length; r++) {
       const meta = rowMetas[r];
+      const isFootRow = !!footFlags[r];
       if (y + meta.h > totalH - padOut) break;
-      ctx.fillStyle = r % 2 === 0 ? "#ffffff" : "#f8fafc";
+      ctx.fillStyle = isFootRow ? "#f0fdfa" : (r % 2 === 0 ? "#ffffff" : "#f8fafc");
       ctx.fillRect(padOut, y, tableW, meta.h);
       x = padOut;
       for (let i = 0; i < headers.length; i++) {
         const w = colW[i];
         const cell = rows[r][i];
         const lines = meta.linesPerCol[i];
-        ctx.strokeStyle = "#cbd5e1";
+        ctx.strokeStyle = isFootRow ? "#0d5f59" : "#cbd5e1";
         ctx.strokeRect(x + 0.5, y + 0.5, w, meta.h);
         if (cell.badge && lines.length === 1 && lines[0]) {
           ctx.font = "700 10.5px 'Segoe UI', Arial, sans-serif";
@@ -20805,7 +21556,7 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
           ctx.fillText(lines[0], x + w / 2, y + meta.h / 2);
         } else {
           ctx.fillStyle = cell.badge ? cell.badge.fg : "#0f172a";
-          ctx.font = (cell.badge || cell.center) ? "700 11px 'Segoe UI', Arial, sans-serif" : "500 11px 'Segoe UI', Arial, sans-serif";
+          ctx.font = (isFootRow || cell.badge || cell.center) ? "700 11px 'Segoe UI', Arial, sans-serif" : "500 11px 'Segoe UI', Arial, sans-serif";
           ctx.textAlign = cell.center ? "center" : "left";
           ctx.textBaseline = "top";
           lines.forEach((ln, li) => {
@@ -20818,7 +21569,7 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
       y += meta.h;
     }
   }
-  return { canvas: cv, headers, rowCount: rows.length, sampleRows: rows.slice(0, 5).map((r) => r.map((c) => c.text)) };
+  return { canvas: cv, headers, rowCount: rows.length, sampleRows: rows.slice(0, 5).map((r) => r.map((c) => c.text)), lastRow: rows.length ? rows[rows.length - 1].map((c) => c.text) : [] };
 }
 
 async function _copyCanvasPngToClipboard(canvas) {
@@ -20883,6 +21634,39 @@ async function captureViewScreenshotToClipboard(btnEl) {
     headers: built.headers,
     rowCount: built.rowCount,
     sampleRows: built.sampleRows,
+    lastRow: built.lastRow,
+  };
+  if (btnEl) {
+    btnEl.textContent = "✓";
+    btnEl.classList.add("snap-ok");
+    clearTimeout(btnEl._snapTimer);
+    btnEl._snapTimer = setTimeout(() => {
+      btnEl.textContent = "📷";
+      btnEl.classList.remove("snap-ok");
+    }, 1200);
+  }
+}
+
+async function captureOutputHarianScreenshotToClipboard(btnEl) {
+  const tbl = document.getElementById("tblOutputHarian");
+  if (!tbl) return;
+  const d = outputInsentifState.daily || {};
+  const monLbl = d.month || "-";
+  const btlTxt = d.include_batal ? "BATAL Dihitung" : "BATAL Tidak Dihitung";
+  const titleText = `FINISH / COMPLETE HARIAN TEKNISI • ${monLbl} (${state.siteCode || "TSM"}) • ${btlTxt}`;
+  const built = _buildTableSnapshotCanvas(tbl, titleText);
+  const res = await _copyCanvasPngToClipboard(built.canvas);
+  window.__lastCapturedSnap = {
+    width: built.canvas.width,
+    height: built.canvas.height,
+    bytes: res.bytes,
+    copied: res.ok,
+    method: res.method,
+    titleText,
+    headers: built.headers,
+    rowCount: built.rowCount,
+    sampleRows: built.sampleRows,
+    lastRow: built.lastRow,
   };
   if (btnEl) {
     btnEl.textContent = "✓";
