@@ -3048,6 +3048,42 @@ body.light-theme .pdf-notify-sub {
   opacity: 1;
 }
 
+#modalRekapPdfView.modal-backdrop {
+  padding: 2mm 12px;
+}
+#modalRekapPdfView .modal {
+  width: 100%;
+  max-width: 1100px;
+  height: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+#modalRekapPdfView .modal-header {
+  padding: 8px 14px;
+  flex-shrink: 0;
+}
+#modalRekapPdfView .modal-body {
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #1e293b;
+}
+#modalRekapPdfView #rekapPdfFrame {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  display: block;
+  background: #fff;
+}
+
 
 
 
@@ -4028,6 +4064,29 @@ body.light-theme .pdf-notify-sub {
         <button class="btn btn-sm" onclick="closeModal('modalSiteCode')">Batal</button>
         <button class="btn btn-primary btn-sm" onclick="saveSiteCodeSetting()">Simpan &amp; Terapkan</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PREVIEW PDF SURAT JALAN -->
+<div id="modalRekapPdfView" class="modal-backdrop" onclick="if(event.target===this) closeRekapPdfView()">
+  <div class="modal modal-lg">
+    <div class="modal-header" style="gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+        <button class="btn btn-soft btn-sm" type="button" onclick="closeRekapPdfView()">← Tutup</button>
+        <div style="min-width:0;">
+          <div id="rekapPdfViewTitle" style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Preview PDF Surat Jalan</div>
+          <div id="rekapPdfViewSub" style="font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="btnRekapPdfModalDownload" class="btn btn-primary btn-sm" type="button" onclick="downloadActivePreviewPdf()">⬇ Download PDF</button>
+        <a id="lnkRekapPdfOpenTab" class="btn btn-soft btn-sm" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">↗ Buka Tab Baru</a>
+        <button class="icon-btn" type="button" style="color:var(--text)" onclick="closeRekapPdfView()">✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <iframe id="rekapPdfFrame" title="Preview PDF Surat Jalan" src="about:blank"></iframe>
     </div>
   </div>
 </div>
@@ -8980,14 +9039,14 @@ function doPost(e) {
       const out = [];
       for (const [rc, cell] of m.entries()) {
         const [r, c] = rc.split(",").map(Number);
-        if (["FORM TSN", "FORM NR", "FORM TSP", "FORM SJ ACC PANEL", "SURAT JALAN TRADE IN"].includes(sh) && r >= 41 && r <= 59 && (c === 4 || c === 9 || c === 18)) {
+        if (["FORM TSN", "FORM NR", "FORM TSP", "FORM SJ ACC PANEL", "SURAT JALAN TRADE IN"].includes(sh) && r >= 41 && r <= 59 && (c === 4 || c === 9 || c === 16 || c === 18)) {
           if (_s(cell.display)) out.push(_s(cell.display));
         } else if (sh === "ACC PANEL" && r >= 16 && r <= 19 && (c === 3 || c === 4)) {
           if (_s(cell.display)) out.push(_s(cell.display));
         } else if ((sh === "GRADE" || sh === "SURAT ACC MOB") && r >= 20 && r <= 39 && (c === 5 || c === 6)) {
           if (_s(cell.display)) out.push(_s(cell.display));
         }
-        if (out.length >= 4) break;
+        if (out.length >= 6) break;
       }
       return out.join(" • ") || sh;
     } catch { return sh; }
@@ -12824,7 +12883,7 @@ function _getPrintKeepColsSet(columns, sheetName = "") {
   return keep;
 }
 
-const PDF_EYE_SHEETS = new Set(["WIP NR", "FBB NR", "WIP ACC PANEL"]);
+const PDF_EYE_SHEETS = new Set(["WIP NR", "FBB NR", "WIP ACC PANEL", "WIP TRADE IN", "WIP TRADE IN KIRIM"]);
 const KNOWN_REKAP_PDF_STORAGE_KEY = "tsm_known_rekap_pdf_keys_v1";
 
 function _normPdfToken(v) {
@@ -12904,7 +12963,7 @@ function _renderPdfEyeCellHtml(idx, matches) {
   const moreBtn = matches.length > 1
     ? `<button type="button" class="btn-pdf-eye-more" onclick="event.stopPropagation(); openRowRekapPdfPicker(${idx}, event)" title="Pilih PDF lain (${matches.length} dokumen)">▾</button>`
     : "";
-  return `<div class="pdf-eye-wrap"><button type="button" class="btn-pdf-eye" onclick="event.stopPropagation(); downloadRowRekapPdf(${idx}, 0)" title="Download PDF: ${escapeHtml(tip)}">${eyeSvg}<span>PDF</span>${cntBadge}</button>${moreBtn}</div>`;
+  return `<div class="pdf-eye-wrap"><button type="button" class="btn-pdf-eye" onclick="event.stopPropagation(); viewRowRekapPdf(${idx}, 0)" title="Lihat PDF: ${escapeHtml(tip)}">${eyeSvg}<span>PDF</span>${cntBadge}</button>${moreBtn}</div>`;
 }
 
 function _buildSafePdfFileName(item) {
@@ -12981,17 +13040,90 @@ function downloadRowRekapPdf(rowIdx, matchIdx = 0) {
   downloadRekapPdfItem(item);
 }
 
+let _activePreviewPdfItem = null;
+
+function _buildPdfPreviewUrl(item) {
+  if (!item) return "";
+  const fileId = String(item.FILE_ID || item.file_id || "").trim();
+  let dlUrl = String(item.LINK_DOWNLOAD || item.link_download || "").trim();
+  if (!dlUrl && fileId) dlUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+  if (!dlUrl) dlUrl = String(item.LINK_DRIVE || item.link_drive || "").trim();
+  const fname = _buildSafePdfFileName(item);
+  if (!window.USE_LOCAL_ENGINE && (fileId || dlUrl)) {
+    return `${API_BASE}/api/rekap_pdf/download?inline=1&file_id=${encodeURIComponent(fileId)}&url=${encodeURIComponent(dlUrl)}&filename=${encodeURIComponent(fname)}#view=Fit&navpanes=0`;
+  }
+  if (fileId) {
+    return `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview`;
+  }
+  const driveUrl = String(item.LINK_DRIVE || item.link_drive || "").trim();
+  if (driveUrl) {
+    const mId = driveUrl.match(/\/d\/([A-Za-z0-9_-]{10,})/) || driveUrl.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+    if (mId) return `https://drive.google.com/file/d/${encodeURIComponent(mId[1])}/preview`;
+    return driveUrl.replace(/\/view(\?.*)?$/i, "/preview");
+  }
+  return dlUrl;
+}
+
+function viewRekapPdfItem(item) {
+  if (!item) {
+    showToast("File PDF belum tersedia");
+    return;
+  }
+  const previewUrl = _buildPdfPreviewUrl(item);
+  if (!previewUrl) {
+    showToast("Link preview PDF tidak ditemukan untuk surat ini");
+    return;
+  }
+  _activePreviewPdfItem = item;
+  const titleEl = document.getElementById("rekapPdfViewTitle");
+  const subEl = document.getElementById("rekapPdfViewSub");
+  const frameEl = document.getElementById("rekapPdfFrame");
+  const tabLnk = document.getElementById("lnkRekapPdfOpenTab");
+  if (titleEl) titleEl.textContent = `${item.NO_SURAT || "Preview PDF"} (${item.JENIS_FORM || "PDF"})`;
+  if (subEl) {
+    subEl.textContent = [item.NAMA_TOKO, item.TANGGAL, item.PERIHAL || item.NAMA_FILE].filter(Boolean).join(" • ");
+  }
+  if (tabLnk) tabLnk.href = previewUrl;
+  if (frameEl) frameEl.src = previewUrl;
+  openModal("modalRekapPdfView");
+}
+
+function viewRowRekapPdf(rowIdx, matchIdx = 0) {
+  const list = (state.rekapPdf.tableMatches && state.rekapPdf.tableMatches[rowIdx]) || [];
+  const item = list[matchIdx] || list[0];
+  if (!item) {
+    showToast("File PDF belum tersedia");
+    return;
+  }
+  viewRekapPdfItem(item);
+}
+
+function closeRekapPdfView() {
+  const frameEl = document.getElementById("rekapPdfFrame");
+  if (frameEl) frameEl.src = "about:blank";
+  _activePreviewPdfItem = null;
+  closeModal("modalRekapPdfView");
+}
+
+function downloadActivePreviewPdf() {
+  if (!_activePreviewPdfItem) {
+    showToast("Tidak ada dokumen PDF yang sedang dibuka");
+    return;
+  }
+  downloadRekapPdfItem(_activePreviewPdfItem);
+}
+
 function openRowRekapPdfPicker(rowIdx, ev) {
   if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
   const list = (state.rekapPdf.tableMatches && state.rekapPdf.tableMatches[rowIdx]) || [];
   if (!list.length) return;
   if (list.length === 1) {
-    downloadRekapPdfItem(list[0]);
+    viewRekapPdfItem(list[0]);
     return;
   }
   const pop = document.getElementById("colMenuPopover");
   if (!pop) {
-    downloadRekapPdfItem(list[0]);
+    viewRekapPdfItem(list[0]);
     return;
   }
   const menuKey = `pdf:${rowIdx}`;
@@ -13011,7 +13143,7 @@ function openRowRekapPdfPicker(rowIdx, ev) {
         const metaLeft = [m.TANGGAL ? `📅 ${m.TANGGAL}` : "", m.NAMA_TOKO ? `🏪 ${m.NAMA_TOKO}` : ""].filter(Boolean).join("  •  ");
         const perihalTxt = String(m.PERIHAL || m.NAMA_FILE || "").trim();
         return `
-          <button type="button" class="pdf-picker-item" onclick="downloadRowRekapPdf(${rowIdx}, ${mi}); closeColMenu();">
+          <button type="button" class="pdf-picker-item" onclick="viewRowRekapPdf(${rowIdx}, ${mi}); closeColMenu();">
             <div class="pdf-picker-top">
               <span class="pdf-picker-no">${escapeHtml(m.NO_SURAT || "-")}</span>
               <span class="pdf-picker-type">${escapeHtml(m.JENIS_FORM || "PDF")}</span>
@@ -13019,7 +13151,7 @@ function openRowRekapPdfPicker(rowIdx, ev) {
             ${perihalTxt ? `<div class="pdf-picker-perihal">${escapeHtml(perihalTxt)}</div>` : ""}
             <div class="pdf-picker-meta">
               <span>${escapeHtml(metaLeft || (m.NAMA_FILE || "Dokumen PDF"))}</span>
-              <span class="pdf-picker-dl-tag">⬇ Unduh PDF</span>
+              <span class="pdf-picker-dl-tag">👁 Lihat PDF</span>
             </div>
           </button>
         `;
@@ -13076,8 +13208,8 @@ function _showPdfReadyNotification(row, label) {
   const dlBtn = document.createElement("button");
   dlBtn.type = "button";
   dlBtn.className = "btn btn-sm btn-primary";
-  dlBtn.textContent = "👁 Download PDF";
-  dlBtn.onclick = () => downloadRekapPdfItem(row);
+  dlBtn.textContent = "👁 Lihat PDF";
+  dlBtn.onclick = () => viewRekapPdfItem(row);
   actions.appendChild(dlBtn);
 
   card.appendChild(hdr);
@@ -13228,11 +13360,13 @@ async function loadTableData(opts = {}) {
     "WIP TRADE IN": [
       { label: "Form Penukaran Unit (TRADE IN)", fn: "openSuratSheet('TRADE IN')" },
       { label: "Surat Jalan Trade In", fn: "openSuratSheet('SURAT JALAN TRADE IN')" },
+      { label: "↻ Cek PDF", fn: "manualCheckRekapPdf()", cls: "btn-soft" },
     ],
     "WIP TRADE IN KIRIM": [
       { label: "← WIP Trade In", fn: "openTable('WIP TRADE IN')" },
       { label: "Surat Jalan Trade In", fn: "openSuratSheet('SURAT JALAN TRADE IN')" },
       { label: "Form Trade In", fn: "openSuratSheet('TRADE IN')" },
+      { label: "↻ Cek PDF", fn: "manualCheckRekapPdf()", cls: "btn-soft" },
     ],
     "WIP COMP": [
       { label: "Form Surat TSP", fn: "openSuratSheet('FORM ACC TSP')" },
@@ -13420,8 +13554,8 @@ function openRowDetailModal(idx) {
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
             ${rowMatches.map((m, mi) => `
-              <button type="button" class="btn-pdf-eye" onclick="downloadRowRekapPdf(${idx}, ${mi})">
-                ${eyeSvg}<span>${escapeHtml(m.NO_SURAT || "Download PDF")} (${escapeHtml(m.JENIS_FORM || "PDF")})</span>
+              <button type="button" class="btn-pdf-eye" onclick="viewRowRekapPdf(${idx}, ${mi})">
+                ${eyeSvg}<span>${escapeHtml(m.NO_SURAT || "Lihat PDF")} (${escapeHtml(m.JENIS_FORM || "PDF")})</span>
               </button>
             `).join("")}
           </div>
