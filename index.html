@@ -3497,6 +3497,30 @@ table.clean-table thead th.col-map {
   border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
   display: flex; flex-direction: column; overflow: hidden; min-height: 0;
 }
+.sb-map-card.is-fullscreen {
+  position: fixed; inset: 8px; z-index: 900;
+  width: auto; height: auto; border-radius: 10px;
+  box-shadow: 0 20px 50px rgba(2, 6, 23, 0.35);
+}
+.sb-map-card.is-fullscreen .sb-map-stage {
+  min-height: 0; height: 100%;
+}
+.sb-map-card.is-fullscreen .sb-pin {
+  font-size: 10.5px; border-width: 1.5px;
+}
+.sb-map-card.is-fullscreen .sb-pin-lbl {
+  margin-top: 2px; padding: 1px 5px; font-size: 9px; max-width: 112px;
+}
+.sb-filter-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; justify-content: space-between;
+}
+.sb-fs-filter-slot {
+  display: none;
+}
+.sb-map-card.is-fullscreen .sb-fs-filter-slot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 7px 12px; border-bottom: 1px solid var(--border); background: var(--surface-soft);
+}
 .sb-map-hdr, .sb-list-hdr {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
 }
@@ -3543,19 +3567,23 @@ table.clean-table thead th.col-map {
 .sb-pin-lbl {
   position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%);
   padding: 0 3px; border-radius: 3px;
-  background: rgba(15, 23, 42, 0.80); color: #f8fafc; font-size: 7.5px; font-weight: 700; line-height: 1.25;
+  background: rgba(100, 116, 139, 0.90); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.45);
+  font-size: 7.5px; font-weight: 700; line-height: 1.25;
   white-space: nowrap; max-width: 82px; overflow: hidden; text-overflow: ellipsis;
 }
-body.light-theme .sb-pin-lbl { background: rgba(255, 255, 255, 0.9); color: #0f172a; border: 1px solid #cbd5e1; }
+body[data-theme="light"] .sb-pin-lbl {
+  background: rgba(241, 245, 249, 0.94); color: #475569; border: 1px solid #cbd5e1;
+}
 .sb-tooltip {
   position: absolute; z-index: 40; pointer-events: none; min-width: 180px; max-width: 240px;
-  background: rgba(15, 23, 42, 0.95); color: #f8fafc; border: 1px solid #334155;
-  border-radius: 8px; padding: 7px 9px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  background: rgba(71, 85, 105, 0.95); color: #f8fafc; border: 1px solid #94a3b8;
+  border-radius: 8px; padding: 7px 9px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
 }
 .sb-map-legend {
   position: absolute; left: 10px; bottom: 10px; z-index: 25;
   display: flex; align-items: center; gap: 10px; padding: 4px 9px; border-radius: 7px;
-  background: rgba(15, 23, 42, 0.82); color: #f8fafc; font-size: 10.5px; font-weight: 700;
+  background: rgba(100, 116, 139, 0.90); color: #ffffff; font-size: 10.5px; font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.35);
 }
 .sb-lg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 999px; margin-right: 4px; vertical-align: middle; }
 .sb-lg-dot.low { background: #0d9488; }
@@ -3572,6 +3600,30 @@ body.light-theme .sb-pin-lbl { background: rgba(255, 255, 255, 0.9); color: #0f1
 }
 .sb-gmap-link:hover { background: #dbeafe; }
 .sb-row-active td { background: rgba(13, 148, 136, 0.10) !important; }
+.scl-copy-wrap {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%; white-space: nowrap;
+}
+.btn-copy-scl {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 20px; height: 20px; padding: 0; border-radius: 5px;
+  border: 1px solid #cbd5e1; background: #f1f5f9; color: #64748b;
+  cursor: pointer; transition: all 0.12s ease;
+}
+.btn-copy-scl:hover {
+  background: #e2e8f0; border-color: #94a3b8; color: #475569; transform: translateY(-1px);
+}
+.btn-copy-scl.is-copied {
+  background: #dcfce7; border-color: #16a34a; color: #15803d;
+}
+body[data-theme="dark"] .btn-copy-scl {
+  background: #475569; border-color: #64748b; color: #e2e8f0;
+}
+body[data-theme="dark"] .btn-copy-scl:hover {
+  background: #64748b; border-color: #94a3b8; color: #ffffff;
+}
+body[data-theme="dark"] .btn-copy-scl.is-copied {
+  background: rgba(34, 197, 94, 0.25); border-color: #4ade80; color: #bbf7d0;
+}
 @media (max-width: 980px) {
   .sb-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sb-grid { grid-template-columns: 1fr; }
@@ -7384,6 +7436,7 @@ function doPost(e) {
           const banner = document.getElementById("driveUErrorBanner");
           if (banner) banner.style.display = "none";
           if (typeof refreshAppState === "function") await refreshAppState(true);
+          if (typeof window._syncSebaranAfterDataChange === "function") await window._syncSebaranAfterDataChange(true);
           if (window.state?.activeView === "TABLE" && typeof loadTableData === "function") await loadTableData();
           else if (window.state?.activeView === "SURAT" && typeof loadSuratData === "function") await loadSuratData();
           else if (window.state?.activeView === "SLA" && typeof loadSlaData === "function") await loadSlaData();
@@ -9294,6 +9347,25 @@ function doPost(e) {
       }
 
       const monthsSet = new Set([curMonth]);
+      const dataMonthsSet = new Set();
+      let effMonthResolved = effMonth;
+      if (!rawMon || rawMon === "CURRENT") {
+        let hasCurRows = false;
+        for (const rec of (mem.records || [])) {
+          if (!rec || (!rec.caseNo && !rec.sclNo)) continue;
+          if (!rowMatchesSiteLocal(rec, curSite)) continue;
+          const dtC = parseDateObj(rec.tglCaseStr);
+          const bCase = dtC ? fmtMMMYY(dtC).toUpperCase() : "";
+          if (bCase) {
+            dataMonthsSet.add(bCase);
+            if (bCase === curMonth) hasCurRows = true;
+          }
+        }
+        if (!hasCurRows && dataMonthsSet.size) {
+          effMonthResolved = Array.from(dataMonthsSet).sort((a, b) => monthSortKey(b) - monthSortKey(a))[0];
+          for (const dm of dataMonthsSet) monthsSet.add(dm);
+        }
+      }
       const kotasSet = new Set();
       const kecsSet = new Set();
       const agg = new Map();
@@ -9307,7 +9379,7 @@ function doPost(e) {
         const dtC = parseDateObj(rec.tglCaseStr);
         const bCase = dtC ? fmtMMMYY(dtC).toUpperCase() : "";
         if (bCase) monthsSet.add(bCase);
-        if (effMonth !== "ALL" && bCase !== effMonth) continue;
+        if (effMonthResolved !== "ALL" && bCase !== effMonthResolved) continue;
 
         let kotaV = _u(rec.kota).replace(/\s+/g, " ").trim();
         let kecV = _u(rec.kec || kecFbByCase.get(_u(rec.caseNo))).replace(/\s+/g, " ").trim();
@@ -9406,7 +9478,7 @@ function doPost(e) {
       const availKecs = sortAreaList(kecsSet);
       return {
         ok: true,
-        month: effMonth,
+        month: effMonthResolved,
         current_month: curMonth,
         months: availMonths,
         group_by: groupBy,
@@ -13314,12 +13386,12 @@ async function saveSiteCodeSetting() {
     const finalSite = (res && res.site_code) || sc;
     applySiteCodeUi(finalSite);
     await refreshAppState(true);
+    await _syncSebaranAfterDataChange(true);
     if (state.activeView === "TABLE") await loadTableData();
     else if (state.activeView === "SURAT") await loadSuratData();
     else if (state.activeView === "SLA") await loadSlaData();
     else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
     else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
-    else if (state.activeView === "SEBARAN_LOAD") await loadSebaranLoadData();
     else if (state.activeView === "CASH_OPNAME") await loadCashOpnameData();
     if (res && res.synced) {
       showToast(`Site "${finalSite}" disimpan & disinkronkan (${res.rows || 0} baris)`);
@@ -14462,7 +14534,10 @@ async function loadTableData(opts = {}) {
         const disp = cell.display || "";
         const colLbl = col.label.toUpperCase();
         const useBadge = colLbl.includes("STATUS") || colLbl.includes("KET") || colLbl.includes("STOK");
-        const content = useBadge ? formatBadge(disp) : escapeHtml(disp);
+        const baseContent = useBadge ? formatBadge(disp) : escapeHtml(disp);
+        const content = (!cell.checkbox && !cell.editable_updte && _isSclColumnLabel(colLbl))
+          ? _renderCopySclHtml(disp, baseContent)
+          : baseContent;
         const isUsiaTd = /\bUSIA\b|^UMUR$/i.test(colLbl.trim());
         const isKeluhanTd = /\b(KELUHAN|KERUSAKAN)\b/i.test(colLbl.trim());
         const isDkLkTd = /^(DK\/LK|LK\/DK)$/i.test(colLbl.trim());
@@ -14533,6 +14608,9 @@ function openRowDetailModal(idx) {
       valHtml = `<span class="empty">-</span>`;
     } else {
       valHtml = useBadge ? formatBadge(disp) : escapeHtml(disp);
+      if (_isSclColumnLabel(colLbl)) {
+        valHtml = _renderCopySclHtml(disp, valHtml);
+      }
       if (disp.length > 120) spanCls = "span-all";
     }
 
@@ -14743,10 +14821,13 @@ async function runAction(name, opts = {}) {
           _applyProgressDom(rawPct, lastMsg || "Mohon Tunggu...");
         }
         await refreshAppState(true);
+        await _syncSebaranAfterDataChange(true);
         refreshRekapPdfData(true, true).catch(() => {});
         if (state.activeView === "TABLE") await loadTableData();
         else if (state.activeView === "SURAT") await loadSuratData();
         else if (state.activeView === "SLA") await loadSlaData();
+        else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
+        else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
         if (!opts.auto || (lastMsg && !lastMsg.startsWith("Gagal"))) {
           showToast(lastMsg || "Selesai");
         }
@@ -14768,10 +14849,13 @@ async function runAction(name, opts = {}) {
         closeProgressModalNow();
       }
       await refreshAppState(true);
+      await _syncSebaranAfterDataChange(true);
       refreshRekapPdfData(true, true).catch(() => {});
       if (state.activeView === "TABLE") await loadTableData();
       else if (state.activeView === "SURAT") await loadSuratData();
       else if (state.activeView === "SLA") await loadSlaData();
+      else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
+      else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
       showToast(startRes && startRes.ok ? (startRes.message || `Selesai${startRes.rows !== undefined ? ` (${startRes.rows} baris)` : ""}`) : `Info: ${(startRes && startRes.error) || "Cek log sistem"}`);
       return;
     } catch (err) {
@@ -14785,8 +14869,12 @@ async function runAction(name, opts = {}) {
   const res = await apiPost(`/api/action/${encodeURIComponent(name)}`);
   closeProgressModalNow();
   await refreshAppState(true);
+  await _syncSebaranAfterDataChange(true);
   if (state.activeView === "TABLE") await loadTableData();
   else if (state.activeView === "SURAT") await loadSuratData();
+  else if (state.activeView === "SLA") await loadSlaData();
+  else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
+  else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
   showToast(res.ok ? "Selesai" : `Info: ${res.error || "Cek log sistem"}`);
 }
 
@@ -14879,12 +14967,12 @@ async function uploadAsa1Files() {
     }
     await finishProgressModal("Selesai!");
     await refreshAppState(true);
+    await _syncSebaranAfterDataChange(true);
     if (state.activeView === "TABLE") await loadTableData();
     else if (state.activeView === "SURAT") await loadSuratData();
     else if (state.activeView === "SLA") await loadSlaData();
     else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
     else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
-    else if (state.activeView === "SEBARAN_LOAD") await loadSebaranLoadData();
     else if (state.activeView === "CASH_OPNAME") await loadCashOpnameData();
     showToast(`INPUT DATA ASA1 & ASA11 selesai (${res.rows} baris${window.USE_LOCAL_ENGINE ? " - cache lokal" : ""})`);
   } catch (err) {
@@ -14926,9 +15014,12 @@ async function uploadAsr10Files() {
       const cnt = await window.LocalEngine.processCsvFileObjects(fPending, fBeres, null, "UploadCSV");
       await finishProgressModal("Selesai!");
       await refreshAppState(true);
+      await _syncSebaranAfterDataChange(true);
       if (state.activeView === "TABLE") await loadTableData();
       else if (state.activeView === "SURAT") await loadSuratData();
       else if (state.activeView === "SLA") await loadSlaData();
+      else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
+      else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
       showToast(`INPUT DATA ASR10 disimpan di cache lokal (${cnt} baris ${state.siteCode || "TSM"})`);
       return;
     }
@@ -14941,12 +15032,12 @@ async function uploadAsr10Files() {
     }
     await finishProgressModal("Selesai!");
     await refreshAppState(true);
+    await _syncSebaranAfterDataChange(true);
     if (state.activeView === "TABLE") await loadTableData();
     else if (state.activeView === "SURAT") await loadSuratData();
     else if (state.activeView === "SLA") await loadSlaData();
     else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
     else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
-    else if (state.activeView === "SEBARAN_LOAD") await loadSebaranLoadData();
     else if (state.activeView === "CASH_OPNAME") await loadCashOpnameData();
     showToast(`INPUT DATA ASR10 selesai (${res.rows} baris)`);
   } catch (err) {
@@ -15137,6 +15228,54 @@ function copyOutputTeknisi(mode = "all") {
   navigator.clipboard?.writeText(txt);
   const label = mode === "fin" ? "Data FIN" : (mode === "link" ? "Link & Tabel FIN" : "Data Output Teknisi");
   showToast(`${label} disalin ke clipboard`);
+}
+
+function _isSclColumnLabel(lbl) {
+  return /^(NO\.?\s*SCL|SCL\s*NO|NOSCL|NO\s*SERVICE\s*CALL|NOMOR\s*SERVICE\s*CALL)$/i.test(String(lbl || "").trim());
+}
+
+function _copySclToClipboard(sclText, btnEl, ev) {
+  if (ev) {
+    ev.stopPropagation();
+    if (ev.preventDefault) ev.preventDefault();
+  }
+  const val = String(sclText || "").trim();
+  if (!val || val === "-") return;
+  window.__lastCopiedScl = val;
+  const done = () => {
+    window.__lastCopiedScl = val;
+    showToast(`No SCL "${val}" disalin`);
+    if (btnEl) {
+      btnEl.classList.add("is-copied");
+      clearTimeout(btnEl._t);
+      btnEl._t = setTimeout(() => btnEl.classList.remove("is-copied"), 1100);
+    }
+  };
+  const fallbackCopy = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = val;
+      ta.style.cssText = "position:fixed;opacity:0;pointer-events:none;";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch {}
+    done();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val).then(done).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
+
+function _renderCopySclHtml(sclVal, innerHtmlOverride = null) {
+  const txt = String(sclVal || "").trim();
+  const baseHtml = innerHtmlOverride !== null ? innerHtmlOverride : escapeHtml(txt || "-");
+  if (!txt || txt === "-") return baseHtml;
+  const copySvg = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+  return `<span class="scl-copy-wrap"><span>${baseHtml}</span><button type="button" class="btn-copy-scl no-print" title="Copy No SCL (${escapeHtml(txt)})" aria-label="Copy No SCL ${escapeHtml(txt)}" onclick="_copySclToClipboard('${_escJsStr(txt)}', this, event)" ondblclick="event.stopPropagation()">${copySvg}</button></span>`;
 }
 
 async function openDaftarModal() {
@@ -18596,7 +18735,7 @@ function renderSlaBreakdownPopup() {
                   <td class="col-no">${i + 1}</td>
                   <td>${_chartBucketBadge(rec.bucket)}</td>
                   <td><b>${escapeHtml(rec.no_case)}</b></td>
-                  <td>${escapeHtml(rec.no_scl || "-")}</td>
+                  <td>${_renderCopySclHtml(rec.no_scl)}</td>
                   <td>${escapeHtml(rec.tgl_case)}</td>
                   <td>${escapeHtml(isRp ? `${rec.tgl_jadwal && rec.tgl_jadwal !== "-" ? rec.tgl_jadwal + " • " : ""}${rec.usia ?? 0} hr` : rec.tgl_selesai)}</td>
                   <td>${escapeHtml(rec.layanan)}</td>
@@ -18695,7 +18834,7 @@ function _showSlaDetailRecord(rec, kindOrVis = state.sla.kind) {
     </div>
     <div class="sla-detail-grid">
       <div class="sla-kv-item"><div class="k">Nomor Case</div><div class="v">${escapeHtml(rec.no_case)}</div></div>
-      <div class="sla-kv-item"><div class="k">Nomor Service Call</div><div class="v">${escapeHtml(rec.no_scl || "-")}</div></div>
+      <div class="sla-kv-item"><div class="k">Nomor Service Call</div><div class="v">${_renderCopySclHtml(rec.no_scl)}</div></div>
       <div class="sla-kv-item"><div class="k">Tanggal Case</div><div class="v">${escapeHtml(rec.tgl_case_jam && rec.tgl_case_jam !== "-" ? rec.tgl_case_jam : rec.tgl_case)} (${escapeHtml(rec.bulan)})</div></div>
       <div class="sla-kv-item"><div class="k">Tanggal Service (Jam)</div><div class="v">${escapeHtml(rec.tgl_service_jam && rec.tgl_service_jam !== "-" ? rec.tgl_service_jam : "-")}</div></div>
       <div class="sla-kv-item"><div class="k">${rec.tgl_selesai ? (isVis ? "Tanggal Service (Visit)" : "Tanggal Selesai") : "Tanggal Jadwal / Usia"}</div><div class="v">${escapeHtml(rec.tgl_selesai ? `${rec.tgl_selesai} • ${rec.sumber_tgl || "-"}` : `${rec.tgl_jadwal || "-"} • ${rec.usia ?? 0} hari`)}</div></div>
@@ -19646,7 +19785,7 @@ function openWipCompUpdteCell(rowIdx, isDblClick = false) {
     part_wip: eu.part_wip || rObj.cells?.["9001"]?.display || "",
     no_rsv: eu.no_rsv || rObj.cells?.["9002"]?.display || "",
   };
-  document.getElementById("wipUpdMetaScl").textContent = _wipCompEditCtx.no_scl || "-";
+  document.getElementById("wipUpdMetaScl").innerHTML = _renderCopySclHtml(_wipCompEditCtx.no_scl);
   document.getElementById("wipUpdMetaType").textContent = _wipCompEditCtx.type || "-";
   document.getElementById("wipUpdMetaSeri").textContent = _wipCompEditCtx.seri || "-";
   let savedPic = "";
@@ -20490,7 +20629,7 @@ function openOutputHarianDetailPopup() {
             <tr>
               <td style="text-align:center;">${i + 1}</td>
               <td>${escapeHtml(rc.no_case)}</td>
-              <td>${escapeHtml(rc.no_scl)}</td>
+              <td>${_renderCopySclHtml(rc.no_scl)}</td>
               <td>${escapeHtml(rc.tgl_complete)}</td>
               <td>${escapeHtml(rc.pemilik)}</td>
               <td>${escapeHtml(rc.type_produk)}</td>
@@ -22372,9 +22511,13 @@ const sebaranLoadState = {
   selectedKey: "",
   osmTiles: true,
   mapStyle: "STREET",
+  isFullscreen: false,
   viewport: { lat: -7.38, lng: 108.28, zoom: 10.0 },
   _tileCache: {},
   _tileNodes: {},
+  _geoCache: null,
+  _geoPending: {},
+  _geoFail: {},
 };
 
 const SEBARAN_CITY_COORDS = {
@@ -22402,20 +22545,146 @@ const SEBARAN_CITY_COORDS = {
   "KOTA BANDUNG": [-6.9175, 107.6191],
   "BANDUNG": [-6.9175, 107.6191],
   "KAB. BANDUNG": [-7.0222, 107.5284],
+  "KAB. BANDUNG BARAT": [-6.8452, 107.5131],
+  "BANDUNG BARAT": [-6.8452, 107.5131],
   "KOTA CIMAHI": [-6.8722, 107.5425],
+  "CIMAHI": [-6.8722, 107.5425],
   "KOTA CIREBON": [-6.7320, 108.5523],
+  "CIREBON": [-6.7320, 108.5523],
   "KAB. CIREBON": [-6.7620, 108.4800],
+  "INDRAMAYU": [-6.3276, 108.3249],
+  "SUBANG": [-6.5716, 107.7587],
+  "PURWAKARTA": [-6.5569, 107.4433],
+  "KARAWANG": [-6.3227, 107.3376],
+  "BEKASI": [-6.2383, 106.9756],
+  "KAB. BEKASI": [-6.2650, 107.1422],
+  "BOGOR": [-6.5971, 106.8060],
+  "KAB. BOGOR": [-6.4797, 106.8249],
+  "DEPOK": [-6.4025, 106.7942],
+  "SUKABUMI": [-6.9277, 106.9300],
+  "KAB. SUKABUMI": [-7.0600, 106.5600],
+  "CIANJUR": [-6.8168, 107.1425],
+  "TANGERANG": [-6.1783, 106.6319],
+  "TANGERANG SELATAN": [-6.2886, 106.7179],
+  "KAB. TANGERANG": [-6.2000, 106.4800],
+  "SERANG": [-6.1149, 106.1502],
+  "CILEGON": [-6.0025, 106.0111],
+  "PANDEGLANG": [-6.3089, 106.1069],
+  "LEBAK": [-6.3522, 106.2500],
+  "JAKARTA": [-6.2088, 106.8456],
+  "JAKARTA PUSAT": [-6.1862, 106.8341],
+  "JAKARTA BARAT": [-6.1683, 106.7588],
+  "KOTA ADM. JAKARTA TIMUR": [-6.2250, 106.9004],
+  "JAKARTA TIMUR": [-6.2250, 106.9004],
+  "KOTA ADM. JAKARTA UTARA": [-6.1384, 106.8639],
+  "JAKARTA UTARA": [-6.1384, 106.8639],
+  "KOTA ADM. JAKARTA SELATAN": [-6.2615, 106.8106],
+  "JAKARTA SELATAN": [-6.2615, 106.8106],
   "KAB. BREBES": [-6.8717, 109.0422],
   "BREBES": [-6.8717, 109.0422],
-  "KOTA ADM. JAKARTA TIMUR": [-6.2250, 106.9004],
-  "KOTA ADM. JAKARTA UTARA": [-6.1384, 106.8639],
-  "KOTA ADM. JAKARTA SELATAN": [-6.2615, 106.8106],
-  "KOTA SERANG": [-6.1149, 106.1502],
+  "TEGAL": [-6.8694, 109.1402],
+  "PEMALANG": [-6.8906, 109.3781],
+  "PEKALONGAN": [-6.8898, 109.6746],
+  "BATANG": [-6.9081, 109.7306],
+  "KENDAL": [-6.9195, 110.2039],
+  "SEMARANG": [-6.9667, 110.4167],
+  "SALATIGA": [-7.3305, 110.5084],
+  "DEMAK": [-6.8948, 110.6378],
   "KUDUS": [-6.8048, 110.8405],
+  "JEPARA": [-6.5887, 110.6684],
+  "PATI": [-6.7559, 111.0380],
+  "REMBANG": [-6.7086, 111.3414],
+  "BLORA": [-6.9698, 111.4186],
+  "GROBOGAN": [-7.0870, 110.9182],
+  "BANYUMAS": [-7.4314, 109.2478],
+  "PURWOKERTO": [-7.4243, 109.2302],
+  "PURBALINGGA": [-7.3907, 109.3636],
+  "BANJARNEGARA": [-7.3964, 109.6964],
+  "KEBUMEN": [-7.6681, 109.6519],
+  "PURWOREJO": [-7.7136, 110.0086],
+  "WONOSOBO": [-7.3631, 109.9001],
+  "TEMANGGUNG": [-7.3164, 110.1753],
+  "MAGELANG": [-7.4706, 110.2178],
+  "YOGYAKARTA": [-7.7956, 110.3695],
+  "SLEMAN": [-7.7161, 110.3556],
+  "BANTUL": [-7.8881, 110.3289],
+  "KULON PROGO": [-7.8267, 110.1642],
+  "GUNUNG KIDUL": [-7.9667, 110.6000],
+  "KLATEN": [-7.7058, 110.6064],
+  "BOYOLALI": [-7.5333, 110.6000],
+  "SOLO": [-7.5755, 110.8243],
+  "SURAKARTA": [-7.5755, 110.8243],
+  "SUKOHARJO": [-7.6833, 110.8333],
+  "KARANGANYAR": [-7.5964, 110.9503],
+  "WONOGIRI": [-7.8147, 110.9236],
+  "SRAGEN": [-7.4292, 111.0222],
+  "NGAWI": [-7.4039, 111.4461],
+  "MADIUN": [-7.6298, 111.5239],
   "KAB. MAGETAN": [-7.6494, 111.3396],
-  "KAB. SUMBAWA": [-8.4932, 117.4202],
-  "KAB. BANGKA SELATAN": [-2.6833, 106.4167],
+  "MAGETAN": [-7.6494, 111.3396],
+  "PONOROGO": [-7.8686, 111.4622],
+  "PACITAN": [-8.1944, 111.1008],
+  "BOJONEGORO": [-7.1502, 111.8817],
+  "TUBAN": [-6.8976, 112.0649],
+  "LAMONGAN": [-7.1167, 112.4167],
+  "GRESIK": [-7.1539, 112.6561],
+  "SURABAYA": [-7.2575, 112.7521],
+  "SIDOARJO": [-7.4478, 112.7183],
+  "MOJOKERTO": [-7.4664, 112.4338],
+  "JOMBANG": [-7.5469, 112.2331],
+  "KEDIRI": [-7.8480, 112.0178],
+  "NGANJUK": [-7.6051, 111.9036],
+  "TULUNGAGUNG": [-8.0657, 111.9025],
+  "BLITAR": [-8.0955, 112.1609],
+  "MALANG": [-7.9666, 112.6326],
+  "BATU": [-7.8671, 112.5239],
+  "PASURUAN": [-7.6453, 112.9075],
+  "PROBOLINGGO": [-7.7543, 113.2159],
+  "LUMAJANG": [-8.1335, 113.2249],
+  "JEMBER": [-8.1845, 113.6681],
+  "BONDOWOSO": [-7.9135, 113.8214],
+  "SITUBONDO": [-7.7063, 114.0095],
+  "BANYUWANGI": [-8.2192, 114.3691],
+  "BANGKALAN": [-7.0455, 112.7351],
+  "PAMEKASAN": [-7.1568, 113.4746],
+  "SUMENEP": [-7.0167, 113.8667],
   "KOTA DENPASAR": [-8.6705, 115.2126],
+  "DENPASAR": [-8.6705, 115.2126],
+  "BADUNG": [-8.5819, 115.1771],
+  "GIANYAR": [-8.5446, 115.3255],
+  "TABANAN": [-8.5413, 115.1252],
+  "BULELENG": [-8.1120, 115.0882],
+  "MATARAM": [-8.5833, 116.1167],
+  "KAB. SUMBAWA": [-8.4932, 117.4202],
+  "SUMBAWA": [-8.4932, 117.4202],
+  "BIMA": [-8.4606, 118.7267],
+  "KUPANG": [-10.1718, 123.6075],
+  "BANDAR LAMPUNG": [-5.4292, 105.2611],
+  "PALEMBANG": [-2.9761, 104.7754],
+  "BENGKULU": [-3.7928, 102.2608],
+  "JAMBI": [-1.6101, 103.6131],
+  "KAB. BANGKA SELATAN": [-2.6833, 106.4167],
+  "PANGKALPINANG": [-2.1316, 106.1169],
+  "PEKANBARU": [0.5071, 101.4478],
+  "BATAM": [1.0456, 104.0305],
+  "PADANG": [-0.9471, 100.4172],
+  "MEDAN": [3.5952, 98.6722],
+  "DELI SERDANG": [3.5625, 98.8625],
+  "PEMATANGSIANTAR": [2.9595, 99.0687],
+  "BANDA ACEH": [5.5483, 95.3238],
+  "PONTIANAK": [-0.0263, 109.3425],
+  "BANJARMASIN": [-3.3186, 114.5944],
+  "PALANGKARAYA": [-2.2136, 113.9108],
+  "BALIKPAPAN": [-1.2379, 116.8529],
+  "SAMARINDA": [-0.5022, 117.1536],
+  "MAKASSAR": [-5.1477, 119.4327],
+  "PAREPARE": [-4.0135, 119.6255],
+  "PALU": [-0.8917, 119.8707],
+  "KENDARI": [-3.9985, 122.5129],
+  "MANADO": [1.4748, 124.8421],
+  "GORONTALO": [0.5435, 123.0568],
+  "AMBON": [-3.6954, 128.1814],
+  "JAYAPURA": [-2.5916, 140.6690],
 };
 
 const SEBARAN_KEC_COORDS = {
@@ -22560,36 +22829,133 @@ const SEBARAN_KEC_COORDS = {
   "LUNYUK": [-8.9929, 117.2088],
 };
 
-function _resolveSebaranCoords(item) {
-  if (!item) return null;
+function _getSebaranGeoCache() {
+  if (sebaranLoadState._geoCache) return sebaranLoadState._geoCache;
+  let obj = {};
+  try {
+    obj = JSON.parse(localStorage.getItem("tsm_sebaran_geocache_v1") || "{}") || {};
+  } catch {
+    obj = {};
+  }
+  sebaranLoadState._geoCache = obj;
+  return obj;
+}
+
+function _saveSebaranGeoCache(key, lat, lng) {
+  const cache = _getSebaranGeoCache();
+  cache[key] = [lat, lng];
+  try { localStorage.setItem("tsm_sebaran_geocache_v1", JSON.stringify(cache)); } catch {}
+}
+
+function _normSebaranAdminName(raw) {
+  return String(raw || "")
+    .toUpperCase()
+    .replace(/^(KABUPATEN|KAB\.?|KOTA ADM\.?|KOTA ADMINISTRASI|KOTA|KECAMATAN|KEC\.?)\s+/i, "")
+    .replace(/[.,]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function _scheduleSebaranGeoLookup(item) {
+  if (!item) return;
   const kec = String(item.kecamatan || "").trim().toUpperCase();
   const kota = String(item.kota || "").trim().toUpperCase();
-  if (item.label === "BLANK" && !kota) return null;
+  if ((!kota || kota === "BLANK") && (!kec || kec === "BLANK")) return;
+  const cacheKey = `${kec || ""}||${kota || ""}`;
+  const cache = _getSebaranGeoCache();
+  if (cache[cacheKey] || sebaranLoadState._geoPending[cacheKey] || sebaranLoadState._geoFail[cacheKey]) return;
+  if (typeof fetch !== "function") return;
+  if (Object.keys(sebaranLoadState._geoPending).length >= 6) return;
+
+  const qParts = [];
+  if (kec && kec !== "BLANK") qParts.push(`Kecamatan ${kec}`);
+  if (kota && kota !== "BLANK") qParts.push(kota);
+  qParts.push("Indonesia");
+  sebaranLoadState._geoPending[cacheKey] = true;
+  fetch(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&singleLine=${encodeURIComponent(qParts.join(", "))}&maxLocations=1`)
+    .then((r) => (r && r.ok ? r.json() : null))
+    .then((j) => {
+      delete sebaranLoadState._geoPending[cacheKey];
+      const loc = j && Array.isArray(j.candidates) && j.candidates[0] && j.candidates[0].location;
+      if (loc && Number.isFinite(loc.y) && Number.isFinite(loc.x)) {
+        _saveSebaranGeoCache(cacheKey, Number(loc.y), Number(loc.x));
+        if (state.activeView === "SEBARAN_LOAD") {
+          clearTimeout(sebaranLoadState._geoRefitTimer);
+          sebaranLoadState._geoRefitTimer = setTimeout(() => fitSebaranMapToItems(), 160);
+        }
+      } else {
+        sebaranLoadState._geoFail[cacheKey] = true;
+      }
+    })
+    .catch(() => {
+      delete sebaranLoadState._geoPending[cacheKey];
+      sebaranLoadState._geoFail[cacheKey] = true;
+    });
+}
+
+function _resolveSebaranCoords(item) {
+  if (!item) return null;
+  const kecRaw = String(item.kecamatan || "").trim().toUpperCase();
+  const kotaRaw = String(item.kota || "").trim().toUpperCase();
+  const kec = _normSebaranAdminName(kecRaw) || kecRaw;
+  const kota = kotaRaw;
+  const kotaCore = _normSebaranAdminName(kotaRaw);
+  if (item.label === "BLANK" && !kota && (!kecRaw || kecRaw === "BLANK")) return null;
+  const geoCache = _getSebaranGeoCache();
   const isKecMode = String(item.key || "").includes("||") || sebaranLoadState.group_by === "KECAMATAN";
-  if (isKecMode && kec && kec !== "BLANK") {
+  if (isKecMode && kecRaw && kecRaw !== "BLANK") {
+    const cacheKecHit = geoCache[`${kecRaw}||${kotaRaw}`] || geoCache[`${kec}||${kotaRaw}`];
+    if (Array.isArray(cacheKecHit) && cacheKecHit.length >= 2) {
+      return { lat: cacheKecHit[0], lng: cacheKecHit[1], approx: false };
+    }
     const kecNoSp = kec.replace(/\s+/g, "");
-    const exactPair = (kota && SEBARAN_KEC_COORDS[`${kec}||${kota}`])
-      || (kota && SEBARAN_KEC_COORDS[`${kecNoSp}||${kota}`]);
-    const hit = exactPair || SEBARAN_KEC_COORDS[kec] || SEBARAN_KEC_COORDS[kecNoSp];
+    const kecRawNoSp = kecRaw.replace(/\s+/g, "");
+    const exactPair = (kota && SEBARAN_KEC_COORDS[`${kecRaw}||${kota}`])
+      || (kota && SEBARAN_KEC_COORDS[`${kec}||${kota}`])
+      || (kota && SEBARAN_KEC_COORDS[`${kecNoSp}||${kota}`])
+      || (kota && SEBARAN_KEC_COORDS[`${kecRawNoSp}||${kota}`]);
+    const hit = exactPair || SEBARAN_KEC_COORDS[kecRaw] || SEBARAN_KEC_COORDS[kec] || SEBARAN_KEC_COORDS[kecNoSp] || SEBARAN_KEC_COORDS[kecRawNoSp];
     if (hit) {
       return { lat: hit[0], lng: hit[1], approx: false };
     }
   }
+  const cacheCityHit = (!isKecMode || !kecRaw || kecRaw === "BLANK") ? geoCache[`||${kotaRaw}`] : null;
+  if (Array.isArray(cacheCityHit) && cacheCityHit.length >= 2) {
+    return { lat: cacheCityHit[0], lng: cacheCityHit[1], approx: false };
+  }
   const cityHit = SEBARAN_CITY_COORDS[kota]
-    || Object.entries(SEBARAN_CITY_COORDS).find(([k]) => kota && (kota.includes(k) || k.includes(kota)))?.[1]
+    || (kotaCore && SEBARAN_CITY_COORDS[kotaCore])
+    || Object.entries(SEBARAN_CITY_COORDS).find(([k]) => {
+      const kc = _normSebaranAdminName(k);
+      return (kota && (kota.includes(k) || k.includes(kota))) || (kotaCore && kc && (kotaCore === kc || kotaCore.includes(kc) || kc.includes(kotaCore)));
+    })?.[1]
     || null;
   if (cityHit) {
-    if (isKecMode && kec && kec !== "BLANK") {
+    if (isKecMode && kecRaw && kecRaw !== "BLANK") {
+      _scheduleSebaranGeoLookup(item);
       let h = 0;
-      for (let i = 0; i < kec.length; i++) h = ((h * 31) + kec.charCodeAt(i)) & 0xffff;
+      for (let i = 0; i < kecRaw.length; i++) h = ((h * 31) + kecRaw.charCodeAt(i)) & 0xffff;
       const ang = (h % 360) * (Math.PI / 180);
       const rad = 0.025 + ((h % 5) * 0.008);
       return { lat: cityHit[0] + Math.sin(ang) * rad, lng: cityHit[1] + Math.cos(ang) * rad, approx: true };
     }
     return { lat: cityHit[0], lng: cityHit[1], approx: false };
   }
+  _scheduleSebaranGeoLookup(item);
   return null;
 }
+
+async function _syncSebaranAfterDataChange(reloadIfActive = true) {
+  sebaranLoadState.month = "";
+  sebaranLoadState.kota = "";
+  sebaranLoadState.kecamatan = "";
+  sebaranLoadState.group_by = "KOTA";
+  sebaranLoadState.selectedKey = "";
+  if (reloadIfActive && state.activeView === "SEBARAN_LOAD") {
+    await loadSebaranLoadData("CURRENT", "KOTA", "", "");
+  }
+}
+window._syncSebaranAfterDataChange = _syncSebaranAfterDataChange;
 
 function _sebaranAreaMapsUrl(item) {
   if (!item) return "";
@@ -22628,52 +22994,60 @@ function _ensureSebaranLoadViewDom() {
   el.style.display = "none";
   el.innerHTML = `
     <div class="table-bar no-print">
-      <div class="bar-group">
+      <div class="bar-group" style="gap:6px;flex-shrink:0;">
         <button class="btn btn-soft btn-sm" onclick="goBack()">← Kembali</button>
         <button class="btn btn-soft btn-sm" onclick="switchToDashboard()">DASHBOARD</button>
-        <div class="bar-group" style="gap:6px;">
-          <span style="font-size:12px;font-weight:700;color:var(--muted);">Sebaran:</span>
-          <select id="sebaranGroupSel" class="select-sm" onchange="onSebaranGroupChange()" title="Pilih dasar pengelompokan sebaran load">
-            <option value="KOTA">Berdasarkan Kota / Kab.</option>
-            <option value="KECAMATAN">Berdasarkan Kecamatan</option>
-          </select>
-        </div>
-        <div class="bar-group" style="gap:6px;">
-          <span style="font-size:12px;font-weight:700;color:var(--muted);">Bulan:</span>
-          <select id="sebaranMonthSel" class="select-sm" onchange="onSebaranMonthChange()" title="Filter bulan sebaran load (default bulan berjalan)"></select>
-        </div>
-        <div class="bar-group" style="gap:6px;">
-          <span style="font-size:12px;font-weight:700;color:var(--muted);">Kota:</span>
-          <select id="sebaranKotaSel" class="select-sm" style="max-width:170px;" onchange="onSebaranKotaChange()" title="Filter wilayah Kota / Kabupaten"></select>
-        </div>
-        <div class="bar-group" style="gap:6px;">
-          <span style="font-size:12px;font-weight:700;color:var(--muted);">Kecamatan:</span>
-          <select id="sebaranKecSel" class="select-sm" style="max-width:170px;" onchange="onSebaranKecChange()" title="Filter wilayah Kecamatan"></select>
-        </div>
-        <button type="button" class="btn btn-soft btn-sm" onclick="resetSebaranLoadFilter()">Reset</button>
       </div>
-      <div class="bar-group" style="gap:6px;">
-        <span style="font-size:12px;font-weight:700;color:var(--muted);">Tampilan Peta:</span>
-        <select id="sebaranMapStyleSel" class="select-sm" onchange="onSebaranMapStyleChange(this.value)" title="Pilih jenis peta">
-          <option value="STREET">🗺 Peta Jalan (Real)</option>
-          <option value="SATELIT">🛰 Peta Satelit</option>
-          <option value="OFFLINE">⚡ Peta Ringan (Offline)</option>
-        </select>
-        <button type="button" class="btn btn-soft btn-sm" onclick="loadSebaranLoadData()">↻ Refresh</button>
+      <div id="sebaranToolbarFilterHost" style="display:flex;flex:1;min-width:0;">
+        <div id="sebaranFilterControls" class="sb-filter-controls">
+          <div class="bar-group">
+            <div class="bar-group" style="gap:6px;">
+              <span style="font-size:12px;font-weight:700;color:var(--muted);">Sebaran:</span>
+              <select id="sebaranGroupSel" class="select-sm" onchange="onSebaranGroupChange()" title="Pilih dasar pengelompokan sebaran load">
+                <option value="KOTA">Berdasarkan Kota / Kab.</option>
+                <option value="KECAMATAN">Berdasarkan Kecamatan</option>
+              </select>
+            </div>
+            <div class="bar-group" style="gap:6px;">
+              <span style="font-size:12px;font-weight:700;color:var(--muted);">Bulan:</span>
+              <select id="sebaranMonthSel" class="select-sm" onchange="onSebaranMonthChange()" title="Filter bulan sebaran load (default bulan berjalan)"></select>
+            </div>
+            <div class="bar-group" style="gap:6px;">
+              <span style="font-size:12px;font-weight:700;color:var(--muted);">Kota:</span>
+              <select id="sebaranKotaSel" class="select-sm" style="max-width:170px;" onchange="onSebaranKotaChange()" title="Filter wilayah Kota / Kabupaten"></select>
+            </div>
+            <div class="bar-group" style="gap:6px;">
+              <span style="font-size:12px;font-weight:700;color:var(--muted);">Kecamatan:</span>
+              <select id="sebaranKecSel" class="select-sm" style="max-width:170px;" onchange="onSebaranKecChange()" title="Filter wilayah Kecamatan"></select>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="resetSebaranLoadFilter()">Reset</button>
+          </div>
+          <div class="bar-group" style="gap:6px;">
+            <span style="font-size:12px;font-weight:700;color:var(--muted);">Tampilan Peta:</span>
+            <select id="sebaranMapStyleSel" class="select-sm" onchange="onSebaranMapStyleChange(this.value)" title="Pilih jenis peta">
+              <option value="STREET">🗺 Peta Jalan (Real)</option>
+              <option value="SATELIT">🛰 Peta Satelit</option>
+              <option value="OFFLINE">⚡ Peta Ringan (Offline)</option>
+            </select>
+            <button type="button" class="btn btn-soft btn-sm" onclick="loadSebaranLoadData()">↻ Refresh</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="sb-scroll">
       <div id="sebaranKpiStrip" class="sb-kpi-strip"></div>
       <div class="sb-grid">
-        <div class="sb-map-card">
+        <div id="sebaranMapCard" class="sb-map-card">
           <div class="sla-card-hdr sb-map-hdr">
             <span id="sebaranMapTitle">🗺 Peta Sebaran Load</span>
             <div class="sb-map-ctrl">
               <button type="button" class="btn btn-soft btn-sm" onclick="zoomSebaranMap(1.1)" title="Perbesar Peta">+</button>
               <button type="button" class="btn btn-soft btn-sm" onclick="zoomSebaranMap(-1.1)" title="Perkecil Peta">−</button>
               <button type="button" class="btn btn-soft btn-sm" onclick="fitSebaranMapToItems()" title="Sesuaikan seluruh area di peta">⌖ Fit Area</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btnSebaranFullscreen" onclick="toggleSebaranMapFullscreen()" title="Perlebar kotak peta full layar">⛶ Full Layar</button>
             </div>
           </div>
+          <div id="sebaranFsFilterSlot" class="sb-fs-filter-slot no-print"></div>
           <div id="sebaranMapStage" class="sb-map-stage">
             <canvas id="sebaranMapCanvas" class="sb-map-canvas"></canvas>
             <div id="sebaranMapTiles" class="sb-map-tiles"></div>
@@ -22756,10 +23130,42 @@ function _bindSebaranMapInteractions() {
     const delta = ev.deltaY < 0 ? 0.65 : -0.65;
     zoomSebaranMap(delta);
   }, { passive: false });
+  if (!window._sbFsKeyBound) {
+    window._sbFsKeyBound = true;
+    window.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && sebaranLoadState.isFullscreen && state.activeView === "SEBARAN_LOAD") {
+        const anyModal = document.querySelector(".modal-backdrop.open");
+        if (!anyModal) toggleSebaranMapFullscreen(false);
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (state.activeView === "SEBARAN_LOAD") renderSebaranMap();
+    });
+  }
+}
+
+function toggleSebaranMapFullscreen(forceVal = null) {
+  const next = forceVal === null ? !sebaranLoadState.isFullscreen : !!forceVal;
+  sebaranLoadState.isFullscreen = next;
+  const card = document.getElementById("sebaranMapCard");
+  if (card) card.classList.toggle("is-fullscreen", next);
+  const filterControls = document.getElementById("sebaranFilterControls");
+  const fsSlot = document.getElementById("sebaranFsFilterSlot");
+  const toolbarHost = document.getElementById("sebaranToolbarFilterHost");
+  if (filterControls) {
+    if (next && fsSlot) fsSlot.appendChild(filterControls);
+    else if (!next && toolbarHost) toolbarHost.appendChild(filterControls);
+  }
+  const btn = document.getElementById("btnSebaranFullscreen");
+  if (btn) {
+    btn.textContent = next ? "✕ Kecilkan" : "⛶ Full Layar";
+    btn.title = next ? "Kembalikan ukuran normal peta (Esc)" : "Perlebar kotak peta full layar";
+  }
+  requestAnimationFrame(() => renderSebaranMap());
 }
 
 function zoomSebaranMap(delta) {
-  sebaranLoadState.viewport.zoom = Math.max(5.5, Math.min(14.0, (sebaranLoadState.viewport.zoom || 10.0) + delta));
+  sebaranLoadState.viewport.zoom = Math.max(4.0, Math.min(15.0, (sebaranLoadState.viewport.zoom || 10.0) + delta));
   renderSebaranMap();
 }
 
@@ -22790,9 +23196,7 @@ function fitSebaranMapToItems() {
     renderSebaranMap();
     return;
   }
-  // Focus core West-Central Java cluster if distant outlier cities (e.g. Denpasar/Sumbawa) would shrink local map excessively
-  const localPts = pts.filter((p) => p.lat >= -8.0 && p.lat <= -6.4 && p.lng >= 106.8 && p.lng <= 109.5);
-  const usePts = (localPts.length >= 2 || (localPts.length >= 1 && pts.length === 1)) ? localPts : pts;
+  const usePts = pts;
   if (usePts.length === 1) {
     sebaranLoadState.viewport = { lat: usePts[0].lat, lng: usePts[0].lng, zoom: sebaranLoadState.group_by === "KECAMATAN" ? 11.2 : 10.2 };
     renderSebaranMap();
@@ -22805,18 +23209,18 @@ function fitSebaranMapToItems() {
     if (p.lng < minLng) minLng = p.lng;
     if (p.lng > maxLng) maxLng = p.lng;
   }
-  const cLat = (minLat + maxLat) / 2;
+  const cLat = _unmercLat((_mercY(minLat, 8) + _mercY(maxLat, 8)) / 2, 8);
   const cLng = (minLng + maxLng) / 2;
-  let bestZ = 12.0;
-  for (let z = 12.5; z >= 6.0; z -= 0.25) {
+  let bestZ = 4.5;
+  for (let z = 12.5; z >= 4.25; z -= 0.25) {
     const spanX = Math.abs(_mercX(maxLng, z) - _mercX(minLng, z));
     const spanY = Math.abs(_mercY(minLat, z) - _mercY(maxLat, z));
-    if (spanX <= w * 0.72 && spanY <= h * 0.72) {
+    if (spanX <= w * 0.78 && spanY <= h * 0.76) {
       bestZ = z;
       break;
     }
   }
-  sebaranLoadState.viewport = { lat: cLat, lng: cLng, zoom: Math.min(11.6, Math.max(7.2, bestZ)) };
+  sebaranLoadState.viewport = { lat: cLat, lng: cLng, zoom: Math.min(11.6, Math.max(4.25, bestZ)) };
   renderSebaranMap();
 }
 
@@ -22975,7 +23379,7 @@ function _renderSebaranTileLayer(w, h, centerLat, centerLng, zoom) {
     return;
   }
 
-  const zInt = Math.max(5, Math.min(15, Math.round(zoom)));
+  const zInt = Math.max(4, Math.min(15, Math.round(zoom)));
   const scalePow = Math.pow(2, zoom - zInt);
   const tilePx = 256 * scalePow;
   const cx = _mercX(centerLng, zoom);
@@ -23067,6 +23471,7 @@ function renderSebaranMap() {
   const items = sebaranLoadState.items || [];
   const maxQty = Math.max(1, ...items.map((x) => Number(x.qty || 0)));
 
+  const isFs = !!sebaranLoadState.isFullscreen || !!document.getElementById("sebaranMapCard")?.classList.contains("is-fullscreen");
   const placed = [];
   const pinsHtml = [];
   items.forEach((it) => {
@@ -23077,11 +23482,12 @@ function renderSebaranMap() {
     if (rawPx < -40 || rawPx > w + 40 || rawPy < -40 || rawPy > h + 40) return;
 
     let px = rawPx, py = rawPy;
+    const minDist = isFs ? (zoom < 7.5 ? 15 : 22) : (zoom < 7.5 ? 11 : 16);
     for (let step = 0; step < 12; step++) {
-      const clash = placed.some((q) => Math.hypot(px - q.x, py - q.y) < 18);
+      const clash = placed.some((q) => Math.hypot(px - q.x, py - q.y) < minDist);
       if (!clash) break;
       const ang = ((step * 65) + 25) * (Math.PI / 180);
-      const rad = 16 + Math.floor(step / 5) * 12;
+      const rad = (isFs ? (zoom < 7.5 ? 14 : 20) : (zoom < 7.5 ? 10 : 15)) + Math.floor(step / 5) * (isFs ? 11 : 9);
       px = rawPx + Math.cos(ang) * rad;
       py = rawPy + Math.sin(ang) * rad;
     }
@@ -23089,8 +23495,10 @@ function renderSebaranMap() {
 
     const ratio = (Number(it.qty || 0)) / maxQty;
     const qtyNum = Number(it.qty || 0);
-    const size = Math.round(14 + ratio * 8);
-    const minW = qtyNum >= 100 ? Math.max(20, size) : (qtyNum >= 10 ? Math.max(17, size) : size);
+    const size = isFs ? Math.round(20 + ratio * 12) : Math.round(14 + ratio * 8);
+    const minW = isFs
+      ? (qtyNum >= 100 ? Math.max(26, size) : (qtyNum >= 10 ? Math.max(22, size) : size))
+      : (qtyNum >= 100 ? Math.max(20, size) : (qtyNum >= 10 ? Math.max(17, size) : size));
     const tierCls = ratio >= 0.65 ? "tier-high" : (ratio >= 0.28 ? "tier-mid" : "tier-low");
     const isSel = sebaranLoadState.selectedKey && sebaranLoadState.selectedKey === it.key;
     const jsKey = _escJsStr(it.key);
