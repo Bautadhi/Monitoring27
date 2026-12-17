@@ -1788,6 +1788,15 @@ img.doc-trd-gbj-sig { max-width: 155px; }
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+  body[data-view="TABLE"] .table-card,
+  body[data-view="SLA"] .sla-card,
+  body[data-view="OUTPUT"] .out-card,
+  body[data-view="ABSENSI"] .abs-card,
+  body[data-view="REKAP_PENDING"] .rp-card {
+    border: none !important; border-radius: 0 !important; box-shadow: none !important;
+    margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important;
+    height: auto !important; overflow: visible !important;
+  }
   body[data-view="TABLE"] .table-scroll,
   body[data-view="SLA"] .sla-scroll,
   body[data-view="OUTPUT"] .out-scroll,
@@ -1795,7 +1804,8 @@ img.doc-trd-gbj-sig { max-width: 155px; }
   body[data-view="ABSENSI"] .abs-scroll,
   body[data-view="REKAP_PENDING"] .rp-scroll {
     overflow: visible !important; max-height: none !important; height: auto !important;
-    padding: 4mm 5mm !important; box-sizing: border-box !important;
+    margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important;
+    box-sizing: border-box !important;
   }
   body[data-view="CASH_OPNAME"] .co-scroll,
   body[data-view="CASH_OPNAME"] .co-report-wrap {
@@ -1853,7 +1863,11 @@ img.doc-trd-gbj-sig { max-width: 155px; }
   }
   body[data-view="TABLE"] #dataTable th.col-usia,
   body[data-view="TABLE"] #dataTable td.col-usia {
-    width: 44px !important; text-align: center !important;
+    width: 38px !important; text-align: center !important;
+  }
+  body[data-view="TABLE"] #dataTable th.col-dklk,
+  body[data-view="TABLE"] #dataTable td.col-dklk {
+    width: 34px !important; text-align: center !important;
   }
   body[data-view="TABLE"] #dataTable th.col-keluhan,
   body[data-view="TABLE"] #dataTable td.col-keluhan {
@@ -5068,6 +5082,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
       petugas: petugasVal,
       tglKunjStr: g(6),
       nama: (g(7) && g(7) !== "-") ? g(7) : (g(8) && g(8) !== "-" ? g(8) : ""),
+      kel: "",
       kec: g(9),
       kota: g(10),
       telp: cleanPhoneVal(g(11)),
@@ -5242,6 +5257,15 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     return false;
   }
 
+  function classifyLayananBucketLocal(rec) {
+    if (!rec) return "BLANK";
+    const layUp = _u(rec.layanan);
+    if (["BATAL", "CANCELED", "CANCEL"].includes(layUp)) return "BATAL";
+    if (layUp && layUp !== "-" && layUp !== "0" && layUp !== "BLANK") return layUp;
+    if (isCanceledRow(rec)) return "BATAL";
+    return "BLANK";
+  }
+
   function normTech(raw) {
     let s = _s(raw);
     if (!s) return "BELUM DITUGASKAN";
@@ -5366,6 +5390,15 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     };
   }
 
+  function computeDkLkLocal(rec) {
+    if (!rec) return "";
+    const alamatUp = _u(rec.alamat);
+    const layananUp = _u(rec.layanan);
+    if (alamatUp.startsWith("LK") || layananUp === "LUAR KOTA") return "LK";
+    if (_s(rec.caseNo) || alamatUp || _s(rec.kota)) return "DK";
+    return "";
+  }
+
   function buildCaseNewRowEntry(rec, todayDate, idxNum, extraLookup = null) {
     const tCase = parseDateObj(rec.tglCaseStr);
     const tKunj = parseDateObj(rec.tglKunjStr);
@@ -5383,6 +5416,14 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     if (!_s(useRec.petugas) && extraLookup && typeof extraLookup.resolvePetugas === "function") {
       const fbPet = extraLookup.resolvePetugas(useRec);
       if (fbPet) useRec = { ...useRec, petugas: fbPet };
+    }
+    if (!_s(useRec.kel) && extraLookup && typeof extraLookup.resolveKel === "function") {
+      const fbKel = extraLookup.resolveKel(useRec);
+      if (fbKel) useRec = { ...useRec, kel: fbKel };
+    }
+    if (!_s(useRec.kec) && extraLookup && typeof extraLookup.resolveKec === "function") {
+      const fbKec = extraLookup.resolveKec(useRec);
+      if (fbKec) useRec = { ...useRec, kec: fbKec };
     }
 
     const nwBd = tCase ? networkdaysMonSat(tCase, todayDate) : null;
@@ -5435,6 +5476,8 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     // Index known serial numbers strictly by case_no, (phone+type), or (name+type) for NEW fallback
     const seriByCase = new Map();
     const petugasByCase = new Map();
+    const kelByCase = new Map();
+    const kecByCase = new Map();
     const ktpByKey = new Map();
     const namaKtpByKey = new Map();
     const kc = mem.ktpCache || {};
@@ -5465,6 +5508,10 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
       }
       const pRaw = _s(srcRec.petugas || srcRec.teknisi);
       if (ck && pRaw && pRaw !== "-" && !petugasByCase.has(ck)) petugasByCase.set(ck, pRaw);
+      const kelRaw = _s(srcRec.kel);
+      if (ck && kelRaw && kelRaw !== "-" && !kelByCase.has(ck)) kelByCase.set(ck, kelRaw);
+      const kecRaw = _s(srcRec.kec);
+      if (ck && kecRaw && kecRaw !== "-" && !kecByCase.has(ck)) kecByCase.set(ck, kecRaw);
       const sr = _s(srcRec.seri).replace(/^\|?'+/, "");
       if (!sr || sr === "-") return;
       if (ck && !seriByCase.has(ck)) seriByCase.set(ck, sr);
@@ -5513,7 +5560,15 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
       const ck = _u(r && r.caseNo);
       return (ck && petugasByCase.get(ck)) || "";
     };
-    const seriLookup = { resolveSeri, resolvePetugas };
+    const resolveKel = (r) => {
+      const ck = _u(r && r.caseNo);
+      return (ck && kelByCase.get(ck)) || "";
+    };
+    const resolveKec = (r) => {
+      const ck = _u(r && r.caseNo);
+      return (ck && kecByCase.get(ck)) || "";
+    };
+    const seriLookup = { resolveSeri, resolvePetugas, resolveKel, resolveKec };
 
     const katTotals = new Map([["HA", 0], ["AV", 0], ["EV", 0], ["AC", 0], ["BLANK", 0]]);
     const layTotals = new Map();
@@ -5544,7 +5599,8 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
       if (bCase === targetMonth) {
         const cat = classifyProductCategory(rec.partDemand || rec.extDemand);
         katTotals.set(cat, (katTotals.get(cat) || 0) + 1);
-        if (layUp && sclNo) layTotals.set(layUp, (layTotals.get(layUp) || 0) + 1);
+        const layBucket = classifyLayananBucketLocal(rec);
+        layTotals.set(layBucket, (layTotals.get(layBucket) || 0) + 1);
       }
       const statusPendUp = _u(rec.statusPend);
       const scRemUp = _u(rec.scRemarks);
@@ -5704,7 +5760,8 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
       label,
       value: katTotals.get(label) || 0,
     }));
-    const layanan = SERVICE_ORDER.map((svc) => ({
+    const layExtraKeys = Array.from(layTotals.keys()).filter((k) => !SERVICE_ORDER.includes(k) && k !== "BATAL" && k !== "BLANK").sort();
+    const layanan = [...SERVICE_ORDER, ...layExtraKeys, "BATAL", "BLANK"].map((svc) => ({
       label: svc === "KONSUMEN LANGSUNG" ? "KL" : svc === "KUNJUNGAN" ? "KUNJ" : svc === "LUAR KOTA" ? "LK" : svc,
       value: layTotals.get(svc) || 0,
     })).filter((x) => x.value > 0);
@@ -6096,7 +6153,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     for (const rec of (mem.records || [])) {
       if (!rowMatchesSiteLocal(rec, curSite)) continue;
       if (!incBatal && isStatusBatalRec(rec)) continue;
-      const dtDone = parseDateObj(rec.tglCompleteStr || rec.tglBeresStr);
+      const dtDone = parseDateObj(rec.tglCompleteStr);
       if (!dtDone) continue;
       const bDone = fmtMMMYY(dtDone).toUpperCase();
       monthsSet.add(bDone);
@@ -6227,7 +6284,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
 
     for (const rec of (mem.records || [])) {
       if (!rowMatchesSiteLocal(rec, curSite)) continue;
-      const dtDone = parseDateObj(rec.tglCompleteStr || rec.tglBeresStr);
+      const dtDone = parseDateObj(rec.tglCompleteStr);
       if (!dtDone) continue;
       if (dtDone.getFullYear() !== curYear || dtDone.getMonth() !== curMonIdx) continue;
       const tName = normTech(rec.teknisi);
@@ -7654,11 +7711,14 @@ function doPost(e) {
         { c: 8, l: "SERI", val: (x) => x.rec.seri },
         { c: 9, l: "NAMA", val: (x) => x.rec.nama },
         { c: 10, l: "ALAMAT", val: (x) => x.rec.alamat },
+        { c: 11, l: "KELURAHAN", val: (x) => x.rec.kel || "" },
+        { c: 12, l: "KECAMATAN", val: (x) => x.rec.kec || "" },
         { c: 13, l: "KOTA", val: (x) => x.rec.kota },
         { c: 14, l: "HP", val: (x) => joinPhones(x.rec.hp, x.rec.telp) },
         { c: 15, l: "KELUHAN", val: (x) => x.rec.keluhan || x.rec.keluhanKet },
         { c: 9005, l: "STATUS", printOnly: true, val: (x) => x.bucket || _s(x.rec.statusScl) || _s(x.rec.statusCase) || "NEW" },
         { c: 16, l: "USIA", val: (x) => x.usia },
+        { c: 19, l: "DK/LK", val: (x) => computeDkLkLocal(x.rec) },
       ]);
     }
 
@@ -9258,10 +9318,10 @@ function doPost(e) {
       const reqMonth = _u(u.searchParams.get("month") || mem.dashFilterMonth || "ALL") || "ALL";
       const fmtRec = (rec, bucket) => {
         const dtC = parseDateObj(rec.tglCaseStr);
-        const dtDone = parseDateObj(rec.tglCompleteStr || rec.tglBeresStr);
+        const dtDone = parseDateObj(rec.tglCompleteStr);
         const dtSvc = parseDateObj(rec.tglServiceStr || rec.tglSvcStr);
         const tglCase = dtC ? fmtDDMMYYYY(dtC) : _s(rec.tglCaseStr);
-        const tglComp = dtDone ? fmtDDMMYYYY(dtDone) : _s(rec.tglCompleteStr || rec.tglBeresStr);
+        const tglComp = dtDone ? fmtDDMMYYYY(dtDone) : _s(rec.tglCompleteStr);
         const tglSvc = dtSvc ? fmtDDMMYYYY(dtSvc) : _s(rec.tglServiceStr || rec.tglSvcStr);
         return {
           bucket,
@@ -9289,10 +9349,11 @@ function doPost(e) {
         const curSite = _u(mem.siteCode || "TSM") || "TSM";
         const curMonthLbl = fmtMMMYY(new Date()).toUpperCase();
         const effMonth = (reqMonth === "ALL" || reqMonth === "SEMUA") ? curMonthLbl : reqMonth;
+        const incBatalTech = !!mem.outputIncludeBatal;
         for (const rec of (mem.records || [])) {
           if (!rowMatchesSiteLocal(rec, curSite)) continue;
-          if (isCanceledRow(rec)) continue;
-          const dtDone = parseDateObj(rec.tglCompleteStr || rec.tglBeresStr);
+          if (!incBatalTech && isStatusBatalRec(rec)) continue;
+          const dtDone = parseDateObj(rec.tglCompleteStr);
           if (!dtDone) continue;
           const bDone = fmtMMMYY(dtDone).toUpperCase();
           if (reqMonth !== "SEMUA" && bDone !== effMonth) continue;
@@ -9346,10 +9407,8 @@ function doPost(e) {
           const tCase = parseDateObj(rec.tglCaseStr);
           const bCase = tCase ? fmtMMMYY(tCase).toUpperCase() : "";
           if (bCase !== effLayMonth) continue;
-          const layUp = _u(rec.layanan);
-          const sclNo = _s(rec.sclNo);
-          if (!layUp || !sclNo) continue;
-          if (reqLay !== "ALL" && reqLay !== "SEMUA" && layUp !== reqLay) continue;
+          const layBucket = classifyLayananBucketLocal(rec);
+          if (reqLay !== "ALL" && reqLay !== "SEMUA" && layBucket !== reqLay) continue;
           const dtDone = parseDateObj(rec.tglCompleteStr || rec.tglBeresStr);
           rows.push(fmtRec(rec, dtDone ? "SELESAI" : "PENDING"));
         }
@@ -11695,6 +11754,7 @@ function doPost(e) {
         nama: get1(r, "nama pemilik", "nama customer penagihan"),
         noKtp: get1(r, "nomor ktp", "no ktp", "no. ktp", "ktp", "nomor ktp / npwp", "no ktp / npwp", "no. ktp / npwp", "npwp", "no identitas", "nomor identitas").replace(/^\|?'+/, ""),
         namaKtp: get1(r, "nama ktp", "nama sesuai ktp"),
+        kel: get1(r, "kelurahan/desa pemilik", "kelurahan / desa pemilik", "kelurahan pemilik", "kelurahan/desa ktp", "kelurahan / desa ktp", "kelurahan ktp", "kelurahan"),
         kec: get1(r, "kecamatan pemilik", "kecamatan ktp"),
         kota: get1(r, "kota pemilik", "kota ktp"),
         telp: cleanPhoneVal(get1(r, "nomor telepon")),
@@ -11772,6 +11832,7 @@ function doPost(e) {
         tglCaseStr: tglStr,
         tglKunjStr: normAsaDateStr(get2(r, "jadwal kunjungan", "tanggal rencana service")),
         nama: get2(r, "nama pemilik", "penerima kunjungan"),
+        kel: get2(r, "kelurahan / desa kunjungan", "kelurahan/desa kunjungan", "kelurahan kunjungan", "kelurahan / desa pemilik", "kelurahan/desa pemilik", "kelurahan pemilik", "kelurahan"),
         kec: get2(r, "kecamatan kunjungan", "kecamatan pemilik"),
         kota: get2(r, "kota kunjungan", "kota pemilik"),
         telp: cleanPhoneVal(get2(r, "telephone")),
@@ -12895,7 +12956,7 @@ function renderDashboard(dash, charts = {}) {
   }
 
   renderMiniBars("chartKategori", charts.kategori, ["#facc15", "#fb923c", "#f87171", "#a78bfa", "#38bdf8", "#2dd4bf"]);
-  renderMiniBars("chartLayanan", charts.layanan, ["#818cf8", "#34d399", "#38bdf8", "#fbbf24"]);
+  renderMiniBars("chartLayanan", charts.layanan, ["#818cf8", "#34d399", "#38bdf8", "#fbbf24", "#f87171", "#94a3b8"]);
   renderDashMetricChart(charts.sla, "SLA");
   renderDashMetricChart(charts.visited, "VISITED");
   renderDashMetricChart(charts.finish7, "FINISH7");
@@ -13487,7 +13548,7 @@ function formatBadge(val) {
 function _getPrintKeepColsSet(columns, sheetName = "") {
   const cols = Array.isArray(columns) ? columns : [];
   const shUp = String(sheetName || "").trim().toUpperCase();
-  const isCaseNew = shUp === "CASE NEW";
+  const isCaseNew = ["CASE NEW", "TUNGGU JADWAL", "TELAT", "BELUM DI JADWALKAN"].includes(shUp);
   const norm = (c) => String(c && c.label || "").toUpperCase().replace(/\s+/g, " ").trim();
   const labels = cols.map(norm);
   const hasKeluhan = labels.some((u) => /^(KELUHAN|KERUSAKAN)$/.test(u));
@@ -13509,7 +13570,8 @@ function _getPrintKeepColsSet(columns, sheetName = "") {
     const isStatus = pickedStatus ? u === pickedStatus : isPrintStatus;
     const isUsia = /^(USIA|UMUR|USIA CASE|KATEGORI USIA)$/.test(u) || /\bUSIA\b/.test(u);
     const isTechPrint = isCaseNew && /^(TEKNISI|TEKNISI\s+PENUGASAN)$/i.test(u);
-    if (isCaseScl || isType || isSeri || isNama || isHp || isAlamat || isKota || isKeluhan || isStatus || isUsia || isPrintStatus || isTechPrint) {
+    const isKelKecDk = isCaseNew && /^(KELURAHAN|KEL\.?|KECAMATAN|KEC\.?|DK\/LK|LK\/DK)$/i.test(u);
+    if (isCaseScl || isType || isSeri || isNama || isHp || isAlamat || isKota || isKeluhan || isStatus || isUsia || isPrintStatus || isTechPrint || isKelKecDk) {
       keep.add(colKey);
     }
   }
@@ -14106,7 +14168,8 @@ async function loadTableData(opts = {}) {
     const isWipUpdCol = Number(col.col) === 9003;
     const isUsiaCol = /\bUSIA\b|^UMUR$/i.test(col.label.trim());
     const isKeluhanCol = /\b(KELUHAN|KERUSAKAN)\b/i.test(col.label.trim());
-    const cls = [isSorted ? "sorted" : "", isFiltered ? "filtered" : "", keepCls, isWipUpdCol ? "col-wip-update" : "", isUsiaCol ? "col-usia" : "", isKeluhanCol ? "col-keluhan" : ""].filter(Boolean).join(" ");
+    const isDkLkCol = /^(DK\/LK|LK\/DK)$/i.test(col.label.trim());
+    const cls = [isSorted ? "sorted" : "", isFiltered ? "filtered" : "", keepCls, isWipUpdCol ? "col-wip-update" : "", isUsiaCol ? "col-usia" : "", isKeluhanCol ? "col-keluhan" : "", isDkLkCol ? "col-dklk" : ""].filter(Boolean).join(" ");
     const sortSym = isSorted ? (state.sortDir === "asc" ? " ▲" : " ▼") : "";
     const filtSym = isFiltered ? " ⏷" : "";
     const dropSym = (!sortSym && !filtSym) ? " ▾" : "";
@@ -14146,7 +14209,8 @@ async function loadTableData(opts = {}) {
         const content = useBadge ? formatBadge(disp) : escapeHtml(disp);
         const isUsiaTd = /\bUSIA\b|^UMUR$/i.test(colLbl.trim());
         const isKeluhanTd = /\b(KELUHAN|KERUSAKAN)\b/i.test(colLbl.trim());
-        const tdPrintCls = [col.ss_only ? "print-col-hide col-ss-only" : (col.print_only ? "print-col-only" : (printKeepCols.has(String(col.col)) ? "" : "print-col-hide")), isUsiaTd ? "col-usia" : "", isKeluhanTd ? "col-keluhan" : ""].filter(Boolean).join(" ");
+        const isDkLkTd = /^(DK\/LK|LK\/DK)$/i.test(colLbl.trim());
+        const tdPrintCls = [col.ss_only ? "print-col-hide col-ss-only" : (col.print_only ? "print-col-only" : (printKeepCols.has(String(col.col)) ? "" : "print-col-hide")), isUsiaTd ? "col-usia" : "", isKeluhanTd ? "col-keluhan" : "", isDkLkTd ? "col-dklk" : ""].filter(Boolean).join(" ");
         if (cell.checkbox) {
           const cb = cell.checkbox;
           const rowArg = typeof cb.row === "number" ? cb.row : `'${String(cb.row).replace(/'/g, "\\'")}'`;
@@ -21764,11 +21828,14 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
     } else if (entry.isUsia) {
       colFixed.push(58);
       colWeights.push(0);
+    } else if (/^(DK\/LK|LK\/DK)$/i.test(entry.up)) {
+      colFixed.push(52);
+      colWeights.push(0);
     } else {
       colFixed.push(0);
       if (/\b(ALAMAT|KELUHAN|KERUSAKAN|KETERANGAN)\b/.test(entry.up)) colWeights.push(1.85);
       else if (/\b(NO\.?\s*(CASE|SCL|PENDAFTARAN|PENDAFATARAN)|NAMA)\b/.test(entry.up)) colWeights.push(1.3);
-      else if (/\b(TYPE|TIPE|SERI|LAYANAN|TEKNISI)\b/.test(entry.up)) colWeights.push(1.1);
+      else if (/\b(TYPE|TIPE|SERI|LAYANAN|TEKNISI|KELURAHAN|KECAMATAN|KOTA)\b/.test(entry.up)) colWeights.push(1.1);
       else colWeights.push(1.0);
     }
   });
@@ -21800,7 +21867,7 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
       rowCells.push({
         text: txt,
         badge: (entry.isTech || isDailyMatrix) ? null : _snapBadgePalette(td),
-        center: entry.isNo || entry.isUsia || isCenteredDaily,
+        center: entry.isNo || entry.isUsia || isCenteredDaily || /^(DK\/LK|LK\/DK)$/i.test(entry.up),
       });
     }
     rows.push(rowCells);
@@ -21809,7 +21876,9 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
 
   const scale = 2;
   const padOut = 18;
-  const tableW = isDailyMatrix ? Math.max(1180, 258 + Math.max(0, headers.length - 4) * 30) : 1144;
+  const tableW = isDailyMatrix
+    ? Math.max(1180, 258 + Math.max(0, headers.length - 4) * 30)
+    : (headers.length >= 13 ? Math.max(1144, headers.length * 96) : 1144);
   const totalW = tableW + padOut * 2;
   const fixedSum = colFixed.reduce((a, b) => a + b, 0);
   const weightSum = colWeights.reduce((a, b) => a + b, 0) || 1;
