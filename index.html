@@ -3531,19 +3531,19 @@ table.clean-table thead th.col-map {
   display: flex; flex-direction: column; align-items: center; pointer-events: none;
 }
 .sb-pin {
-  pointer-events: auto; border-radius: 999px; border: 2px solid #ffffff;
-  color: #ffffff; font-weight: 800; font-size: 11px; cursor: pointer;
+  pointer-events: auto; border-radius: 999px; border: 1px solid #ffffff; padding: 0 2px;
+  color: #ffffff; font-weight: 800; font-size: 8.5px; line-height: 1; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
-  box-shadow: 0 3px 10px rgba(2, 6, 23, 0.45); transition: transform 0.12s ease;
+  box-shadow: 0 1px 4px rgba(2, 6, 23, 0.35); transition: transform 0.12s ease;
 }
-.sb-pin:hover, .sb-pin.is-selected { transform: scale(1.16); border-color: #fef08a; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45); }
+.sb-pin:hover, .sb-pin.is-selected { transform: scale(1.18); border-color: #fef08a; box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45); }
 .sb-pin.tier-low { background: linear-gradient(135deg, #0d9488, #0284c7); }
 .sb-pin.tier-mid { background: linear-gradient(135deg, #d97706, #ea580c); }
 .sb-pin.tier-high { background: linear-gradient(135deg, #e11d48, #be123c); }
 .sb-pin-lbl {
-  margin-top: 2px; padding: 1px 5px; border-radius: 4px;
-  background: rgba(15, 23, 42, 0.82); color: #f8fafc; font-size: 9px; font-weight: 700;
-  white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis;
+  margin-top: 1px; padding: 0 3px; border-radius: 3px;
+  background: rgba(15, 23, 42, 0.80); color: #f8fafc; font-size: 7.5px; font-weight: 700; line-height: 1.25;
+  white-space: nowrap; max-width: 82px; overflow: hidden; text-overflow: ellipsis;
 }
 body.light-theme .sb-pin-lbl { background: rgba(255, 255, 255, 0.9); color: #0f172a; border: 1px solid #cbd5e1; }
 .sb-tooltip {
@@ -23034,7 +23034,9 @@ function renderSebaranMap() {
     if (px < -40 || px > w + 40 || py < -40 || py > h + 40) return;
 
     const ratio = (Number(it.qty || 0)) / maxQty;
-    const size = Math.round(24 + ratio * 24);
+    const qtyNum = Number(it.qty || 0);
+    const size = Math.round(14 + ratio * 8);
+    const minW = qtyNum >= 100 ? Math.max(20, size) : (qtyNum >= 10 ? Math.max(17, size) : size);
     const tierCls = ratio >= 0.65 ? "tier-high" : (ratio >= 0.28 ? "tier-mid" : "tier-low");
     const isSel = sebaranLoadState.selectedKey && sebaranLoadState.selectedKey === it.key;
     const jsKey = _escJsStr(it.key);
@@ -23042,10 +23044,10 @@ function renderSebaranMap() {
       <div class="sb-pin-wrap ${isSel ? "is-selected" : ""}" style="left:${px.toFixed(1)}px;top:${py.toFixed(1)}px;z-index:${isSel ? 30 : Math.round(10 + ratio * 15)};">
         <button type="button" class="sb-pin ${tierCls} ${isSel ? "is-selected" : ""}"
           data-area-key="${escapeHtml(it.key)}"
-          style="width:${size}px;height:${size}px;"
+          style="width:${minW}px;height:${size}px;"
           onmouseenter="showSebaranTooltip('${jsKey}', ${px.toFixed(1)}, ${py.toFixed(1)})"
           onmouseleave="hideSebaranTooltip()"
-          onclick="openSebaranAreaRecords('${jsKey}')">${Number(it.qty || 0)}</button>
+          onclick="openSebaranAreaRecords('${jsKey}')">${qtyNum}</button>
         <div class="sb-pin-lbl">${escapeHtml(it.label)}</div>
       </div>
     `);
