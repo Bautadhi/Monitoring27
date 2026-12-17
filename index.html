@@ -3488,6 +3488,95 @@ table.clean-table thead th.col-map {
   flex-wrap: wrap;
 }
 
+/* MENU SEBARAN LOAD (PETA MAPS) */
+.sb-view { display: flex; flex-direction: column; min-height: 0; }
+.sb-scroll { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.sb-kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; flex-shrink: 0; }
+.sb-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 10px; flex: 1; min-height: 430px; }
+.sb-map-card, .sb-list-card {
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  display: flex; flex-direction: column; overflow: hidden; min-height: 0;
+}
+.sb-map-hdr, .sb-list-hdr {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.sb-map-ctrl { display: flex; align-items: center; gap: 4px; }
+.sb-osm-toggle {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
+  padding: 4px 9px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-soft); cursor: pointer;
+}
+.sb-map-stage {
+  position: relative; flex: 1; min-height: 360px; overflow: hidden; cursor: grab; user-select: none;
+  background: #cfe4f7;
+}
+.sb-map-stage.is-dragging { cursor: grabbing; }
+.sb-map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+.sb-map-tiles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.sb-tile-img {
+  position: absolute; display: block; border: 0; margin: 0; padding: 0;
+  pointer-events: none; user-select: none; opacity: 0; transition: opacity 0.16s ease;
+  image-rendering: auto;
+}
+.sb-tile-img.is-loaded { opacity: 1; }
+.sb-map-markers { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.sb-map-attrib {
+  position: absolute; right: 10px; bottom: 8px; z-index: 4;
+  padding: 2px 7px; border-radius: 5px;
+  background: rgba(255,255,255,0.82); color: #334155;
+  font-size: 9.5px; font-weight: 600; pointer-events: none;
+  border: 1px solid rgba(148,163,184,0.35);
+}
+.sb-pin-wrap {
+  position: absolute; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; pointer-events: none;
+}
+.sb-pin {
+  pointer-events: auto; border-radius: 999px; border: 2px solid #ffffff;
+  color: #ffffff; font-weight: 800; font-size: 11px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 3px 10px rgba(2, 6, 23, 0.45); transition: transform 0.12s ease;
+}
+.sb-pin:hover, .sb-pin.is-selected { transform: scale(1.16); border-color: #fef08a; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45); }
+.sb-pin.tier-low { background: linear-gradient(135deg, #0d9488, #0284c7); }
+.sb-pin.tier-mid { background: linear-gradient(135deg, #d97706, #ea580c); }
+.sb-pin.tier-high { background: linear-gradient(135deg, #e11d48, #be123c); }
+.sb-pin-lbl {
+  margin-top: 2px; padding: 1px 5px; border-radius: 4px;
+  background: rgba(15, 23, 42, 0.82); color: #f8fafc; font-size: 9px; font-weight: 700;
+  white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis;
+}
+body.light-theme .sb-pin-lbl { background: rgba(255, 255, 255, 0.9); color: #0f172a; border: 1px solid #cbd5e1; }
+.sb-tooltip {
+  position: absolute; z-index: 40; pointer-events: none; min-width: 180px; max-width: 240px;
+  background: rgba(15, 23, 42, 0.95); color: #f8fafc; border: 1px solid #334155;
+  border-radius: 8px; padding: 7px 9px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.sb-map-legend {
+  position: absolute; left: 10px; bottom: 10px; z-index: 25;
+  display: flex; align-items: center; gap: 10px; padding: 4px 9px; border-radius: 7px;
+  background: rgba(15, 23, 42, 0.82); color: #f8fafc; font-size: 10.5px; font-weight: 700;
+}
+.sb-lg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 999px; margin-right: 4px; vertical-align: middle; }
+.sb-lg-dot.low { background: #0d9488; }
+.sb-lg-dot.mid { background: #ea580c; }
+.sb-lg-dot.high { background: #e11d48; }
+.sb-search { width: 170px; height: 28px; font-size: 11.5px; }
+.sb-table-wrap { flex: 1; overflow-y: auto; min-height: 0; }
+.sb-bar-track { height: 4px; border-radius: 999px; background: var(--surface-soft); margin-top: 3px; overflow: hidden; }
+.sb-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0d9488, #0284c7); }
+.sb-focus-btn { padding: 2px 6px; font-size: 11px; }
+.sb-gmap-link {
+  display: inline-flex; align-items: center; justify-content: center; margin-left: 3px;
+  padding: 2px 5px; border-radius: 4px; background: #eff6ff; color: #1d4ed8; font-size: 11px; font-weight: 800; text-decoration: none;
+}
+.sb-gmap-link:hover { background: #dbeafe; }
+.sb-row-active td { background: rgba(13, 148, 136, 0.10) !important; }
+@media (max-width: 980px) {
+  .sb-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sb-grid { grid-template-columns: 1fr; }
+  .sb-map-stage { min-height: 300px; }
+}
+
 
 
 
@@ -9178,6 +9267,161 @@ function doPost(e) {
       return computeOutputInsentifDailyLocal(incB);
     }
 
+    if (p === "/api/sebaran_load") {
+      const rawMon = _u(u.searchParams.get("month") || "");
+      const reqGrp = _u(u.searchParams.get("group_by") || "KOTA");
+      const groupBy = (reqGrp === "KECAMATAN" || reqGrp === "KEC") ? "KECAMATAN" : "KOTA";
+      const rawKota = _u(u.searchParams.get("kota") || "").replace(/\s+/g, " ").trim();
+      const rawKec = _u(u.searchParams.get("kecamatan") || u.searchParams.get("kec") || "").replace(/\s+/g, " ").trim();
+      const filterKota = (rawKota === "" || rawKota === "ALL" || rawKota === "SEMUA") ? "" : rawKota;
+      const filterKec = (rawKec === "" || rawKec === "ALL" || rawKec === "SEMUA") ? "" : rawKec;
+      const curSite = _u(mem.siteCode || "TSM") || "TSM";
+      const curMonth = fmtMMMYY(new Date()).toUpperCase();
+      const normMon = (m) => {
+        const s = _u(m);
+        if (!s) return "";
+        if (s === "ALL" || s === "SEMUA") return "ALL";
+        return s.replace(/^DES\b/, "DEC").replace(/^MEI\b/, "MAY").replace(/^AGT\b/, "AUG").replace(/^OKT\b/, "OCT");
+      };
+      const effMonth = (!rawMon || rawMon === "CURRENT") ? curMonth : (normMon(rawMon) || curMonth);
+      const kecFbByCase = new Map();
+      const asaCn = (mem.asaActive && Array.isArray(mem.asaActive.caseNewRecs)) ? mem.asaActive.caseNewRecs : [];
+      for (const ar of asaCn) {
+        const ck = _u(ar && ar.caseNo);
+        const kv = _u(ar && ar.kec);
+        if (ck && kv && !kecFbByCase.has(ck)) kecFbByCase.set(ck, kv);
+      }
+
+      const monthsSet = new Set([curMonth]);
+      const kotasSet = new Set();
+      const kecsSet = new Set();
+      const agg = new Map();
+      const records = [];
+      let totalLoad = 0;
+      let blankCount = 0;
+
+      for (const rec of (mem.records || [])) {
+        if (!rec || (!rec.caseNo && !rec.sclNo)) continue;
+        if (!rowMatchesSiteLocal(rec, curSite)) continue;
+        const dtC = parseDateObj(rec.tglCaseStr);
+        const bCase = dtC ? fmtMMMYY(dtC).toUpperCase() : "";
+        if (bCase) monthsSet.add(bCase);
+        if (effMonth !== "ALL" && bCase !== effMonth) continue;
+
+        let kotaV = _u(rec.kota).replace(/\s+/g, " ").trim();
+        let kecV = _u(rec.kec || kecFbByCase.get(_u(rec.caseNo))).replace(/\s+/g, " ").trim();
+        if (kotaV === "-" || kotaV === "0") kotaV = "";
+        if (kecV === "-" || kecV === "0") kecV = "";
+        kotasSet.add(kotaV || "BLANK");
+        if (filterKota) {
+          if (filterKota === "BLANK") {
+            if (kotaV !== "") continue;
+          } else if (kotaV !== filterKota) {
+            continue;
+          }
+        }
+        kecsSet.add(kecV || "BLANK");
+        if (filterKec) {
+          if (filterKec === "BLANK") {
+            if (kecV !== "") continue;
+          } else if (kecV !== filterKec) {
+            continue;
+          }
+        }
+
+        let areaKey = "", areaName = "", areaLbl = "";
+        if (groupBy === "KECAMATAN") {
+          if (kecV && kotaV) {
+            areaKey = `${kecV}||${kotaV}`;
+            areaName = `${kecV} (${kotaV})`;
+            areaLbl = kecV;
+          } else if (kecV) {
+            areaKey = `${kecV}||`;
+            areaName = kecV;
+            areaLbl = kecV;
+          } else {
+            areaKey = kotaV ? `BLANK||${kotaV}` : "BLANK||";
+            areaName = kotaV ? `BLANK (${kotaV})` : "BLANK";
+            areaLbl = "BLANK";
+          }
+        } else {
+          areaKey = kotaV || "BLANK";
+          areaName = areaKey;
+          areaLbl = areaKey;
+        }
+        if (areaLbl === "BLANK") blankCount++;
+        totalLoad++;
+
+        const dtDone = parseDateObj(rec.tglCompleteStr);
+        const dtSvc = parseDateObj(rec.tglServiceStr || rec.tglSvcStr);
+        const isBatal = isStatusBatalRec(rec);
+        let entry = agg.get(areaKey);
+        if (!entry) {
+          entry = { key: areaKey, name: areaName, label: areaLbl, kota: kotaV, kecamatan: kecV, qty: 0, pending: 0, selesai: 0, batal: 0 };
+          agg.set(areaKey, entry);
+        }
+        entry.qty++;
+        if (isBatal) entry.batal++;
+        else if (dtDone) entry.selesai++;
+        else entry.pending++;
+
+        const tglCompS = dtDone ? fmtDDMMYYYY(dtDone) : _s(rec.tglCompleteStr);
+        const tglSvcS = dtSvc ? fmtDDMMYYYY(dtSvc) : _s(rec.tglServiceStr || rec.tglSvcStr);
+        records.push({
+          area_key: areaKey,
+          bucket: dtDone ? "SELESAI" : "PENDING",
+          no_case: _s(rec.caseNo) || "-",
+          no_scl: _s(rec.sclNo) || "-",
+          tgl_case: dtC ? fmtDDMMYYYY(dtC) : (_s(rec.tglCaseStr) || "-"),
+          bulan: bCase || "-",
+          tgl_selesai: tglCompS || tglSvcS || "-",
+          sumber_tgl: tglCompS ? "TGL COMPLETE" : (tglSvcS ? "TGL SERVICE" : "-"),
+          layanan: _s(rec.layanan) || "-",
+          scl_status: _s(rec.statusScl) || "-",
+          work_status: _s(rec.workStatus || rec.statusScl || rec.statusCase) || "-",
+          teknisi: normTech(rec.teknisi),
+          pemilik: _s(rec.nama) || "-",
+          kota: kotaV || "-",
+          kecamatan: kecV || "-",
+          alamat: _s(rec.alamat) || "-",
+          type_produk: _s(rec.partDemand || rec.extDemand) || "-",
+          seri: _s(rec.seri) || "-",
+          keluhan: _s(rec.keluhan || rec.keluhanKet) || "-",
+          ...calcHourDurationsLocal(rec),
+        });
+      }
+
+      const items = Array.from(agg.values()).sort((a, b) => (b.qty - a.qty) || a.name.localeCompare(b.name));
+      for (const it of items) {
+        it.pct = totalLoad ? Math.round((it.qty / totalLoad) * 1000) / 10 : 0;
+      }
+      const availMonths = Array.from(monthsSet).sort((a, b) => monthSortKey(b) - monthSortKey(a));
+      const sortAreaList = (st) => Array.from(st).sort((a, b) => {
+        if (a === "BLANK" && b !== "BLANK") return 1;
+        if (b === "BLANK" && a !== "BLANK") return -1;
+        return a.localeCompare(b);
+      });
+      const availKotas = sortAreaList(kotasSet);
+      const availKecs = sortAreaList(kecsSet);
+      return {
+        ok: true,
+        month: effMonth,
+        current_month: curMonth,
+        months: availMonths,
+        group_by: groupBy,
+        kota: filterKota,
+        kecamatan: filterKec,
+        kotas: availKotas,
+        kecamatans: availKecs,
+        total_load: totalLoad,
+        area_count: items.length,
+        blank_count: blankCount,
+        top_area: items.length ? items[0] : null,
+        items,
+        records,
+      };
+    }
+
     if (p === "/api/forms/kwitansi") {
       return { ok: true, ...mem.kwitansi };
     }
@@ -12665,6 +12909,9 @@ function renderSidebar() {
         <button class="nav-item ${state.activeView === "REKAP_PENDING" ? "active" : ""}" onclick="openRekapPendingView()">
           <span>REKAP PENDING</span>
         </button>
+        <button class="nav-item ${state.activeView === "SEBARAN_LOAD" ? "active" : ""}" onclick="openSebaranLoadView()">
+          <span>SEBARAN LOAD</span>
+        </button>
         <button class="nav-item ${state.activeView === "CASH_OPNAME" ? "active" : ""}" onclick="openCashOpnameView()">
           <span>CASH OPNAME</span>
         </button>
@@ -13071,6 +13318,7 @@ async function saveSiteCodeSetting() {
     else if (state.activeView === "SLA") await loadSlaData();
     else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
     else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
+    else if (state.activeView === "SEBARAN_LOAD") await loadSebaranLoadData();
     else if (state.activeView === "CASH_OPNAME") await loadCashOpnameData();
     if (res && res.synced) {
       showToast(`Site "${finalSite}" disimpan & disinkronkan (${res.rows || 0} baris)`);
@@ -13083,7 +13331,7 @@ async function saveSiteCodeSetting() {
 }
 
 function _hideAllMainViews() {
-  for (const id of ["dashboardView", "tableView", "suratView", "slaView", "waView", "absensiView", "outputView", "rekapPendingView", "cashOpnameView"]) {
+  for (const id of ["dashboardView", "tableView", "suratView", "slaView", "waView", "absensiView", "outputView", "rekapPendingView", "sebaranLoadView", "cashOpnameView"]) {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   }
@@ -13332,6 +13580,7 @@ function goBack() {
     if (prev.view === "ABSENSI") { openAbsensiView(false, true); return; }
     if (prev.view === "OUTPUT") { openOutputInsentifView(false); return; }
     if (prev.view === "REKAP_PENDING") { openRekapPendingView(false); return; }
+    if (prev.view === "SEBARAN_LOAD") { openSebaranLoadView(false); return; }
     if (prev.view === "CASH_OPNAME") { openCashOpnameView(false); return; }
     switchToDashboard(false);
     return;
@@ -13357,6 +13606,7 @@ window.addEventListener("popstate", (ev) => {
   if (st.view === "ABSENSI") { openAbsensiView(false, true); return; }
   if (st.view === "OUTPUT") { openOutputInsentifView(false); return; }
   if (st.view === "REKAP_PENDING") { openRekapPendingView(false); return; }
+  if (st.view === "SEBARAN_LOAD") { openSebaranLoadView(false); return; }
   if (st.view === "CASH_OPNAME") { openCashOpnameView(false); return; }
   switchToDashboard(false);
 });
@@ -14633,6 +14883,7 @@ async function uploadAsa1Files() {
     else if (state.activeView === "SLA") await loadSlaData();
     else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
     else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
+    else if (state.activeView === "SEBARAN_LOAD") await loadSebaranLoadData();
     else if (state.activeView === "CASH_OPNAME") await loadCashOpnameData();
     showToast(`INPUT DATA ASA1 & ASA11 selesai (${res.rows} baris${window.USE_LOCAL_ENGINE ? " - cache lokal" : ""})`);
   } catch (err) {
@@ -14694,6 +14945,7 @@ async function uploadAsr10Files() {
     else if (state.activeView === "SLA") await loadSlaData();
     else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
     else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
+    else if (state.activeView === "SEBARAN_LOAD") await loadSebaranLoadData();
     else if (state.activeView === "CASH_OPNAME") await loadCashOpnameData();
     showToast(`INPUT DATA ASR10 selesai (${res.rows} baris)`);
   } catch (err) {
@@ -18309,7 +18561,7 @@ function renderSlaBreakdownPopup() {
   if (!bd) return;
   const rows = bd.rows || [];
   const tab = state.sla.breakTab || "ALL";
-  const isChartPop = (bd.kind === "TEKNISI" || bd.kind === "DAILY" || bd.kind === "REKAP_PENDING" || bd.kind === "KATEGORI" || bd.kind === "LAYANAN");
+  const isChartPop = (bd.kind === "TEKNISI" || bd.kind === "DAILY" || bd.kind === "REKAP_PENDING" || bd.kind === "KATEGORI" || bd.kind === "LAYANAN" || bd.kind === "SEBARAN");
   const modalEl = document.getElementById("modalSlaBreakdown");
   const bodyEl = document.getElementById("slaBreakBody");
   if (modalEl) modalEl.classList.toggle("modal-chart-fit", isChartPop);
@@ -18317,7 +18569,7 @@ function renderSlaBreakdownPopup() {
 
   if (isChartPop) {
     const isRp = bd.kind === "REKAP_PENDING";
-    const isKat = bd.kind === "KATEGORI" || bd.kind === "LAYANAN";
+    const isKat = bd.kind === "KATEGORI" || bd.kind === "LAYANAN" || bd.kind === "SEBARAN";
     const buckets = isRp ? ["PRINTED", "WIP", "WIP TECH", "WIP COMP", "NEW"] : (isKat ? ["SELESAI", "PENDING"] : (bd.kind === "TEKNISI" ? ["AC", "IN", "OUT", "EV"] : ["MASUK", "FINISH"]));
     const bucketLabels = { ALL: "Semua", SELESAI: "Selesai", PENDING: "Pending", AC: "AC", IN: "IN", OUT: "OUT", EV: "EV", MASUK: "Masuk", FINISH: "Finish", PRINTED: "Printed", WIP: "WIP", "WIP TECH": "WIP Tech", "WIP COMP": "WIP Comp", NEW: "New" };
     const counts = Object.fromEntries(buckets.map((b) => [b, rows.filter((r) => r.bucket === b).length]));
@@ -22095,6 +22347,956 @@ async function _silentPeriodicSheetSync() {
   try {
     await refreshRekapPdfData(true, true);
   } catch {}
+}
+
+// =========================================================================
+// MENU: SEBARAN LOAD (PETA MAPS BERDASARKAN KOTA / KECAMATAN + FILTER BULAN)
+// =========================================================================
+const sebaranLoadState = {
+  month: "",
+  current_month: "",
+  months: [],
+  group_by: "KOTA",
+  kota: "",
+  kecamatan: "",
+  kotas: [],
+  kecamatans: [],
+  search: "",
+  total_load: 0,
+  area_count: 0,
+  blank_count: 0,
+  top_area: null,
+  items: [],
+  records: [],
+  selectedKey: "",
+  osmTiles: true,
+  mapStyle: "STREET",
+  viewport: { lat: -7.38, lng: 108.28, zoom: 10.0 },
+  _tileCache: {},
+  _tileNodes: {},
+};
+
+const SEBARAN_CITY_COORDS = {
+  "KOTA TASIKMALAYA": [-7.3274, 108.2207],
+  "TASIKMALAYA": [-7.3274, 108.2207],
+  "KAB. TASIKMALAYA": [-7.3514, 108.1112],
+  "KABUPATEN TASIKMALAYA": [-7.3514, 108.1112],
+  "KAB. CIAMIS": [-7.3257, 108.3514],
+  "KABUPATEN CIAMIS": [-7.3257, 108.3514],
+  "CIAMIS": [-7.3257, 108.3514],
+  "KOTA BANJAR": [-7.3707, 108.5322],
+  "BANJAR": [-7.3707, 108.5322],
+  "KAB. PANGANDARAN": [-7.6845, 108.6492],
+  "PANGANDARAN": [-7.6845, 108.6492],
+  "KAB. CILACAP": [-7.4200, 108.8200],
+  "CILACAP": [-7.6200, 108.9500],
+  "KAB. GARUT": [-7.2279, 107.9087],
+  "GARUT": [-7.2279, 107.9087],
+  "KAB. SUMEDANG": [-6.8587, 107.9207],
+  "SUMEDANG": [-6.8587, 107.9207],
+  "KAB. MAJALENGKA": [-6.8364, 108.2272],
+  "MAJALENGKA": [-6.8364, 108.2272],
+  "KAB. KUNINGAN": [-6.9766, 108.4831],
+  "KUNINGAN": [-6.9766, 108.4831],
+  "KOTA BANDUNG": [-6.9175, 107.6191],
+  "BANDUNG": [-6.9175, 107.6191],
+  "KAB. BANDUNG": [-7.0222, 107.5284],
+  "KOTA CIMAHI": [-6.8722, 107.5425],
+  "KOTA CIREBON": [-6.7320, 108.5523],
+  "KAB. CIREBON": [-6.7620, 108.4800],
+  "KAB. BREBES": [-6.8717, 109.0422],
+  "BREBES": [-6.8717, 109.0422],
+  "KOTA ADM. JAKARTA TIMUR": [-6.2250, 106.9004],
+  "KOTA ADM. JAKARTA UTARA": [-6.1384, 106.8639],
+  "KOTA SERANG": [-6.1149, 106.1502],
+  "KUDUS": [-6.8048, 110.8405],
+  "KAB. MAGETAN": [-7.6494, 111.3396],
+  "KAB. SUMBAWA": [-8.4932, 117.4202],
+  "KAB. BANGKA SELATAN": [-2.6833, 106.4167],
+  "KOTA DENPASAR": [-8.6705, 115.2126],
+};
+
+const SEBARAN_KEC_COORDS = {
+  // Kota Tasikmalaya
+  "TAWANG": [-7.3292, 108.2238],
+  "CIHIDEUNG": [-7.3341, 108.2117],
+  "CIPEDES": [-7.3089, 108.2225],
+  "INDIHIANG": [-7.2896, 108.1986],
+  "BUNGURSARI": [-7.3045, 108.1818],
+  "MANGKUBUMI": [-7.3490, 108.1890],
+  "KAWALU": [-7.3815, 108.2035],
+  "TAMANSARI": [-7.3872, 108.2430],
+  "CIBEUREUM": [-7.3508, 108.2572],
+  "PURBARATU": [-7.3402, 108.2685],
+  // Kab. Tasikmalaya
+  "SINGAPARNA": [-7.3514, 108.1112],
+  "MANGUNREJA": [-7.3622, 108.0810],
+  "SUKARAME": [-7.3665, 108.1332],
+  "SUKARAJA": [-7.4342, 108.1895],
+  "MANONJAYA": [-7.3545, 108.3082],
+  "CINEAM": [-7.4192, 108.3485],
+  "KARANGJAYA": [-7.4508, 108.3532],
+  "GUNUNG TANJUNG": [-7.4255, 108.2735],
+  "SALOPA": [-7.4982, 108.2650],
+  "JATIWARAS": [-7.4622, 108.2345],
+  "CIKATOMAS": [-7.6135, 108.2825],
+  "PANCATENGAH": [-7.6380, 108.2215],
+  "CIKALONG": [-7.7370, 108.2515],
+  "KARANGNUNGGAL": [-7.6512, 108.1342],
+  "CIBALONG": [-7.5715, 108.1518],
+  "PARUNGPONTENG": [-7.5425, 108.1115],
+  "BANTARKALONG": [-7.6540, 108.0595],
+  "BOJONGASIH": [-7.6020, 108.0785],
+  "CULAMEGA": [-7.6510, 108.0065],
+  "CIPATUJAH": [-7.7415, 108.0125],
+  "SODONGHILIR": [-7.5235, 108.0275],
+  "TARAJU": [-7.4655, 107.9815],
+  "BOJONGGAMBIR": [-7.5335, 107.9515],
+  "SALAWU": [-7.3925, 108.0135],
+  "PUSPAHIANG": [-7.4215, 108.0195],
+  "TANJUNGJAYA": [-7.4045, 108.1255],
+  "LEUWISARI": [-7.3045, 108.0965],
+  "SARIWANGI": [-7.2855, 108.0725],
+  "PADAKEMBANG": [-7.2815, 108.1165],
+  "SUKARATU": [-7.2725, 108.1535],
+  "CISAYONG": [-7.2585, 108.1875],
+  "SUKAHENING": [-7.2325, 108.1655],
+  "RAJAPOLAH": [-7.2245, 108.1985],
+  "JAMANIS": [-7.2115, 108.1745],
+  "CIAWI": [-7.1635, 108.1635],
+  "KADIPATEN": [-7.1315, 108.1335],
+  "PAGERAGEUNG": [-7.1155, 108.1655],
+  "SUKARESIK": [-7.1855, 108.1935],
+  "CIGALONTANG": [-7.3455, 108.0125],
+  // Kab. Ciamis
+  "CIAMIS": [-7.3268, 108.3522],
+  "BAREGBEG": [-7.2915, 108.3575],
+  "CIJEUNGJING": [-7.3385, 108.4235],
+  "CISAGA": [-7.3365, 108.4815],
+  "CIMARAGAS": [-7.3815, 108.3935],
+  "CIDOLOG": [-7.4195, 108.4235],
+  "CIHAURBEUTI": [-7.2235, 108.2215],
+  "CIKONENG": [-7.2945, 108.2785],
+  "SINDANGKASIH": [-7.2995, 108.2485],
+  "SADANANYA": [-7.2595, 108.3345],
+  "CIPAKU": [-7.2225, 108.3745],
+  "JATINAGARA": [-7.2095, 108.4315],
+  "KAWALI": [-7.1835, 108.3665],
+  "LUMBUNG": [-7.1525, 108.3355],
+  "PANUMBANGAN": [-7.1565, 108.2235],
+  "PANJALU": [-7.1355, 108.2685],
+  "SUKAMANTRI": [-7.1065, 108.3015],
+  "PANAWANGAN": [-7.1195, 108.3815],
+  "RAJADESA": [-7.1765, 108.4585],
+  "RANCAH": [-7.2055, 108.5085],
+  "TAMBAKSARI": [-7.2465, 108.5385],
+  "SUKADANA": [-7.2555, 108.4315],
+  "PAMARICAN": [-7.4485, 108.5345],
+  "BANJARSARI": [-7.4985, 108.6065],
+  "BANJARANYAR": [-7.5325, 108.5725],
+  "LAKBOK": [-7.4295, 108.6255],
+  "PURWADADI": [-7.4695, 108.6595],
+  // Kota Banjar
+  "BANJAR": [-7.3705, 108.5325],
+  "PATARUMAN": [-7.3925, 108.5395],
+  "PURWAHARJA": [-7.3595, 108.5625],
+  "LANGENSARI": [-7.3715, 108.6185],
+  // Kab. Pangandaran
+  "PANGANDARAN": [-7.6845, 108.6505],
+  "KALIPUCANG": [-7.6415, 108.7385],
+  "PADAHERANG": [-7.5595, 108.6685],
+  "MANGUNJAYA": [-7.5085, 108.6985],
+  "SIDAMULIH": [-7.6615, 108.5835],
+  "PARIGI": [-7.6945, 108.4965],
+  "CIGUGUR": [-7.6245, 108.4425],
+  "LANGKAPLANCAR": [-7.5585, 108.4585],
+  "CIJULANG": [-7.7215, 108.4625],
+  "CIMERAK": [-7.7755, 108.3955],
+  // Kab. Cilacap Barat
+  "MAJENANG": [-7.2985, 108.7635],
+  "WANAREJA": [-7.3265, 108.6965],
+  "DAYEUHLUHUR": [-7.2585, 108.6185],
+  "CIMANGGU": [-7.3455, 108.8285],
+  "KARANGPUCUNG": [-7.4085, 108.9025],
+  "CIPARI": [-7.4345, 108.7625],
+  "SIDAREJA": [-7.4845, 108.7925],
+  "KEDUNGREJA": [-7.5155, 108.7745],
+  "PATIMUAN": [-7.5885, 108.7585],
+};
+
+function _resolveSebaranCoords(item) {
+  if (!item) return null;
+  const kec = String(item.kecamatan || "").trim().toUpperCase();
+  const kota = String(item.kota || "").trim().toUpperCase();
+  if (item.label === "BLANK" && !kota) return null;
+  if (kec && SEBARAN_KEC_COORDS[kec]) {
+    const [lat, lng] = SEBARAN_KEC_COORDS[kec];
+    return { lat, lng, approx: false };
+  }
+  const cityHit = SEBARAN_CITY_COORDS[kota]
+    || Object.entries(SEBARAN_CITY_COORDS).find(([k]) => kota && (kota.includes(k) || k.includes(kota)))?.[1]
+    || null;
+  if (cityHit) {
+    if (kec && kec !== "BLANK") {
+      let h = 0;
+      for (let i = 0; i < kec.length; i++) h = ((h * 31) + kec.charCodeAt(i)) & 0xffff;
+      const ang = (h % 360) * (Math.PI / 180);
+      const rad = 0.025 + ((h % 5) * 0.008);
+      return { lat: cityHit[0] + Math.sin(ang) * rad, lng: cityHit[1] + Math.cos(ang) * rad, approx: true };
+    }
+    return { lat: cityHit[0], lng: cityHit[1], approx: false };
+  }
+  return null;
+}
+
+function _sebaranAreaMapsUrl(item) {
+  if (!item) return "";
+  const kec = String(item.kecamatan || "").trim();
+  const kota = String(item.kota || "").trim();
+  const parts = [];
+  if (kec && kec !== "BLANK") parts.push(`Kecamatan ${kec}`);
+  if (kota && kota !== "BLANK") parts.push(kota);
+  if (!parts.length) return "";
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.join(", ") + ", Indonesia")}`;
+}
+
+function _mercX(lng, zoom) {
+  return ((lng + 180) / 360) * 256 * Math.pow(2, zoom);
+}
+function _mercY(lat, zoom) {
+  const rad = Math.max(-85, Math.min(85, lat)) * (Math.PI / 180);
+  return ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * 256 * Math.pow(2, zoom);
+}
+function _unmercLat(y, zoom) {
+  const n = Math.PI - (2 * Math.PI * y) / (256 * Math.pow(2, zoom));
+  return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+}
+function _unmercLng(x, zoom) {
+  return (x / (256 * Math.pow(2, zoom))) * 360 - 180;
+}
+
+function _ensureSebaranLoadViewDom() {
+  let el = document.getElementById("sebaranLoadView");
+  if (el) return el;
+  const content = document.querySelector("main.content");
+  if (!content) return null;
+  el = document.createElement("section");
+  el.id = "sebaranLoadView";
+  el.className = "table-card sb-view";
+  el.style.display = "none";
+  el.innerHTML = `
+    <div class="table-bar no-print">
+      <div class="bar-group">
+        <button class="btn btn-soft btn-sm" onclick="goBack()">← Kembali</button>
+        <button class="btn btn-soft btn-sm" onclick="switchToDashboard()">DASHBOARD</button>
+        <div class="bar-group" style="gap:6px;">
+          <span style="font-size:12px;font-weight:700;color:var(--muted);">Sebaran:</span>
+          <select id="sebaranGroupSel" class="select-sm" onchange="onSebaranGroupChange()" title="Pilih dasar pengelompokan sebaran load">
+            <option value="KOTA">Berdasarkan Kota / Kab.</option>
+            <option value="KECAMATAN">Berdasarkan Kecamatan</option>
+          </select>
+        </div>
+        <div class="bar-group" style="gap:6px;">
+          <span style="font-size:12px;font-weight:700;color:var(--muted);">Bulan:</span>
+          <select id="sebaranMonthSel" class="select-sm" onchange="onSebaranMonthChange()" title="Filter bulan sebaran load (default bulan berjalan)"></select>
+        </div>
+        <div class="bar-group" style="gap:6px;">
+          <span style="font-size:12px;font-weight:700;color:var(--muted);">Kota:</span>
+          <select id="sebaranKotaSel" class="select-sm" style="max-width:170px;" onchange="onSebaranKotaChange()" title="Filter wilayah Kota / Kabupaten"></select>
+        </div>
+        <div class="bar-group" style="gap:6px;">
+          <span style="font-size:12px;font-weight:700;color:var(--muted);">Kecamatan:</span>
+          <select id="sebaranKecSel" class="select-sm" style="max-width:170px;" onchange="onSebaranKecChange()" title="Filter wilayah Kecamatan"></select>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" onclick="resetSebaranLoadFilter()">Reset</button>
+      </div>
+      <div class="bar-group" style="gap:6px;">
+        <span style="font-size:12px;font-weight:700;color:var(--muted);">Tampilan Peta:</span>
+        <select id="sebaranMapStyleSel" class="select-sm" onchange="onSebaranMapStyleChange(this.value)" title="Pilih jenis peta">
+          <option value="STREET">🗺 Peta Jalan (Real)</option>
+          <option value="SATELIT">🛰 Peta Satelit</option>
+          <option value="OFFLINE">⚡ Peta Ringan (Offline)</option>
+        </select>
+        <button type="button" class="btn btn-soft btn-sm" onclick="loadSebaranLoadData()">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="sb-scroll">
+      <div id="sebaranKpiStrip" class="sb-kpi-strip"></div>
+      <div class="sb-grid">
+        <div class="sb-map-card">
+          <div class="sla-card-hdr sb-map-hdr">
+            <span id="sebaranMapTitle">🗺 Peta Sebaran Load</span>
+            <div class="sb-map-ctrl">
+              <button type="button" class="btn btn-soft btn-sm" onclick="zoomSebaranMap(1.1)" title="Perbesar Peta">+</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="zoomSebaranMap(-1.1)" title="Perkecil Peta">−</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="fitSebaranMapToItems()" title="Sesuaikan seluruh area di peta">⌖ Fit Area</button>
+            </div>
+          </div>
+          <div id="sebaranMapStage" class="sb-map-stage">
+            <canvas id="sebaranMapCanvas" class="sb-map-canvas"></canvas>
+            <div id="sebaranMapTiles" class="sb-map-tiles"></div>
+            <div id="sebaranMapMarkers" class="sb-map-markers"></div>
+            <div id="sebaranMapTooltip" class="sb-tooltip" style="display:none;"></div>
+            <div class="sb-map-legend" style="z-index:4;">
+              <span><i class="sb-lg-dot low"></i>Rendah</span>
+              <span><i class="sb-lg-dot mid"></i>Sedang</span>
+              <span><i class="sb-lg-dot high"></i>Tinggi</span>
+            </div>
+            <div id="sebaranMapAttrib" class="sb-map-attrib">© Google Maps • Esri</div>
+          </div>
+        </div>
+        <div class="sb-list-card">
+          <div class="sla-card-hdr sb-list-hdr">
+            <span id="sebaranListTitle">Ranking Sebaran Area</span>
+            <input id="sebaranSearchInp" class="search-input sb-search" type="text" placeholder="Cari kota / kecamatan..." oninput="renderSebaranAreaTable()" />
+          </div>
+          <div class="sb-table-wrap">
+            <table class="clean-table" id="tblSebaranLoad">
+              <thead>
+                <tr class="hdr-titles">
+                  <th style="width:36px;text-align:center;">No</th>
+                  <th>Area</th>
+                  <th style="width:82px;text-align:center;">Load</th>
+                  <th style="width:62px;text-align:center;">Pend</th>
+                  <th style="width:62px;text-align:center;">Sls</th>
+                  <th style="width:52px;text-align:center;">Maps</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  content.appendChild(el);
+  _bindSebaranMapInteractions();
+  return el;
+}
+
+function _bindSebaranMapInteractions() {
+  const stage = document.getElementById("sebaranMapStage");
+  if (!stage || stage.dataset.bound === "1") return;
+  stage.dataset.bound = "1";
+  let dragging = false;
+  let moved = false;
+  let startX = 0, startY = 0;
+  let startLat = 0, startLng = 0;
+  stage.addEventListener("mousedown", (ev) => {
+    if (ev.target && ev.target.closest && ev.target.closest(".sb-pin, .sb-map-legend")) return;
+    dragging = true;
+    moved = false;
+    startX = ev.clientX;
+    startY = ev.clientY;
+    startLat = sebaranLoadState.viewport.lat;
+    startLng = sebaranLoadState.viewport.lng;
+    stage.classList.add("is-dragging");
+  });
+  window.addEventListener("mousemove", (ev) => {
+    if (!dragging) return;
+    const dx = ev.clientX - startX;
+    const dy = ev.clientY - startY;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+    const z = sebaranLoadState.viewport.zoom;
+    const cx = _mercX(startLng, z) - dx;
+    const cy = _mercY(startLat, z) - dy;
+    sebaranLoadState.viewport.lng = Math.max(-180, Math.min(180, _unmercLng(cx, z)));
+    sebaranLoadState.viewport.lat = Math.max(-85, Math.min(85, _unmercLat(cy, z)));
+    renderSebaranMap();
+  });
+  window.addEventListener("mouseup", () => {
+    if (!dragging) return;
+    dragging = false;
+    stage.classList.remove("is-dragging");
+  });
+  stage.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    const delta = ev.deltaY < 0 ? 0.65 : -0.65;
+    zoomSebaranMap(delta);
+  }, { passive: false });
+}
+
+function zoomSebaranMap(delta) {
+  sebaranLoadState.viewport.zoom = Math.max(5.5, Math.min(14.0, (sebaranLoadState.viewport.zoom || 10.0) + delta));
+  renderSebaranMap();
+}
+
+function onSebaranMapStyleChange(styleVal) {
+  const s = String(styleVal || "STREET").toUpperCase();
+  sebaranLoadState.mapStyle = (s === "SATELIT" || s === "OFFLINE") ? s : "STREET";
+  sebaranLoadState.osmTiles = sebaranLoadState.mapStyle !== "OFFLINE";
+  const sel = document.getElementById("sebaranMapStyleSel");
+  if (sel && sel.value !== sebaranLoadState.mapStyle) sel.value = sebaranLoadState.mapStyle;
+  renderSebaranMap();
+}
+
+function onToggleSebaranOsm(checked) {
+  onSebaranMapStyleChange(checked ? "STREET" : "OFFLINE");
+}
+
+function fitSebaranMapToItems() {
+  const stage = document.getElementById("sebaranMapStage");
+  const w = Math.max(360, stage ? stage.clientWidth : 640);
+  const h = Math.max(260, stage ? stage.clientHeight : 440);
+  const pts = [];
+  for (const it of (sebaranLoadState.items || [])) {
+    const c = _resolveSebaranCoords(it);
+    if (c) pts.push({ ...c, qty: it.qty || 1 });
+  }
+  if (!pts.length) {
+    sebaranLoadState.viewport = { lat: -7.38, lng: 108.30, zoom: 9.8 };
+    renderSebaranMap();
+    return;
+  }
+  // Focus core West-Central Java cluster if distant outlier cities (e.g. Denpasar/Sumbawa) would shrink local map excessively
+  const localPts = pts.filter((p) => p.lat >= -8.0 && p.lat <= -6.4 && p.lng >= 106.8 && p.lng <= 109.5);
+  const usePts = (localPts.length >= 2 || (localPts.length >= 1 && pts.length === 1)) ? localPts : pts;
+  if (usePts.length === 1) {
+    sebaranLoadState.viewport = { lat: usePts[0].lat, lng: usePts[0].lng, zoom: sebaranLoadState.group_by === "KECAMATAN" ? 11.2 : 10.2 };
+    renderSebaranMap();
+    return;
+  }
+  let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+  for (const p of usePts) {
+    if (p.lat < minLat) minLat = p.lat;
+    if (p.lat > maxLat) maxLat = p.lat;
+    if (p.lng < minLng) minLng = p.lng;
+    if (p.lng > maxLng) maxLng = p.lng;
+  }
+  const cLat = (minLat + maxLat) / 2;
+  const cLng = (minLng + maxLng) / 2;
+  let bestZ = 12.0;
+  for (let z = 12.5; z >= 6.0; z -= 0.25) {
+    const spanX = Math.abs(_mercX(maxLng, z) - _mercX(minLng, z));
+    const spanY = Math.abs(_mercY(minLat, z) - _mercY(maxLat, z));
+    if (spanX <= w * 0.72 && spanY <= h * 0.72) {
+      bestZ = z;
+      break;
+    }
+  }
+  sebaranLoadState.viewport = { lat: cLat, lng: cLng, zoom: Math.min(11.6, Math.max(7.2, bestZ)) };
+  renderSebaranMap();
+}
+
+function focusSebaranAreaOnMap(areaKey) {
+  sebaranLoadState.selectedKey = areaKey || "";
+  const it = (sebaranLoadState.items || []).find((x) => x.key === areaKey);
+  const c = _resolveSebaranCoords(it);
+  if (c) {
+    sebaranLoadState.viewport = {
+      lat: c.lat,
+      lng: c.lng,
+      zoom: Math.max(sebaranLoadState.viewport.zoom || 10.2, sebaranLoadState.group_by === "KECAMATAN" ? 11.3 : 10.4),
+    };
+  }
+  renderSebaranMap();
+  renderSebaranAreaTable();
+}
+
+function openSebaranAreaRecords(areaKey) {
+  const it = (sebaranLoadState.items || []).find((x) => x.key === areaKey);
+  const recs = (sebaranLoadState.records || []).filter((r) => r.area_key === areaKey);
+  const monLbl = sebaranLoadState.month === "ALL" ? "Semua Bulan" : (sebaranLoadState.month || sebaranLoadState.current_month || "-");
+  const areaLbl = it ? it.name : (areaKey || "Area");
+  state.sla.breakData = {
+    title: `Sebaran ${sebaranLoadState.group_by === "KECAMATAN" ? "Kecamatan" : "Kota"}: ${areaLbl} (${monLbl})`,
+    rows: recs,
+    summary: {},
+    kind: "SEBARAN",
+  };
+  state.sla.breakTab = "ALL";
+  document.getElementById("slaBreakTitle").textContent = state.sla.breakData.title;
+  renderSlaBreakdownPopup();
+  openModalWithBack("modalSlaBreakdown");
+}
+
+function _drawVectorGeoBase(ctx, w, h, centerLat, centerLng, zoom) {
+  const cx = _mercX(centerLng, zoom);
+  const cy = _mercY(centerLat, zoom);
+  const toPt = (lat, lng) => [(_mercX(lng, zoom) - cx) + w / 2, (_mercY(lat, zoom) - cy) + h / 2];
+
+  // Bright Google-Maps-style ocean & light land backdrop (also clean fallback while real tiles stream in)
+  ctx.fillStyle = "#cfe4f7";
+  ctx.fillRect(0, 0, w, h);
+
+  // Stylized Jawa Barat / Jawa Tengah mainland polygon (north of southern coastline)
+  const coastPts = [
+    [-5.85, 105.85], [-6.05, 106.50], [-6.12, 107.05], [-6.25, 107.78], [-6.48, 108.45],
+    [-6.72, 108.57], [-6.86, 109.10], [-6.92, 110.42], [-6.75, 111.50], [-8.45, 114.40],
+    [-8.25, 111.00], [-7.75, 109.50], [-7.75, 109.02], [-7.69, 108.80], [-7.68, 108.65],
+    [-7.78, 108.40], [-7.74, 108.25], [-7.75, 108.01], [-7.68, 107.72], [-7.49, 107.30],
+    [-7.29, 106.45], [-6.95, 106.25], [-6.42, 105.82],
+  ];
+  ctx.beginPath();
+  coastPts.forEach(([la, ln], i) => {
+    const [px, py] = toPt(la, ln);
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  });
+  ctx.closePath();
+  ctx.fillStyle = "#f4f6f9";
+  ctx.fill();
+  ctx.strokeStyle = "#93c5fd";
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  // Subtle lat/lng grid lines (every 0.25 deg)
+  ctx.strokeStyle = "rgba(100,116,139,0.12)";
+  ctx.lineWidth = 1;
+  for (let lat = -9.0; lat <= -5.5; lat += 0.25) {
+    const [, py] = toPt(lat, centerLng);
+    if (py >= -20 && py <= h + 20) {
+      ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+    }
+  }
+  for (let lng = 105.5; lng <= 112.0; lng += 0.25) {
+    const [px] = toPt(centerLat, lng);
+    if (px >= -20 && px <= w + 20) {
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+    }
+  }
+
+  // Regional arterial corridors (Bandung - Garut - Tasik - Ciamis - Banjar - Cilacap & Tasik - Pangandaran)
+  const roads = [
+    [[-6.9175, 107.6191], [-7.05, 107.82], [-7.1635, 108.1635], [-7.2245, 108.1985], [-7.3274, 108.2207], [-7.3268, 108.3522], [-7.3705, 108.5325], [-7.3265, 108.6965], [-7.2985, 108.7635]],
+    [[-7.3274, 108.2207], [-7.3514, 108.1112], [-7.2279, 107.9087]],
+    [[-7.3274, 108.2207], [-7.3545, 108.3082], [-7.4985, 108.6065], [-7.5595, 108.6685], [-7.6415, 108.7385], [-7.6845, 108.6505]],
+    [[-7.3274, 108.2207], [-7.4982, 108.2650], [-7.6135, 108.2825], [-7.7370, 108.2515]],
+  ];
+  for (const rPts of roads) {
+    ctx.beginPath();
+    rPts.forEach(([la, ln], i) => {
+      const [px, py] = toPt(la, ln);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.strokeStyle = "rgba(245,158,11,0.45)";
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+    ctx.strokeStyle = "#fde68a";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+
+  // City reference labels with white halo for crisp readability
+  const refs = [
+    ["BANDUNG", -6.9175, 107.6191], ["GARUT", -7.2279, 107.9087],
+    ["SINGAPARNA", -7.3514, 108.1112], ["TASIKMALAYA", -7.3274, 108.2207],
+    ["CIAMIS", -7.3268, 108.3522], ["BANJAR", -7.3705, 108.5325],
+    ["PANGANDARAN", -7.6845, 108.6505], ["MAJENANG", -7.2985, 108.7635],
+    ["SUMEDANG", -6.8587, 107.9207], ["KUNINGAN", -6.9766, 108.4831],
+  ];
+  ctx.font = "600 9.5px 'Segoe UI', Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.lineJoin = "round";
+  for (const [nm, la, ln] of refs) {
+    const [px, py] = toPt(la, ln);
+    if (px >= -40 && px <= w + 40 && py >= -20 && py <= h + 20) {
+      ctx.strokeStyle = "rgba(255,255,255,0.88)";
+      ctx.lineWidth = 2.5;
+      ctx.strokeText(nm, px, py - 8);
+      ctx.fillStyle = "#475569";
+      ctx.fillText(nm, px, py - 8);
+    }
+  }
+}
+
+function _buildSebaranTileUrls(style, zInt, wrapTx, ty) {
+  const srv = ((wrapTx + ty) & 3);
+  if (style === "SATELIT") {
+    return [
+      `https://mt${srv}.google.com/vt/lyrs=y&x=${wrapTx}&y=${ty}&z=${zInt}&hl=id`,
+      `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zInt}/${ty}/${wrapTx}`,
+    ];
+  }
+  return [
+    `https://mt${srv}.google.com/vt/lyrs=m&x=${wrapTx}&y=${ty}&z=${zInt}&hl=id`,
+    `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${zInt}/${ty}/${wrapTx}`,
+  ];
+}
+
+function _renderSebaranTileLayer(w, h, centerLat, centerLng, zoom) {
+  const tilesEl = document.getElementById("sebaranMapTiles");
+  const attribEl = document.getElementById("sebaranMapAttrib");
+  if (!tilesEl) return;
+
+  const style = sebaranLoadState.osmTiles ? (sebaranLoadState.mapStyle || "STREET") : "OFFLINE";
+  if (attribEl) {
+    attribEl.textContent = style === "SATELIT"
+      ? "© Google Satelit • Esri"
+      : (style === "OFFLINE" ? "Peta Ringan (Offline)" : "© Google Maps • Esri");
+  }
+
+  if (style === "OFFLINE") {
+    tilesEl.innerHTML = "";
+    sebaranLoadState._tileNodes = {};
+    return;
+  }
+
+  const zInt = Math.max(5, Math.min(15, Math.round(zoom)));
+  const scalePow = Math.pow(2, zoom - zInt);
+  const tilePx = 256 * scalePow;
+  const cx = _mercX(centerLng, zoom);
+  const cy = _mercY(centerLat, zoom);
+  const worldLeft = cx - w / 2;
+  const worldTop = cy - h / 2;
+  const nTiles = Math.pow(2, zInt);
+  const txMin = Math.floor(worldLeft / tilePx);
+  const txMax = Math.floor((worldLeft + w) / tilePx);
+  const tyMin = Math.max(0, Math.floor(worldTop / tilePx));
+  const tyMax = Math.min(nTiles - 1, Math.floor((worldTop + h) / tilePx));
+
+  const nodes = sebaranLoadState._tileNodes || (sebaranLoadState._tileNodes = {});
+  const neededKeys = new Set();
+
+  for (let tx = txMin; tx <= txMax; tx++) {
+    const wrapTx = ((tx % nTiles) + nTiles) % nTiles;
+    for (let ty = tyMin; ty <= tyMax; ty++) {
+      const key = `${style}/${zInt}/${tx}/${ty}`;
+      neededKeys.add(key);
+      let img = nodes[key];
+      if (!img) {
+        img = document.createElement("img");
+        img.className = "sb-tile-img";
+        img.alt = "";
+        img.draggable = false;
+        img.decoding = "async";
+        img.referrerPolicy = "no-referrer";
+        const urls = _buildSebaranTileUrls(style, zInt, wrapTx, ty);
+        let urlIdx = 0;
+        img.onload = () => img.classList.add("is-loaded");
+        img.onerror = () => {
+          urlIdx++;
+          if (urlIdx < urls.length) {
+            img.src = urls[urlIdx];
+          } else {
+            img.classList.remove("is-loaded");
+          }
+        };
+        img.src = urls[0];
+        nodes[key] = img;
+        tilesEl.appendChild(img);
+      } else if (img.parentNode !== tilesEl) {
+        tilesEl.appendChild(img);
+      }
+      const dx = tx * tilePx - worldLeft;
+      const dy = ty * tilePx - worldTop;
+      img.style.left = `${dx.toFixed(1)}px`;
+      img.style.top = `${dy.toFixed(1)}px`;
+      img.style.width = `${(tilePx + 0.8).toFixed(1)}px`;
+      img.style.height = `${(tilePx + 0.8).toFixed(1)}px`;
+    }
+  }
+
+  for (const k of Object.keys(nodes)) {
+    if (!neededKeys.has(k)) {
+      const stale = nodes[k];
+      if (stale && stale.parentNode) stale.parentNode.removeChild(stale);
+      delete nodes[k];
+    }
+  }
+}
+
+function renderSebaranMap() {
+  const stage = document.getElementById("sebaranMapStage");
+  const canvas = document.getElementById("sebaranMapCanvas");
+  const markersEl = document.getElementById("sebaranMapMarkers");
+  const tipEl = document.getElementById("sebaranMapTooltip");
+  if (!stage || !canvas || !markersEl) return;
+
+  const sel = document.getElementById("sebaranMapStyleSel");
+  const activeStyle = sebaranLoadState.osmTiles ? (sebaranLoadState.mapStyle || "STREET") : "OFFLINE";
+  if (sel && sel.value !== activeStyle) sel.value = activeStyle;
+
+  const w = Math.max(320, stage.clientWidth || 640);
+  const h = Math.max(240, stage.clientHeight || 420);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const { lat: cLat, lng: cLng, zoom } = sebaranLoadState.viewport;
+  _drawVectorGeoBase(ctx, w, h, cLat, cLng, zoom);
+  _renderSebaranTileLayer(w, h, cLat, cLng, zoom);
+
+  const cx = _mercX(cLng, zoom);
+  const cy = _mercY(cLat, zoom);
+  const items = sebaranLoadState.items || [];
+  const maxQty = Math.max(1, ...items.map((x) => Number(x.qty || 0)));
+
+  const pinsHtml = [];
+  items.forEach((it) => {
+    const c = _resolveSebaranCoords(it);
+    if (!c) return;
+    const px = (_mercX(c.lng, zoom) - cx) + w / 2;
+    const py = (_mercY(c.lat, zoom) - cy) + h / 2;
+    if (px < -40 || px > w + 40 || py < -40 || py > h + 40) return;
+
+    const ratio = (Number(it.qty || 0)) / maxQty;
+    const size = Math.round(24 + ratio * 24);
+    const tierCls = ratio >= 0.65 ? "tier-high" : (ratio >= 0.28 ? "tier-mid" : "tier-low");
+    const isSel = sebaranLoadState.selectedKey && sebaranLoadState.selectedKey === it.key;
+    const jsKey = _escJsStr(it.key);
+    pinsHtml.push(`
+      <div class="sb-pin-wrap ${isSel ? "is-selected" : ""}" style="left:${px.toFixed(1)}px;top:${py.toFixed(1)}px;z-index:${isSel ? 30 : Math.round(10 + ratio * 15)};">
+        <button type="button" class="sb-pin ${tierCls} ${isSel ? "is-selected" : ""}"
+          data-area-key="${escapeHtml(it.key)}"
+          style="width:${size}px;height:${size}px;"
+          onmouseenter="showSebaranTooltip('${jsKey}', ${px.toFixed(1)}, ${py.toFixed(1)})"
+          onmouseleave="hideSebaranTooltip()"
+          onclick="openSebaranAreaRecords('${jsKey}')">${Number(it.qty || 0)}</button>
+        <div class="sb-pin-lbl">${escapeHtml(it.label)}</div>
+      </div>
+    `);
+  });
+  markersEl.innerHTML = pinsHtml.join("");
+  if (tipEl && !sebaranLoadState._hoverKey) tipEl.style.display = "none";
+}
+
+function showSebaranTooltip(areaKey, px, py) {
+  const tipEl = document.getElementById("sebaranMapTooltip");
+  const stage = document.getElementById("sebaranMapStage");
+  if (!tipEl || !stage) return;
+  const it = (sebaranLoadState.items || []).find((x) => x.key === areaKey);
+  if (!it) return;
+  sebaranLoadState._hoverKey = areaKey;
+  tipEl.innerHTML = `
+    <div style="font-weight:800;font-size:12px;margin-bottom:2px;">${escapeHtml(it.name)}</div>
+    <div style="font-size:11px;">Total Load: <b>${it.qty}</b> (${it.pct}%)</div>
+    <div style="font-size:11px;color:#94a3b8;">Pending: <b style="color:#fb923c;">${it.pending}</b> • Selesai: <b style="color:#2dd4bf;">${it.selesai}</b> • Batal: <b>${it.batal}</b></div>
+    <div style="font-size:10px;color:#38bdf8;margin-top:2px;">Klik pin untuk lihat daftar case</div>
+  `;
+  const maxW = stage.clientWidth || 600;
+  const left = Math.max(8, Math.min(maxW - 220, px + 14));
+  const top = Math.max(8, py - 56);
+  tipEl.style.left = `${left}px`;
+  tipEl.style.top = `${top}px`;
+  tipEl.style.display = "block";
+}
+
+function hideSebaranTooltip() {
+  sebaranLoadState._hoverKey = "";
+  const tipEl = document.getElementById("sebaranMapTooltip");
+  if (tipEl) tipEl.style.display = "none";
+}
+
+function renderSebaranAreaTable() {
+  const tbody = document.querySelector("#tblSebaranLoad tbody");
+  if (!tbody) return;
+  const q = String(document.getElementById("sebaranSearchInp")?.value || "").trim().toUpperCase();
+  const items = sebaranLoadState.items || [];
+  const filtered = q ? items.filter((it) => it.name.toUpperCase().includes(q) || it.kota.toUpperCase().includes(q) || it.kecamatan.toUpperCase().includes(q)) : items;
+  const maxQty = Math.max(1, ...items.map((x) => Number(x.qty || 0)));
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">Belum ada data sebaran load untuk filter ini</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map((it, idx) => {
+    const jsKey = _escJsStr(it.key);
+    const barW = Math.max(6, Math.round((it.qty / maxQty) * 100));
+    const mapsUrl = _sebaranAreaMapsUrl(it);
+    const isSel = sebaranLoadState.selectedKey === it.key;
+    return `
+      <tr class="${isSel ? "sb-row-active" : ""}" style="cursor:pointer;" onclick="openSebaranAreaRecords('${jsKey}')">
+        <td style="text-align:center;">${idx + 1}</td>
+        <td>
+          <div style="font-weight:700;font-size:12px;">${escapeHtml(it.name)}</div>
+          <div class="sb-bar-track"><div class="sb-bar-fill" style="width:${barW}%;"></div></div>
+        </td>
+        <td style="text-align:center;"><b>${it.qty}</b> <span style="font-size:10px;color:var(--muted);">(${it.pct}%)</span></td>
+        <td style="text-align:center;color:#ea580c;font-weight:700;">${it.pending}</td>
+        <td style="text-align:center;color:#0f766e;font-weight:700;">${it.selesai}</td>
+        <td style="text-align:center;" onclick="event.stopPropagation()">
+          <button type="button" class="btn btn-soft btn-sm sb-focus-btn" onclick="focusSebaranAreaOnMap('${jsKey}')" title="Fokuskan di Peta">📍</button>
+          ${mapsUrl ? `<a class="sb-gmap-link" href="${mapsUrl}" target="_blank" rel="noopener noreferrer" title="Buka di Google Maps">↗</a>` : ""}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderSebaranLoadView() {
+  _ensureSebaranLoadViewDom();
+  const grpSel = document.getElementById("sebaranGroupSel");
+  if (grpSel) grpSel.value = sebaranLoadState.group_by || "KOTA";
+
+  const monSel = document.getElementById("sebaranMonthSel");
+  if (monSel) {
+    const opts = [];
+    const curM = sebaranLoadState.current_month || "";
+    for (const m of (sebaranLoadState.months || [])) {
+      if (m && !opts.includes(m)) opts.push(m);
+    }
+    if (curM && !opts.includes(curM)) opts.unshift(curM);
+    if (!opts.includes("ALL")) opts.push("ALL");
+    const activeM = sebaranLoadState.month || curM || "ALL";
+    monSel.innerHTML = opts.map((m) => {
+      const lbl = m === "ALL" ? "Semua Bulan" : (m === curM ? `${m} (Bulan Berjalan)` : m);
+      return `<option value="${escapeHtml(m)}">${escapeHtml(lbl)}</option>`;
+    }).join("");
+    monSel.value = activeM;
+  }
+
+  const kotaSel = document.getElementById("sebaranKotaSel");
+  if (kotaSel) {
+    const kotaOpts = ['<option value="">Semua Kota / Kab.</option>'];
+    for (const k of (sebaranLoadState.kotas || [])) {
+      const lbl = k === "BLANK" ? "Tanpa Data Kota" : k;
+      kotaOpts.push(`<option value="${escapeHtml(k)}">${escapeHtml(lbl)}</option>`);
+    }
+    kotaSel.innerHTML = kotaOpts.join("");
+    const wantK = sebaranLoadState.kota || "";
+    kotaSel.value = Array.from(kotaSel.options).some((o) => o.value === wantK) ? wantK : "";
+  }
+
+  const kecSel = document.getElementById("sebaranKecSel");
+  if (kecSel) {
+    const kecOpts = ['<option value="">Semua Kecamatan</option>'];
+    for (const kc of (sebaranLoadState.kecamatans || [])) {
+      const lbl = kc === "BLANK" ? "Tanpa Data Kecamatan" : kc;
+      kecOpts.push(`<option value="${escapeHtml(kc)}">${escapeHtml(lbl)}</option>`);
+    }
+    kecSel.innerHTML = kecOpts.join("");
+    const wantKc = sebaranLoadState.kecamatan || "";
+    kecSel.value = Array.from(kecSel.options).some((o) => o.value === wantKc) ? wantKc : "";
+  }
+
+  const areaFilterParts = [];
+  if (sebaranLoadState.kota) areaFilterParts.push(sebaranLoadState.kota === "BLANK" ? "Tanpa Kota" : sebaranLoadState.kota);
+  if (sebaranLoadState.kecamatan) areaFilterParts.push(sebaranLoadState.kecamatan === "BLANK" ? "Tanpa Kec." : sebaranLoadState.kecamatan);
+  const areaFilterSuffix = areaFilterParts.length ? ` • ${areaFilterParts.join(" / ")}` : "";
+
+  const kpi = document.getElementById("sebaranKpiStrip");
+  if (kpi) {
+    const top = sebaranLoadState.top_area;
+    const areaLbl = sebaranLoadState.group_by === "KECAMATAN" ? "Kecamatan" : "Kota / Kab.";
+    const monTxt = sebaranLoadState.month === "ALL" ? "Semua Bulan" : (sebaranLoadState.month || sebaranLoadState.current_month || "-");
+    kpi.innerHTML = `
+      <div class="out-kpi-box" style="cursor:pointer;" onclick="openSebaranAllFilteredRecords()" title="Klik untuk lihat semua case sesuai filter wilayah & bulan">
+        <div class="k">Total Load (${escapeHtml(monTxt)}${escapeHtml(areaFilterSuffix)})</div>
+        <div class="v">${Number(sebaranLoadState.total_load || 0)}</div>
+      </div>
+      <div class="out-kpi-box">
+        <div class="k">Jumlah ${areaLbl}</div>
+        <div class="v" style="color:#0284c7;">${Number(sebaranLoadState.area_count || 0)}</div>
+      </div>
+      <div class="out-kpi-box">
+        <div class="k">Area Load Tertinggi</div>
+        <div class="v" style="font-size:15px;color:#0f766e;">${top ? `${escapeHtml(top.label)} (${top.qty})` : "-"}</div>
+      </div>
+      <div class="out-kpi-box">
+        <div class="k">Tanpa Data ${areaLbl}</div>
+        <div class="v" style="color:#ea580c;">${Number(sebaranLoadState.blank_count || 0)}</div>
+      </div>
+    `;
+  }
+
+  const monDisp = sebaranLoadState.month === "ALL" ? "Semua Bulan" : (sebaranLoadState.month || sebaranLoadState.current_month || "-");
+  const grpDisp = sebaranLoadState.group_by === "KECAMATAN" ? "Kecamatan" : "Kota / Kabupaten";
+  const mTitle = document.getElementById("sebaranMapTitle");
+  if (mTitle) mTitle.textContent = `🗺 Peta Sebaran Load per ${grpDisp} • ${monDisp}${areaFilterSuffix}`;
+  const lTitle = document.getElementById("sebaranListTitle");
+  if (lTitle) lTitle.textContent = `Sebaran ${grpDisp} (${sebaranLoadState.area_count || 0})${areaFilterSuffix}`;
+
+  renderSebaranAreaTable();
+  fitSebaranMapToItems();
+}
+
+function openSebaranAllFilteredRecords() {
+  const recs = sebaranLoadState.records || [];
+  const monLbl = sebaranLoadState.month === "ALL" ? "Semua Bulan" : (sebaranLoadState.month || sebaranLoadState.current_month || "-");
+  const parts = [];
+  if (sebaranLoadState.kota) parts.push(sebaranLoadState.kota === "BLANK" ? "Tanpa Kota" : sebaranLoadState.kota);
+  if (sebaranLoadState.kecamatan) parts.push(sebaranLoadState.kecamatan === "BLANK" ? "Tanpa Kec." : sebaranLoadState.kecamatan);
+  const scopeLbl = parts.length ? parts.join(" / ") : "Semua Wilayah";
+  state.sla.breakData = {
+    title: `Sebaran Wilayah: ${scopeLbl} (${monLbl})`,
+    rows: recs,
+    summary: {},
+    kind: "SEBARAN",
+  };
+  state.sla.breakTab = "ALL";
+  document.getElementById("slaBreakTitle").textContent = state.sla.breakData.title;
+  renderSlaBreakdownPopup();
+  openModalWithBack("modalSlaBreakdown");
+}
+
+async function loadSebaranLoadData(monthOverride = null, groupOverride = null, kotaOverride = null, kecOverride = null) {
+  const m = monthOverride !== null ? monthOverride : (sebaranLoadState.month || "CURRENT");
+  const g = groupOverride !== null ? groupOverride : (sebaranLoadState.group_by || "KOTA");
+  const k = kotaOverride !== null ? kotaOverride : (sebaranLoadState.kota || "");
+  const kc = kecOverride !== null ? kecOverride : (sebaranLoadState.kecamatan || "");
+  const res = await apiGet(`/api/sebaran_load?month=${encodeURIComponent(m)}&group_by=${encodeURIComponent(g)}&kota=${encodeURIComponent(k)}&kecamatan=${encodeURIComponent(kc)}`);
+  if (res && res.ok) {
+    sebaranLoadState.month = res.month || res.current_month || "ALL";
+    sebaranLoadState.current_month = res.current_month || "";
+    sebaranLoadState.months = res.months || [];
+    sebaranLoadState.group_by = res.group_by || "KOTA";
+    sebaranLoadState.kota = res.kota || "";
+    sebaranLoadState.kecamatan = res.kecamatan || "";
+    sebaranLoadState.kotas = res.kotas || [];
+    sebaranLoadState.kecamatans = res.kecamatans || [];
+    sebaranLoadState.total_load = res.total_load || 0;
+    sebaranLoadState.area_count = res.area_count || 0;
+    sebaranLoadState.blank_count = res.blank_count || 0;
+    sebaranLoadState.top_area = res.top_area || null;
+    sebaranLoadState.items = res.items || [];
+    sebaranLoadState.records = res.records || [];
+    sebaranLoadState.selectedKey = "";
+    renderSebaranLoadView();
+  }
+}
+
+function onSebaranGroupChange() {
+  const sel = document.getElementById("sebaranGroupSel");
+  sebaranLoadState.group_by = sel ? (sel.value || "KOTA") : "KOTA";
+  loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by, sebaranLoadState.kota, sebaranLoadState.kecamatan);
+}
+
+function onSebaranMonthChange() {
+  const sel = document.getElementById("sebaranMonthSel");
+  sebaranLoadState.month = sel ? (sel.value || "CURRENT") : "CURRENT";
+  loadSebaranLoadData(sebaranLoadState.month, sebaranLoadState.group_by || "KOTA", sebaranLoadState.kota, sebaranLoadState.kecamatan);
+}
+
+function onSebaranKotaChange() {
+  const sel = document.getElementById("sebaranKotaSel");
+  sebaranLoadState.kota = sel ? (sel.value || "") : "";
+  sebaranLoadState.kecamatan = "";
+  loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by || "KOTA", sebaranLoadState.kota, "");
+}
+
+function onSebaranKecChange() {
+  const sel = document.getElementById("sebaranKecSel");
+  sebaranLoadState.kecamatan = sel ? (sel.value || "") : "";
+  loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by || "KOTA", sebaranLoadState.kota, sebaranLoadState.kecamatan);
+}
+
+function resetSebaranLoadFilter() {
+  sebaranLoadState.group_by = "KOTA";
+  sebaranLoadState.month = sebaranLoadState.current_month || "CURRENT";
+  sebaranLoadState.kota = "";
+  sebaranLoadState.kecamatan = "";
+  const inp = document.getElementById("sebaranSearchInp");
+  if (inp) inp.value = "";
+  loadSebaranLoadData(sebaranLoadState.month, "KOTA", "", "");
+}
+
+async function openSebaranLoadView(pushHist = true) {
+  _ensureSebaranLoadViewDom();
+  if (pushHist) _pushHistory({ view: "SEBARAN_LOAD", table: "SEBARAN_LOAD" }, true);
+  state.activeView = "SEBARAN_LOAD";
+  state.activeTable = "SEBARAN_LOAD";
+  document.body.dataset.view = "SEBARAN_LOAD";
+  setPrintOrientation(true);
+  document.getElementById("pageTitle").textContent = "SEBARAN LOAD";
+  document.getElementById("pageSub").textContent = "Peta Sebaran Load Case berdasarkan Kota / Kecamatan • Filter Bulan (Default Bulan Berjalan)";
+  _hideAllMainViews();
+  document.getElementById("sebaranLoadView").style.display = "flex";
+  renderSidebar();
+  await _runWithLoader("Memuat Peta Sebaran Load...", () => loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by || "KOTA"), pushHist ? 150 : 0);
 }
 
 document.body.dataset.view = state.activeView || "DASHBOARD";
