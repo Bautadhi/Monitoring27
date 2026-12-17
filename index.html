@@ -23265,12 +23265,16 @@ function onSebaranKotaChange() {
   const sel = document.getElementById("sebaranKotaSel");
   sebaranLoadState.kota = sel ? (sel.value || "") : "";
   sebaranLoadState.kecamatan = "";
-  loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by || "KOTA", sebaranLoadState.kota, "");
+  sebaranLoadState.group_by = sebaranLoadState.kota ? "KECAMATAN" : "KOTA";
+  loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by, sebaranLoadState.kota, "");
 }
 
 function onSebaranKecChange() {
   const sel = document.getElementById("sebaranKecSel");
   sebaranLoadState.kecamatan = sel ? (sel.value || "") : "";
+  if (sebaranLoadState.kecamatan || sebaranLoadState.kota) {
+    sebaranLoadState.group_by = "KECAMATAN";
+  }
   loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by || "KOTA", sebaranLoadState.kota, sebaranLoadState.kecamatan);
 }
 
