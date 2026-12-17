@@ -352,13 +352,69 @@ body[data-theme="light"] .tech-legend { color: #334155; }
   gap: 6px;
 }
 body[data-theme="dark"] .content {
-  background: #616168;
+  background: #52525b;
 }
 body[data-theme="dark"] .excel-dash {
-  background: linear-gradient(180deg, #76767d 0%, #616168 100%);
+  background: linear-gradient(180deg, #ececf0 0%, #e0e0e6 100%);
+  border: 2px solid #3f3f46;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.28);
 }
 body[data-theme="dark"] .dash-overlay {
-  background: linear-gradient(180deg, rgba(118, 118, 125, 0.96) 0%, rgba(97, 97, 104, 0.98) 100%);
+  background: linear-gradient(180deg, rgba(236, 236, 240, 0.96) 0%, rgba(224, 224, 230, 0.98) 100%);
+}
+body[data-theme="dark"] .main-7-row {
+  border-top: 2px solid #334155;
+}
+body[data-theme="dark"] .top-box,
+body[data-theme="dark"] .main-stat-col,
+body[data-theme="dark"] .strip-bar,
+body[data-theme="dark"] .tech-chart-wrap {
+  border: 1px solid #475569;
+  border-top-color: #64748b;
+  border-bottom: 3px solid #020617;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 14px rgba(15, 23, 42, 0.38), 0 2px 4px rgba(15, 23, 42, 0.25);
+}
+body[data-theme="dark"] .pill-num {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 5px rgba(2, 6, 23, 0.38);
+}
+body[data-theme="dark"] .pill-lbl {
+  border-bottom: 2px solid rgba(2, 6, 23, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 5px rgba(2, 6, 23, 0.35);
+}
+body[data-theme="dark"] .chart-box,
+body[data-theme="dark"] .daily-box,
+body[data-theme="dark"] .tech-chart-wrap,
+body[data-theme="dark"] .ctrl-box {
+  background: rgba(15, 23, 42, 0.94);
+}
+body[data-theme="dark"] .target-box {
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.94));
+}
+body[data-theme="dark"] .main-stat-col,
+body[data-theme="dark"] .strip-bar {
+  background: rgba(15, 23, 42, 0.90);
+}
+body[data-theme="dark"] .main-stat-hdr {
+  background: rgba(15, 23, 42, 0.98);
+  color: #ffffff;
+}
+body[data-theme="dark"] .chart-box-title,
+body[data-theme="dark"] .sla-dash-title-btn,
+body[data-theme="dark"] .pending-title,
+body[data-theme="dark"] .target-sub {
+  color: #ffffff;
+}
+body[data-theme="dark"] .group-lbl {
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.98), 0 0 3px rgba(15, 23, 42, 0.9);
+}
+body[data-theme="dark"] .ctrl-stamp {
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(15, 23, 42, 0.98), 0 0 3px rgba(15, 23, 42, 0.9);
 }
 
 /* TOP EXECUTIVE ROW */
@@ -379,7 +435,7 @@ body[data-theme="dark"] .dash-overlay {
 }
 .top-box {
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 10px;
+  border-radius: 7px;
   backdrop-filter: blur(10px);
   box-shadow: 0 4px 16px rgba(2, 6, 23, 0.28);
   overflow: hidden;
@@ -439,7 +495,15 @@ body[data-theme="dark"] .dash-overlay {
 .mv-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
 .mv-num { font-size: 9.5px; font-weight: 700; color: #f8fafc; margin-bottom: 2px; line-height: 1; }
 .mv-bar { width: 68%; min-height: 3px; border-radius: 3px 3px 0 0; box-shadow: inset 0 1px 2px rgba(255,255,255,0.28); }
-.mv-lbl { font-size: 7.5px; color: #94a3b8; margin-top: 3px; text-align: center; line-height: 1.05; word-break: break-word; max-width: 44px; }
+.mv-lbl {
+  font-size: 7.5px; color: #cbd5e1; margin-top: 3px; text-align: center;
+  line-height: 1.1; white-space: nowrap; max-width: 100%; width: 100%;
+  height: 11px; display: flex; align-items: center; justify-content: center;
+  overflow: visible;
+}
+.mv-lbl-txt {
+  display: inline-block; white-space: nowrap; transform-origin: center center; line-height: 1.1;
+}
 
 .daily-box {
   background: rgba(15, 23, 42, 0.82);
@@ -517,7 +581,7 @@ body[data-theme="dark"] .dash-overlay {
 .main-stat-col {
   background: rgba(15, 23, 42, 0.56);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 10px;
+  border-radius: 7px;
   overflow: hidden;
   padding: 0;
   cursor: pointer; display: flex; flex-direction: column; color: #fff; text-align: center;
@@ -542,7 +606,7 @@ body[data-theme="dark"] .dash-overlay {
 .main-stat-col.bg-red .main-stat-body { background: rgba(220, 38, 38, 0.28); }
 
 .bevel-3d {
-  width: 100%; height: clamp(68px, 9.6vh, 84px); border-radius: 7px;
+  width: 100%; height: clamp(68px, 9.6vh, 84px); border-radius: 5px;
   background: linear-gradient(145deg, #475569 0%, #334155 100%);
   border: 1px solid rgba(255,255,255,0.22);
   border-bottom: 3px solid rgba(15, 23, 42, 0.65);
@@ -571,7 +635,7 @@ body[data-theme="dark"] .dash-overlay {
 }
 .strip-bar {
   border: 1px solid rgba(94, 234, 212, 0.32);
-  border-radius: 9px;
+  border-radius: 7px;
   background: rgba(15, 23, 42, 0.58);
   backdrop-filter: blur(8px);
   box-shadow: 0 4px 12px rgba(2, 6, 23, 0.22);
@@ -593,7 +657,7 @@ body[data-theme="dark"] .dash-overlay {
 }
 .pill-tile:hover { filter: brightness(1.12); transform: translateY(-1px); }
 .pill-num {
-  width: 54px; min-width: 54px; border-radius: 6px 0 0 6px;
+  width: 54px; min-width: 54px; border-radius: 5px 0 0 5px;
   background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
   border: 1px solid rgba(148, 163, 184, 0.35); border-bottom: 2px solid rgba(2, 6, 23, 0.85);
   color: #f8fafc; font-size: clamp(15px, 2vh, 18px); font-weight: 800;
@@ -601,7 +665,7 @@ body[data-theme="dark"] .dash-overlay {
   box-shadow: 0 2px 4px rgba(2,6,23,0.35);
 }
 .pill-lbl {
-  flex: 1; min-width: 0; border-radius: 0 6px 6px 0;
+  flex: 1; min-width: 0; border-radius: 0 5px 5px 0;
   background: rgba(51, 65, 85, 0.78);
   border: 1px solid rgba(148, 163, 184, 0.25);
   color: #f1f5f9; font-size: clamp(11.5px, 1.35vh, 13px); font-weight: 600; padding: 4px 6px;
@@ -644,7 +708,7 @@ body[data-theme="dark"] .dash-overlay {
   flex: 1 1 0; height: 0; min-height: 110px;
   background: rgba(15, 23, 42, 0.52);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 10px;
+  border-radius: 7px;
   backdrop-filter: blur(8px);
   display: flex; flex-direction: column; justify-content: space-between; gap: 3px;
   padding: 5px 9px 4px;
@@ -746,6 +810,7 @@ table.clean-table thead tr.hdr-titles th {
   text-align: center; white-space: nowrap; cursor: pointer; user-select: none;
   transition: background 0.12s;
 }
+table.clean-table thead tr.hdr-titles th.col-no { padding: 11px 6px; min-width: 56px; }
 table.clean-table thead tr.hdr-titles th:hover { background: #115e59; }
 table.clean-table thead tr.hdr-titles th.sorted { background: #134e4a; }
 table.clean-table thead tr.hdr-titles th.filtered { background: #0d9488; box-shadow: inset 0 -3px 0 #fde047; }
@@ -802,6 +867,8 @@ table.clean-table tbody td.col-no { width: 52px; color: var(--muted); text-align
 }
 .tbl-chk-label:hover { background: #dcfce7; }
 .tbl-chk-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: #0f766e; cursor: pointer; margin: 0; }
+.hdr-chk-label { padding: 1px 4px; margin-right: 2px; vertical-align: middle; }
+.hdr-chk-label input[type="checkbox"] { width: 14px; height: 14px; }
 
 /* ANIMASI LOADING 3 BULET BERJALAN */
 .view-loader-backdrop {
@@ -1763,6 +1830,24 @@ tr:hover .row-paint-btn,
   opacity: 1;
   background: #f59e0b;
   border-color: #d97706;
+  color: #ffffff;
+}
+thead th .row-paint-all-btn {
+  opacity: 1;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.48);
+}
+thead th:hover .row-paint-all-btn,
+thead th .row-paint-all-btn:hover {
+  opacity: 1;
+  background: rgba(250, 204, 21, 0.35);
+  border-color: #fde047;
+  color: #ffffff;
+}
+thead th .row-paint-all-btn.is-painted {
+  background: #f59e0b;
+  border-color: #fde047;
   color: #ffffff;
 }
 table tbody tr.row-hl-yellow,
@@ -7237,8 +7322,8 @@ function doPost(e) {
       return `Total Case Pending = ${newTotal}`;
     }
     const diff = newTotal - prevTotal;
-    if (diff < 0) return `Penurunan Pending = ${Math.abs(diff)}`;
-    if (diff > 0) return `Kenaikan Case Pending = ${diff}`;
+    if (diff < 0) return `Penurunan = ${Math.abs(diff)}`;
+    if (diff > 0) return `Kenaikan = ${diff}`;
     return "Pending Tetap = 0";
   }
 
@@ -13675,6 +13760,29 @@ function dashNum(dash, ref) {
   return Number(raw) || 0;
 }
 
+function _fitMiniBarLabels(el) {
+  if (!el) return;
+  const cols = Array.from(el.querySelectorAll(".mv-col"));
+  cols.forEach((colEl) => {
+    const lbl = colEl.querySelector(".mv-lbl");
+    const txt = colEl.querySelector(".mv-lbl-txt");
+    if (!lbl || !txt) return;
+    txt.style.transform = "";
+    lbl.style.fontSize = "7.5px";
+    const availW = Math.max(12, colEl.clientWidth - 2);
+    let fs = 7.5;
+    while (fs > 5.3 && txt.scrollWidth > availW) {
+      fs = Math.round((fs - 0.4) * 10) / 10;
+      lbl.style.fontSize = `${fs}px`;
+    }
+    const w = txt.scrollWidth;
+    if (w > availW && w > 0) {
+      const ratio = Math.max(0.55, availW / w);
+      txt.style.transform = `scaleX(${ratio.toFixed(3)})`;
+    }
+  });
+}
+
 function renderMiniBars(elId, items, palette) {
   const el = document.getElementById(elId);
   if (!el) return;
@@ -13692,9 +13800,17 @@ function renderMiniBars(elId, items, palette) {
     return `<div class="mv-col" title="${titleAttr}"${clickAttr}>
       <div class="mv-num">${it.value}</div>
       <div class="mv-bar" style="height:${hPct}%;background:linear-gradient(180deg,${col},${col}99);"></div>
-      <div class="mv-lbl">${escapeHtml(it.label)}</div>
+      <div class="mv-lbl"><span class="mv-lbl-txt">${escapeHtml(it.label)}</span></div>
     </div>`;
   }).join("");
+  _fitMiniBarLabels(el);
+  requestAnimationFrame(() => _fitMiniBarLabels(el));
+}
+if (!window.__mvResizeBound) {
+  window.__mvResizeBound = true;
+  window.addEventListener("resize", () => {
+    ["chartKategori", "chartLayanan"].forEach((id) => _fitMiniBarLabels(document.getElementById(id)));
+  });
 }
 
 const _SLA_SHORT_SVC = {
@@ -15149,12 +15265,19 @@ async function loadTableData(opts = {}) {
     const isUsiaCol = /\bUSIA\b|^UMUR$/i.test(col.label.trim());
     const isKeluhanCol = /\b(KELUHAN|KERUSAKAN)\b/i.test(col.label.trim());
     const isDkLkCol = /^(DK\/LK|LK\/DK)$/i.test(col.label.trim());
+    const cbColChecks = d.rows.map((rObj) => rObj.cells[String(col.col)]?.checkbox).filter(Boolean);
+    const isCbCol = cbColChecks.length > 0;
+    const allCbChecked = isCbCol && cbColChecks.every((c) => !!c.checked);
+    const someCbChecked = isCbCol && cbColChecks.some((c) => !!c.checked);
     const cls = [isSorted ? "sorted" : "", isFiltered ? "filtered" : "", keepCls, isWipUpdCol ? "col-wip-update" : "", isUsiaCol ? "col-usia" : "", isKeluhanCol ? "col-keluhan" : "", isDkLkCol ? "col-dklk" : ""].filter(Boolean).join(" ");
     const sortSym = isSorted ? (state.sortDir === "asc" ? " ▲" : " ▼") : "";
     const filtSym = isFiltered ? " ⏷" : "";
     const dropSym = (!sortSym && !filtSym) ? " ▾" : "";
     const dblAttr = isWipUpdCol ? ` ondblclick="event.stopPropagation();toggleWipUpdateColHighlight()"` : "";
-    html += `<th class="${cls}" onclick="openColMenu(${col.col}, event)"${dblAttr} title="Klik untuk Urutkan &amp; Filter">${escapeHtml(col.label)}<span class="no-print" style="opacity:${(sortSym || filtSym) ? 1 : 0.65};font-size:11px;">${sortSym}${filtSym}${dropSym}</span></th>`;
+    const hdrChkHtml = isCbCol
+      ? `<label class="tbl-chk-label hdr-chk-label no-print" onclick="event.stopPropagation()" title="Pilih / batalkan semua ceklis"><input type="checkbox" class="hdr-select-all-chk" data-col="${col.col}" data-indet="${!allCbChecked && someCbChecked ? "1" : "0"}" ${allCbChecked ? "checked" : ""} onclick="event.stopPropagation()" onchange="toggleAllTableCheckboxes('${d.name.replace(/'/g, "\\'")}',${col.col},this)" /></label>`
+      : "";
+    html += `<th class="${cls}" onclick="openColMenu(${col.col}, event)"${dblAttr} title="Klik untuk Urutkan &amp; Filter">${hdrChkHtml}${escapeHtml(col.label)}<span class="no-print" style="opacity:${(sortSym || filtSym) ? 1 : 0.65};font-size:11px;">${sortSym}${filtSym}${dropSym}</span></th>`;
     if (mapAfterKota && String(col.col) === mapColIdxMap.kota) {
       html += `<th class="col-map print-col-hide" title="Buka Lokasi di Google Maps">MAP</th>`;
     }
@@ -15185,7 +15308,7 @@ async function loadTableData(opts = {}) {
         const cell = rObj.cells[String(col.col)] || { raw: "", display: "", formula: "" };
         const disp = cell.display || "";
         const colLbl = col.label.toUpperCase();
-        const useBadge = colLbl.includes("STATUS") || colLbl.includes("KET") || colLbl.includes("STOK");
+        const useBadge = !colLbl.includes("STATUS") && (colLbl.includes("KET") || colLbl.includes("STOK"));
         const baseContent = useBadge ? formatBadge(disp) : escapeHtml(disp);
         const content = (!cell.checkbox && !cell.editable_updte && _isSclColumnLabel(colLbl))
           ? _renderCopySclHtml(disp, baseContent)
@@ -15197,7 +15320,7 @@ async function loadTableData(opts = {}) {
         if (cell.checkbox) {
           const cb = cell.checkbox;
           const rowArg = typeof cb.row === "number" ? cb.row : `'${String(cb.row).replace(/'/g, "\\'")}'`;
-          html += `<td class="${tdPrintCls}" style="text-align:center;" ondblclick="event.stopPropagation()"><label class="tbl-chk-label"><input type="checkbox" ${cb.checked ? "checked" : ""} onchange="toggleTableCheckbox('${d.name.replace(/'/g, "\\'")}',${rowArg},${cb.col},${Boolean(cb.val_on)},${Boolean(cb.val_off)},this)" /></label></td>`;
+          html += `<td class="${tdPrintCls}" style="text-align:center;" ondblclick="event.stopPropagation()"><label class="tbl-chk-label"><input type="checkbox" data-chk-col="${col.col}" ${cb.checked ? "checked" : ""} onchange="toggleTableCheckbox('${d.name.replace(/'/g, "\\'")}',${rowArg},${cb.col},${Boolean(cb.val_on)},${Boolean(cb.val_off)},this,${col.col},${idx})" /></label></td>`;
         } else if (cell.editable_updte) {
           const eu = cell.editable_updte;
           const tip = eu.updated_at ? `${disp} (${eu.updated_by ? eu.updated_by + " • " : ""}${eu.updated_at})` : "Klik untuk isi / edit update";
@@ -15225,6 +15348,9 @@ async function loadTableData(opts = {}) {
   }
   html += "</tbody>";
   tbl.innerHTML = html;
+  tbl.querySelectorAll(".hdr-select-all-chk").forEach((el) => {
+    el.indeterminate = el.dataset.indet === "1";
+  });
   _decorateTablePaintMarkers(tbl, d.name || "TABLE");
   if (opts && opts.resetScroll) {
     const sc = document.querySelector("#tableView .table-scroll");
@@ -15249,7 +15375,7 @@ function openRowDetailModal(idx) {
     const disp = cell.display || "";
     const colLbl = col.label.toUpperCase();
     const isWipUpdate = Number(col.col) === 9003 || colLbl === "UPDATE" || colLbl === "UPDTE";
-    const useBadge = colLbl.includes("STATUS") || colLbl.includes("KET") || colLbl.includes("STOK");
+    const useBadge = !colLbl.includes("STATUS") && (colLbl.includes("KET") || colLbl.includes("STOK"));
     let valHtml = "";
     let spanCls = "";
 
@@ -15345,12 +15471,28 @@ function stepRowDetail(delta) {
   }
 }
 
-async function toggleTableCheckbox(sheet, row, col, valOn, valOff, inpEl) {
+function _syncHeaderCheckboxState(colId) {
+  const tbl = document.getElementById("dataTable");
+  if (!tbl) return;
+  const hdrChk = tbl.querySelector(`.hdr-select-all-chk[data-col="${colId}"]`);
+  if (!hdrChk) return;
+  const rowChks = Array.from(tbl.querySelectorAll(`tbody input[type="checkbox"][data-chk-col="${colId}"]`));
+  const allOn = rowChks.length > 0 && rowChks.every((el) => el.checked);
+  const someOn = rowChks.some((el) => el.checked);
+  hdrChk.checked = allOn;
+  hdrChk.indeterminate = !allOn && someOn;
+}
+
+async function toggleTableCheckbox(sheet, row, col, valOn, valOff, inpEl, tableColId = col, rowIdx = -1) {
   const nextVal = inpEl.checked ? valOn : valOff;
   inpEl.disabled = true;
   try {
     const res = await apiPost("/api/cell", { sheet, row, col, value: nextVal });
     if (res.ok) {
+      if (rowIdx >= 0 && state.lastTableData?.rows?.[rowIdx]?.cells?.[String(tableColId)]?.checkbox) {
+        state.lastTableData.rows[rowIdx].cells[String(tableColId)].checkbox.checked = !!inpEl.checked;
+      }
+      _syncHeaderCheckboxState(tableColId);
       showToast(`${sheet} baris ${row} → ${inpEl.checked ? "Dipilih" : "Dibatalkan"}`);
     } else {
       inpEl.checked = !inpEl.checked;
@@ -15360,6 +15502,51 @@ async function toggleTableCheckbox(sheet, row, col, valOn, valOff, inpEl) {
     showToast("Gagal memperbarui ceklis");
   } finally {
     inpEl.disabled = false;
+  }
+}
+
+async function toggleAllTableCheckboxes(sheet, colId, hdrChkEl) {
+  const d = state.lastTableData;
+  const tbl = document.getElementById("dataTable");
+  if (!d || !Array.isArray(d.rows) || !tbl) return;
+  const wantChecked = !!hdrChkEl.checked;
+  const rowInputs = Array.from(tbl.querySelectorAll(`tbody input[type="checkbox"][data-chk-col="${colId}"]`));
+  const targets = [];
+  d.rows.forEach((rObj, idx) => {
+    const cb = rObj?.cells?.[String(colId)]?.checkbox;
+    if (!cb || !!cb.checked === wantChecked) return;
+    targets.push({ rObj, cb, inpEl: rowInputs.find((_, i) => i === idx) || null });
+  });
+  if (!targets.length) {
+    _syncHeaderCheckboxState(colId);
+    return;
+  }
+  hdrChkEl.disabled = true;
+  hdrChkEl.indeterminate = false;
+  rowInputs.forEach((el) => { el.disabled = true; });
+  let okCnt = 0;
+  try {
+    for (let i = 0; i < d.rows.length; i++) {
+      const rObj = d.rows[i];
+      const cb = rObj?.cells?.[String(colId)]?.checkbox;
+      if (!cb || !!cb.checked === wantChecked) continue;
+      const tr = tbl.tBodies?.[0]?.rows?.[i];
+      const inpEl = tr ? tr.querySelector(`input[type="checkbox"][data-chk-col="${colId}"]`) : null;
+      const nextVal = wantChecked ? cb.val_on : cb.val_off;
+      const res = await apiPost("/api/cell", { sheet, row: cb.row, col: cb.col, value: nextVal });
+      if (res && res.ok) {
+        cb.checked = wantChecked;
+        if (inpEl) inpEl.checked = wantChecked;
+        okCnt += 1;
+      }
+    }
+    showToast(`${sheet}: ${okCnt} baris → ${wantChecked ? "Dipilih semua" : "Dibatalkan semua"}`);
+  } catch (err) {
+    showToast("Gagal memperbarui semua ceklis");
+  } finally {
+    rowInputs.forEach((el) => { el.disabled = false; });
+    hdrChkEl.disabled = false;
+    _syncHeaderCheckboxState(colId);
   }
 }
 
@@ -21370,7 +21557,7 @@ function openOutputHarianDetailPopup() {
               <td>${escapeHtml(rc.tgl_complete)}</td>
               <td>${escapeHtml(rc.pemilik)}</td>
               <td>${escapeHtml(rc.type_produk)}</td>
-              <td>${formatBadge(rc.status)}</td>
+              <td>${escapeHtml(rc.status || "-")}</td>
             </tr>
           `).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Tidak ada data pada filter ini</td></tr>`}
         </tbody>
@@ -24611,6 +24798,59 @@ function _decorateTablePaintMarkers(tbl, explicitKey = "") {
     }
     btn.classList.toggle("is-painted", isPainted);
   });
+  const thead = tbl.tHead;
+  const hdrRow = thead && thead.rows && thead.rows.length ? thead.rows[thead.rows.length - 1] : null;
+  const firstTh = hdrRow && hdrRow.cells && hdrRow.cells.length ? hdrRow.cells[0] : null;
+  if (firstTh) {
+    let hdrBtn = firstTh.querySelector(":scope > .row-paint-all-btn");
+    if (!hdrBtn) {
+      hdrBtn = document.createElement("button");
+      hdrBtn.type = "button";
+      hdrBtn.className = "row-paint-btn row-paint-all-btn no-print";
+      hdrBtn.title = "Warnai kuning semua / hapus warna semua baris";
+      hdrBtn.setAttribute("aria-label", "Warnai kuning semua baris");
+      hdrBtn.innerHTML = _PAINT_ICON_SVG;
+      hdrBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        toggleAllRowPaintMarkers(tbl, explicitKey);
+      });
+      hdrBtn.addEventListener("dblclick", (ev) => ev.stopPropagation());
+      firstTh.insertBefore(hdrBtn, firstTh.firstChild);
+    }
+    _syncHeaderPaintBtnState(tbl);
+  }
+}
+
+function _syncHeaderPaintBtnState(tbl) {
+  if (!tbl || !tbl.tHead) return;
+  const hdrBtn = tbl.tHead.querySelector(".row-paint-all-btn");
+  if (!hdrBtn) return;
+  const tbody = tbl.tBodies && tbl.tBodies[0];
+  const dataTrs = tbody ? Array.from(tbody.rows || []).filter((tr) => !!tr.dataset._resolvedPaintKey) : [];
+  const allPainted = dataTrs.length > 0 && dataTrs.every((tr) => tr.classList.contains("row-hl-yellow"));
+  hdrBtn.classList.toggle("is-painted", allPainted);
+}
+
+function toggleAllRowPaintMarkers(tbl, explicitKey = "") {
+  if (!tbl || !tbl.tBodies || !tbl.tBodies[0]) return;
+  const map = _loadPaintedRowsMap();
+  const tblKey = explicitKey || (tbl.id === "dataTable" ? (state.activeTable || "TABLE") : (tbl.id || "TBL"));
+  const dataTrs = Array.from(tbl.tBodies[0].rows || []).filter((tr) => !!(tr.dataset._resolvedPaintKey || _computeRowPaintKey(tr, tblKey)));
+  if (!dataTrs.length) return;
+  const allPainted = dataTrs.every((tr) => tr.classList.contains("row-hl-yellow"));
+  const next = !allPainted;
+  dataTrs.forEach((tr) => {
+    const pKey = tr.dataset._resolvedPaintKey || _computeRowPaintKey(tr, tblKey);
+    if (!pKey) return;
+    tr.dataset._resolvedPaintKey = pKey;
+    if (next) map[pKey] = 1;
+    else delete map[pKey];
+    tr.classList.toggle("row-hl-yellow", next);
+    const rowBtn = tr.querySelector(".row-paint-btn:not(.row-paint-all-btn)");
+    if (rowBtn) rowBtn.classList.toggle("is-painted", next);
+  });
+  _savePaintedRowsMap();
+  _syncHeaderPaintBtnState(tbl);
 }
 
 function toggleRowPaintMarker(btnEl) {
@@ -24626,6 +24866,7 @@ function toggleRowPaintMarker(btnEl) {
   _savePaintedRowsMap();
   tr.classList.toggle("row-hl-yellow", next);
   btnEl.classList.toggle("is-painted", next);
+  _syncHeaderPaintBtnState(tbl);
 }
 
 let _paintObsScheduled = false;
