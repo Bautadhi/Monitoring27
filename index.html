@@ -841,13 +841,14 @@ table.clean-table tbody td.col-no { width: 52px; color: var(--muted); text-align
 }
 .modal-backdrop.open { display: flex; }
 .modal {
-  background: #fff; border-radius: 14px; width: 100%; max-width: 720px; max-height: 86vh;
+  background: #fff; border-radius: 8px; width: 100%; max-width: 720px; max-height: 86vh;
   display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.22);
 }
 .modal-lg { max-width: 960px; }
 .modal-xl { max-width: 1180px; }
 .modal-header {
   padding: 12px 18px; border-bottom: 1px solid var(--border); background: #f8fafc;
+  border-top-left-radius: 8px; border-top-right-radius: 8px;
   display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 14px; letter-spacing: 0.02em;
 }
 .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
@@ -1518,7 +1519,7 @@ img.doc-trd-gbj-sig { max-width: 155px; }
 #modalSlaBreakdown .modal {
   height: 90vh;
   max-height: 94vh;
-  border-radius: 3px;
+  border-radius: 8px;
 }
 #modalSlaBreakdown.modal-chart-fit .modal {
   height: auto;
@@ -1610,16 +1611,16 @@ img.doc-trd-gbj-sig { max-width: 155px; }
 #modalSlaDetail .modal {
   min-height: 430px;
   max-height: 92vh;
-  border-radius: 3px;
+  border-radius: 8px;
 }
 #modalRowDetail .modal {
-  border-radius: 3px;
+  border-radius: 8px;
 }
 #modalSlaBreakdown .modal-header,
 #modalSlaDetail .modal-header,
 #modalRowDetail .modal-header {
-  border-top-left-radius: 3px;
-  border-top-right-radius: 3px;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
 }
 #modalSlaBreakdown .sla-break-stat,
 #modalSlaBreakdown .sla-break-sec,
@@ -1633,7 +1634,7 @@ img.doc-trd-gbj-sig { max-width: 155px; }
 #modalRowDetail .btn,
 #modalRowDetail .badge,
 #modalRowDetail .icon-btn {
-  border-radius: 3px;
+  border-radius: 6px;
 }
 .sla-break-table-wrap {
   overflow-x: auto;
@@ -2166,29 +2167,31 @@ img.doc-trd-gbj-sig { max-width: 155px; }
   word-break: break-word;
 }
 
-/* POPUP 90 DERAJAT TIDAK LANCIP (3px) */
+/* POPUP SUDUT HALUS RINGAN (8px modal, 6px kontrol dalam) */
 #modalWipCompUpdte .modal,
 #modalWipCompUpdte .modal-header,
+#modalGsheetConfig .modal,
+#modalGsheetConfig .modal-header,
+#modalPswGate .modal,
+#modalPswGate .modal-header,
+#modalLiburnas .modal,
+#modalLiburnas .modal-header {
+  border-radius: 8px;
+}
 #modalWipCompUpdte .wip-meta-strip,
 #modalWipCompUpdte input,
 #modalWipCompUpdte textarea,
 #modalWipCompUpdte .btn,
-#modalGsheetConfig .modal,
-#modalGsheetConfig .modal-header,
 #modalGsheetConfig input,
 #modalGsheetConfig textarea,
 #modalGsheetConfig .btn,
-#modalPswGate .modal,
-#modalPswGate .modal-header,
 #modalPswGate input,
 #modalPswGate .btn,
-#modalLiburnas .modal,
-#modalLiburnas .modal-header,
 #modalLiburnas .uf-frame,
 #modalLiburnas .gsheet-sync-bar,
 #modalLiburnas .btn,
 #modalLiburnas input {
-  border-radius: 3px;
+  border-radius: 6px;
 }
 
 /* MENU OUTPUT DAN INSETIF */
@@ -3089,7 +3092,7 @@ body.light-theme .pdf-notify-sub {
   max-width: 1100px;
   height: 100%;
   max-height: 100%;
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -3349,7 +3352,7 @@ table.clean-table thead th.col-map {
 #modalOutputHarianDetail { z-index: 1060; }
 #modalOutputHarian .modal,
 #modalOutputHarianDetail .modal {
-  border-radius: 3px;
+  border-radius: 8px;
 }
 #modalOutputHarian .out-batal-chk,
 #modalOutputHarian .oh-pill,
@@ -3360,7 +3363,7 @@ table.clean-table thead th.col-map {
 #modalOutputHarianDetail .icon-btn,
 #modalOutputHarianDetail .badge,
 #modalOutputHarianDetail .out-harian-detail-wrap {
-  border-radius: 3px;
+  border-radius: 6px;
 }
 .out-harian-detail-wrap {
   overflow-x: auto;
@@ -3369,16 +3372,18 @@ table.clean-table thead th.col-map {
 }
 
 /* Modal Pengaturan Kode EV */
-#modalOutputEvRules .modal,
+#modalOutputEvRules .modal {
+  border-radius: 8px;
+}
 #modalOutputEvRules .btn,
 #modalOutputEvRules .icon-btn,
 #modalOutputEvRules input {
-  border-radius: 3px;
+  border-radius: 6px;
 }
 .ev-rule-info {
   background: #f0fdfa;
   border: 1px solid #99f6e4;
-  border-radius: 3px;
+  border-radius: 6px;
   padding: 9px 11px;
   font-size: 12px;
   color: #115e59;
@@ -3398,7 +3403,7 @@ table.clean-table thead th.col-map {
   align-items: end;
   padding: 8px 10px;
   border: 1px solid #cbd5e1;
-  border-radius: 3px;
+  border-radius: 6px;
   background: #f8fafc;
 }
 @media (max-width: 600px) {
@@ -3411,7 +3416,7 @@ table.clean-table thead th.col-map {
   align-items: center;
   justify-content: center;
   height: 32px;
-  border-radius: 3px;
+  border-radius: 6px;
   font-size: 12px;
   font-weight: 800;
   color: #ffffff;
@@ -3447,7 +3452,7 @@ table.clean-table thead th.col-map {
 }
 .ev-rule-test-box {
   border: 1px dashed #94a3b8;
-  border-radius: 3px;
+  border-radius: 6px;
   padding: 8px 10px;
   background: #ffffff;
   margin-bottom: 12px;
@@ -4129,25 +4134,25 @@ table.clean-table thead th.col-map {
     </div>
     <div class="modal-body">
       <div class="uf-grid" style="grid-template-columns:repeat(2,1fr);">
-        <button class="uf-btn uf-primary" onclick="triggerAsa1Upload()">INPUT DATA ASA1 &amp; ASA11</button>
+        <button class="uf-btn uf-primary" onclick="toggleAsa1Picker()">INPUT DATA ASA1 &amp; ASA11</button>
         <button class="uf-btn uf-primary" onclick="toggleAsr10Picker()">INPUT DATA ASR10 PENDING &amp; BERES</button>
-      </div>
-
-      <input id="fileAsa1Input" type="file" accept=".xls,.xlsx" style="display:none" onchange="onAsa1FilePicked(this)" />
-      <input id="fileAsa11Input" type="file" accept=".xls,.xlsx" style="display:none" onchange="onAsa11FilePicked(this)" />
-
-      <!-- Sub-panel paket ASA1 + ASA11 (langkah 2 pilih ASA11 setelah ASA1 dipilih) -->
-      <div id="asa1PairPanel" style="display:none;background:var(--surface-soft);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:12px;">
-        <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">Input Sepaket ASA1 &amp; ASA11</div>
-        <div id="asa1SelectedName" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Langkah 2/2: Lanjut pilih file ASA11...</div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button class="btn btn-sm" onclick="cancelAsa1Pair()">Batal</button>
-          <button class="btn btn-primary btn-sm" onclick="document.getElementById('fileAsa11Input').click()">Pilih File ASA11</button>
-        </div>
       </div>
 
       <!-- Banner error jika folder Drive U terkunci/ditolak browser -->
       <div id="driveUErrorBanner" style="display:none;background:#3b161c;border:1px solid #ef4444;color:#fecaca;border-radius:8px;padding:10px 12px;margin-top:12px;font-size:12px;line-height:1.4;"></div>
+
+      <!-- Sub-panel untuk pilih 2 file ASA1 & ASA11 -->
+      <div id="asa1PickerPanel" style="display:none;background:var(--surface-soft);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:12px;">
+        <div style="font-weight:700;font-size:12.5px;margin-bottom:8px;">Pilih File ASA1 &amp; ASA11</div>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div class="form-field"><label>FILE ASA1 (.xls/.xlsx)</label><input id="asa1FileInput" type="file" accept=".xls,.xlsx,.csv" /></div>
+          <div class="form-field"><label>FILE ASA11 (.xls/.xlsx)</label><input id="asa11FileInput" type="file" accept=".xls,.xlsx,.csv" /></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-sm" onclick="toggleAsa1Picker(false)">Batal</button>
+          <button class="btn btn-primary btn-sm" onclick="uploadAsa1Files()">Proses ASA1 &amp; ASA11</button>
+        </div>
+      </div>
 
       <!-- Sub-panel untuk pilih 2 CSV ASR10 (BERES & PENDING) -->
       <div id="asr10PickerPanel" style="display:none;background:var(--surface-soft);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:12px;">
@@ -14572,72 +14577,38 @@ async function uploadManualFile() {
   showToast(res.ok ? `Berhasil diproses (${res.rows} baris)` : `Gagal: ${res.error}`);
 }
 
+function toggleAsa1Picker(force) {
+  const el = document.getElementById("asa1PickerPanel");
+  const asrEl = document.getElementById("asr10PickerPanel");
+  if (!el) return;
+  const show = typeof force === "boolean" ? force : el.style.display === "none";
+  if (show && asrEl) asrEl.style.display = "none";
+  el.style.display = show ? "block" : "none";
+  if (!show) {
+    const inp1 = document.getElementById("asa1FileInput");
+    const inp11 = document.getElementById("asa11FileInput");
+    if (inp1) inp1.value = "";
+    if (inp11) inp11.value = "";
+  }
+}
+
 function triggerAsa1Upload() {
-  state.pendingAsa1File = null;
-  const inp1 = document.getElementById("fileAsa1Input");
-  const inp11 = document.getElementById("fileAsa11Input");
-  const panel = document.getElementById("asa1PairPanel");
-  if (panel) panel.style.display = "none";
-  if (inp1) inp1.value = "";
-  if (inp11) inp11.value = "";
-  showToast("Langkah 1/2: Pilih file ASA1 (.xls/.xlsx)...");
-  if (inp1) inp1.click();
+  toggleAsa1Picker(true);
 }
 
-function cancelAsa1Pair() {
-  state.pendingAsa1File = null;
-  const panel = document.getElementById("asa1PairPanel");
-  if (panel) panel.style.display = "none";
-  const inp1 = document.getElementById("fileAsa1Input");
-  const inp11 = document.getElementById("fileAsa11Input");
-  if (inp1) inp1.value = "";
-  if (inp11) inp11.value = "";
-}
-
-function onAsa1FilePicked(inp) {
-  if (!inp || !inp.files.length) return;
-  state.pendingAsa1File = inp.files[0];
-  const inp11 = document.getElementById("fileAsa11Input");
-  if (!inp11) return;
-  inp11.value = "";
-  showToast(`File ASA1 dipilih (${state.pendingAsa1File.name}). Pilih file ASA11...`);
-
-  // Langsung buka dialog pilih file ASA11 otomatis tanpa popup klik lagi
-  let pickerOpened = false;
-  try {
-    if (typeof inp11.showPicker === "function") {
-      inp11.showPicker();
-      pickerOpened = true;
-    } else {
-      inp11.click();
-      pickerOpened = true;
-    }
-  } catch (err) {
-    pickerOpened = false;
-  }
-
-  if (!pickerOpened) {
-    const panel = document.getElementById("asa1PairPanel");
-    const lbl = document.getElementById("asa1SelectedName");
-    if (lbl) lbl.textContent = `File ASA1 dipilih: ${state.pendingAsa1File.name} — Langkah 2/2: Pilih file ASA11`;
-    if (panel) panel.style.display = "block";
-  }
-}
-
-async function onAsa11FilePicked(inp) {
-  if (!inp || !inp.files.length) return;
-  if (!state.pendingAsa1File) {
-    alert("Pilih file ASA1 terlebih dahulu!");
-    triggerAsa1Upload();
+async function uploadAsa1Files() {
+  const f1 = document.getElementById("asa1FileInput")?.files?.[0];
+  const f2 = document.getElementById("asa11FileInput")?.files?.[0];
+  if (!f1 || !f2) {
+    alert("Pilih kedua file: ASA1 dan ASA11!");
     return;
   }
-  const f1 = state.pendingAsa1File;
-  const f2 = inp.files[0];
   const fd = new FormData();
   fd.append("asa1", f1);
   fd.append("asa11", f2);
 
   state.jobRunning = true;
+  toggleAsa1Picker(false);
   closeModal("modalInput");
   startProgressModal(10, "Memproses file ASA1 & ASA11...", 90);
 
@@ -14655,7 +14626,6 @@ async function onAsa11FilePicked(inp) {
       alert((res && res.error) || "Gagal memproses ASA1 & ASA11");
       return;
     }
-    cancelAsa1Pair();
     await finishProgressModal("Selesai!");
     await refreshAppState(true);
     if (state.activeView === "TABLE") await loadTableData();
@@ -14677,7 +14647,10 @@ async function onAsa11FilePicked(inp) {
 
 function toggleAsr10Picker(force) {
   const el = document.getElementById("asr10PickerPanel");
+  const asaEl = document.getElementById("asa1PickerPanel");
+  if (!el) return;
   const show = typeof force === "boolean" ? force : el.style.display === "none";
+  if (show && asaEl) asaEl.style.display = "none";
   el.style.display = show ? "block" : "none";
 }
 
