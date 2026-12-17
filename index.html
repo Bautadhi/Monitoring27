@@ -1674,6 +1674,96 @@ img.doc-trd-gbj-sig { max-width: 155px; }
 /* MENU WA */
 .wa-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
 .wa-tab-pane { display: flex; flex-direction: column; gap: 12px; }
+.wa-simple-note {
+  background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59;
+  border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.45;
+}
+.wa-mode-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.wa-mode-pill {
+  border: 1px solid var(--border); background: #fff; color: var(--text);
+  border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: all 0.12s ease;
+}
+.wa-mode-pill.active {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+}
+.wa-target-panel {
+  border: 1px solid var(--border); background: var(--surface-soft); border-radius: 9px;
+  padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.wa-target-panel-title { font-size: 12.5px; font-weight: 800; color: var(--text); }
+.wa-sel-counter { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.wa-checklist-wrap { display: flex; flex-direction: column; gap: 7px; }
+.wa-checklist-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wa-checklist-scroll {
+  max-height: 290px; overflow-y: auto; border: 1px solid var(--border); border-radius: 7px; background: #fff;
+}
+.wa-tech-form-compact { grid-template-columns: 1fr 1fr 0.9fr auto; padding: 7px; gap: 6px; }
+.wa-adv-details {
+  border: 1px solid var(--border); border-radius: 9px; background: var(--surface-soft); padding: 8px 12px;
+}
+.wa-adv-details summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--text); }
+.wa-adv-body { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.wa-tagihan-box {
+  background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 10px;
+}
+.tagihan-kpis {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px;
+}
+@media (max-width: 900px) { .tagihan-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tagihan-kpi {
+  background: var(--surface-soft); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px;
+}
+.tagihan-kpi .k { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.tagihan-kpi .v { font-size: 20px; font-weight: 900; color: var(--text); margin-top: 2px; }
+.tagihan-kpi .s { font-size: 12px; font-weight: 700; color: var(--muted); }
+.tagihan-kpi.ok .v, .tagihan-kpi.ok .s { color: #0f766e; }
+.tagihan-kpi.warn .v, .tagihan-kpi.warn .s { color: #b45309; }
+.tagihan-kpi.bad .v, .tagihan-kpi.bad .s { color: #b91c1c; }
+.tagihan-th-sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+.tagihan-th-sortable:hover { background: rgba(15, 118, 110, 0.14); }
+.tagihan-th-sortable.sorted { color: #0f766e; }
+.tagihan-th-sortable.filtered { background: rgba(245, 158, 11, 0.16); }
+
+/* Universal Row Yellow Paint Icon & Highlight */
+.row-paint-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  margin-right: 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.45;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: opacity 0.12s ease, background 0.12s ease, transform 0.12s ease;
+}
+tr:hover .row-paint-btn,
+.row-paint-btn:hover {
+  opacity: 1;
+  background: rgba(250, 204, 21, 0.22);
+  border-color: #eab308;
+  color: #b45309;
+}
+.row-paint-btn.is-painted {
+  opacity: 1;
+  background: #f59e0b;
+  border-color: #d97706;
+  color: #ffffff;
+}
+table tbody tr.row-hl-yellow,
+table tbody tr.row-hl-yellow > td {
+  background: #fef08a !important;
+  color: #0f172a !important;
+}
+table tbody tr.row-hl-yellow:hover > td {
+  background: #fde047 !important;
+}
 .wa-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 960px) { .wa-grid-2 { grid-template-columns: 1fr; } }
 .wa-card-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
@@ -1734,7 +1824,7 @@ img.doc-trd-gbj-sig { max-width: 155px; }
     overflow: visible !important; position: static !important; background: #fff !important;
     border: none !important; box-shadow: none !important;
   }
-  #dashboardView, #tableView, #suratView, #slaView, #waView, #absensiView, #outputView, #rekapPendingView, #cashOpnameView { display: none !important; }
+  #dashboardView, #tableView, #suratView, #slaView, #waView, #absensiView, #outputView, #rekapPendingView, #cashOpnameView, #tagihanView { display: none !important; }
   body[data-view="DASHBOARD"] #dashboardView,
   body[data-view="TABLE"] #tableView,
   body[data-view="SURAT"] #suratView,
@@ -1743,7 +1833,8 @@ img.doc-trd-gbj-sig { max-width: 155px; }
   body[data-view="ABSENSI"] #absensiView,
   body[data-view="OUTPUT"] #outputView,
   body[data-view="REKAP_PENDING"] #rekapPendingView,
-  body[data-view="CASH_OPNAME"] #cashOpnameView {
+  body[data-view="CASH_OPNAME"] #cashOpnameView,
+  body[data-view="TAGIHAN"] #tagihanView {
     display: block !important; width: 100% !important; height: auto !important;
     min-width: 0 !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important;
     overflow: visible !important; position: static !important; background: #fff !important;
@@ -1816,7 +1907,8 @@ img.doc-trd-gbj-sig { max-width: 155px; }
   body[data-view="TABLE"] #dataTable,
   body[data-view="SLA"] #slaDetailTable,
   body[data-view="SLA"] #slaTechTable,
-  body[data-view="OUTPUT"] #tblOutputInsentif {
+  body[data-view="OUTPUT"] #tblOutputInsentif,
+  body[data-view="TAGIHAN"] #tblTagihanInvoice {
     width: 100% !important; min-width: 0 !important; max-width: 100% !important;
     table-layout: fixed !important; border-collapse: collapse !important;
   }
@@ -1825,7 +1917,9 @@ img.doc-trd-gbj-sig { max-width: 155px; }
   body[data-view="SLA"] .clean-table th,
   body[data-view="SLA"] .clean-table td,
   body[data-view="OUTPUT"] .clean-table th,
-  body[data-view="OUTPUT"] .clean-table td {
+  body[data-view="OUTPUT"] .clean-table td,
+  body[data-view="TAGIHAN"] #tblTagihanInvoice th,
+  body[data-view="TAGIHAN"] #tblTagihanInvoice td {
     position: static !important; font-size: 9px !important; line-height: 1.25 !important;
     padding: 3px 4px !important; white-space: normal !important;
     word-break: break-word !important; overflow-wrap: anywhere !important;
@@ -1834,7 +1928,8 @@ img.doc-trd-gbj-sig { max-width: 155px; }
   }
   body[data-view="TABLE"] #dataTable thead th,
   body[data-view="SLA"] .clean-table thead th,
-  body[data-view="OUTPUT"] .clean-table thead th {
+  body[data-view="OUTPUT"] .clean-table thead th,
+  body[data-view="TAGIHAN"] #tblTagihanInvoice thead th {
     background: #0f766e !important;
     color: #ffffff !important;
     border: 1px solid #0b534d !important;
@@ -1845,15 +1940,24 @@ img.doc-trd-gbj-sig { max-width: 155px; }
   }
   body[data-view="TABLE"] #dataTable tbody tr:nth-child(even) td,
   body[data-view="SLA"] .clean-table tbody tr:nth-child(even) td,
-  body[data-view="OUTPUT"] .clean-table tbody tr:nth-child(even) td {
+  body[data-view="OUTPUT"] .clean-table tbody tr:nth-child(even) td,
+  body[data-view="TAGIHAN"] #tblTagihanInvoice tbody tr:nth-child(even) td {
     background: #f8fafc !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
   body[data-view="TABLE"] #dataTable tbody td,
   body[data-view="SLA"] .clean-table tbody td,
-  body[data-view="OUTPUT"] .clean-table tbody td {
+  body[data-view="OUTPUT"] .clean-table tbody td,
+  body[data-view="TAGIHAN"] #tblTagihanInvoice tbody td {
     color: #0f172a !important;
+  }
+  body[data-view] table tbody tr.row-hl-yellow > td,
+  body[data-view] table tbody tr.row-hl-yellow:nth-child(even) > td {
+    background: #fef08a !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   body[data-view="TABLE"] #dataTable th.col-no,
   body[data-view="TABLE"] #dataTable td.col-no,
@@ -3679,7 +3783,7 @@ body[data-theme="dark"] .btn-copy-scl.is-copied {
           </select>
         </div>
         <button class="btn btn-soft" onclick="openModal('modalInput')" title="Input / Upload Data ASA1, ASR10, atau Hubungkan Drive U">Input Data</button>
-        <button class="status-chip" onclick="runAction('ToggleMonitoring1')" title="Klik untuk aktifkan / matikan auto-monitoring">
+        <button class="status-chip" onclick="runAction('ToggleMonitoring1')" title="Saklar Auto-Update ASR10 &amp; Drive U (Klik ON/OFF)">
           <span id="lampDot" class="dot red"></span>
           <span>Monitoring: <b id="lampLabel">OFF</b></span>
         </button>
@@ -4003,72 +4107,139 @@ body[data-theme="dark"] .btn-copy-scl.is-copied {
 
         <div class="sla-scroll">
           <div class="wa-tabs no-print">
-            <button class="tab-btn active" id="waTabBtn_settings" onclick="switchWaTab('settings')">⚙ Pengaturan Fonnte &amp; Jadwal</button>
-            <button class="tab-btn" id="waTabBtn_techs" onclick="switchWaTab('techs')">👷 No WA Teknisi (<span id="waTechCountBadge">0</span>)</button>
-            <button class="tab-btn" id="waTabBtn_rules" onclick="switchWaTab('rules')">📋 Aturan Data &amp; Usia (<span id="waRuleCountBadge">0</span>)</button>
-            <button class="tab-btn" id="waTabBtn_preview" onclick="switchWaTab('preview')">💬 Preview &amp; Riwayat Kirim (<span id="waOutboxCountBadge">0</span>)</button>
+            <button class="tab-btn active" id="waTabBtn_settings" onclick="switchWaTab('settings')">⚙ Pengaturan &amp; Tujuan</button>
+            <button class="tab-btn" id="waTabBtn_rules" onclick="switchWaTab('rules')">📋 Pilih Data &amp; Usia (<span id="waRuleCountBadge">0</span>)</button>
+            <button class="tab-btn" id="waTabBtn_preview" onclick="switchWaTab('preview')">💬 Preview &amp; Riwayat (<span id="waOutboxCountBadge">0</span>)</button>
           </div>
 
-          <!-- TAB 1: PENGATURAN FONNTE, TUJUAN & JADWAL OTOMATIS -->
+          <!-- TAB 1: PENGATURAN SIMPLE & TUJUAN PENGIRIMAN -->
           <div id="waTab_settings" class="wa-tab-pane">
+            <div class="wa-simple-note">
+              <span>ℹ️ <b>Aturan Kirim Simpel:</b> Apabila <b>tidak ada data (0)</b>, WA otomatis <b>tidak dikirim</b>. Apabila ada <b>lebih dari 1 data/kategori</b>, semua digabung menjadi <b>1 chat</b>.</span>
+            </div>
+
             <div class="wa-grid-2">
+              <!-- KARTU 1: TUJUAN (GRUP ID / INDIVIDU MANUAL + CHECKLIST) -->
               <div class="sla-section-card">
-                <div class="sla-card-hdr">1. Koneksi API Fonnte &amp; Tujuan Pengiriman</div>
+                <div class="sla-card-hdr" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span>1. Tujuan Pengiriman WA</span>
+                  <button class="btn btn-primary btn-sm" onclick="saveWaSettings()">💾 Simpan</button>
+                </div>
                 <div class="wa-card-body">
                   <div class="form-field">
-                    <label>Fonnte API URL</label>
-                    <input id="waFonnteUrl" type="text" placeholder="https://api.fonnte.com/send" />
+                    <label>Kirim Ke</label>
+                    <div class="wa-mode-pills" id="waModePills">
+                      <button type="button" class="wa-mode-pill" data-mode="GROUP" onclick="setWaTargetMode('GROUP')">👥 Grup WA</button>
+                      <button type="button" class="wa-mode-pill" data-mode="INDIVIDU" onclick="setWaTargetMode('INDIVIDU')">👤 Individu</button>
+                      <button type="button" class="wa-mode-pill" data-mode="BOTH" onclick="setWaTargetMode('BOTH')">👥+👤 Grup &amp; Individu</button>
+                    </div>
+                    <select id="waTargetMode" onchange="onWaTargetModeChange()" style="display:none;">
+                      <option value="BOTH">Grup WA &amp; Individu (Keduanya)</option>
+                      <option value="GROUP">Grup WA Saja</option>
+                      <option value="INDIVIDU">Individu Saja</option>
+                    </select>
                   </div>
+
+                  <!-- PANEL GRUP: MASUKKAN ID GRUP -->
+                  <div id="waGroupTargetPanel" class="wa-target-panel">
+                    <div class="wa-target-panel-title">👥 Pengaturan Grup WA</div>
+                    <div class="form-field">
+                      <label>Masukkan ID Grup WA</label>
+                      <input id="waDefaultGroup" type="text" placeholder="Contoh: 120363163580538019@g.us" />
+                    </div>
+                    <div class="form-field">
+                      <label>ID Grup Tambahan (opsional, pisah koma)</label>
+                      <input id="waExtraGroups" type="text" placeholder="120363xxxx@g.us, 120363yyyy@g.us" />
+                    </div>
+                  </div>
+
+                  <!-- PANEL INDIVIDU: MASUKKAN NO WA / PILIH DARI DAFTAR CENTANG -->
+                  <div id="waIndivTargetPanel" class="wa-target-panel">
+                    <div class="wa-target-panel-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <span>👤 Pengaturan Individu</span>
+                      <span class="wa-sel-counter">Dipilih: <b id="waIndivSelectedCount">0</b> • Ada No WA: <b id="waTechCountBadge">0</b></span>
+                    </div>
+                    <div class="form-field">
+                      <label>Masukkan Nomor WA Manual (opsional, pisah koma)</label>
+                      <input id="waExtraIndivPhones" type="text" placeholder="Contoh: 081234567890, 08129876543" />
+                      <div style="font-size:11px;color:var(--muted);margin-top:2px;">Nomor manual menerima 1 chat gabungan bila ada data (&gt;0).</div>
+                    </div>
+
+                    <div class="wa-checklist-wrap">
+                      <div class="wa-checklist-bar">
+                        <span style="font-size:12px;font-weight:700;">Atau Ambil dari Daftar (Pilihan Centang):</span>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                          <input id="waTechSearch" type="text" class="search-input" style="padding:3px 7px;font-size:11.5px;min-width:120px;" placeholder="Cari nama / no..." oninput="renderWaTechTable()" />
+                          <button type="button" class="btn btn-soft btn-sm" onclick="setAllWaTechActive(true)">☑ Centang Semua</button>
+                          <button type="button" class="btn btn-soft btn-sm" onclick="setAllWaTechActive(false)">☐ Hapus Centang</button>
+                          <button type="button" class="btn btn-soft btn-sm" onclick="syncWaTechsFromData()">🔄 Sync Nama</button>
+                        </div>
+                      </div>
+
+                      <div class="wa-tech-form wa-tech-form-compact">
+                        <input id="waTechNameInp" type="text" list="waTechNameSuggestions" placeholder="Nama (Kapital)..." />
+                        <datalist id="waTechNameSuggestions"></datalist>
+                        <input id="waTechPhoneInp" type="text" placeholder="No WA (08... / 628...)" />
+                        <input id="waTechNoteInp" type="text" placeholder="Catatan (opsional)" />
+                        <div style="display:flex;gap:4px;">
+                          <button type="button" class="btn btn-primary btn-sm" onclick="saveWaTechForm()">💾 Simpan</button>
+                          <button type="button" class="btn btn-sm" onclick="resetWaTechForm()" title="Reset input">✕</button>
+                        </div>
+                      </div>
+
+                      <div class="wa-checklist-scroll">
+                        <table id="tblWaTechs" class="clean-table">
+                          <thead>
+                            <tr class="hdr-titles">
+                              <th style="width:46px;text-align:center;">Pilih</th>
+                              <th>Nama</th>
+                              <th style="width:150px;">No. WA</th>
+                              <th>Catatan</th>
+                              <th style="width:165px;">Aksi</th>
+                            </tr>
+                          </thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- KARTU 2: TOKEN FONNTE & JADWAL SIMPEL -->
+              <div class="sla-section-card">
+                <div class="sla-card-hdr">2. Token Fonnte &amp; Jadwal Kirim</div>
+                <div class="wa-card-body">
                   <div class="form-field">
-                    <label>Fonnte Token (Authorization)</label>
+                    <label>Fonnte Token</label>
                     <div style="display:flex;gap:6px;">
                       <input id="waFonnteToken" type="password" style="flex:1;" placeholder="Masukkan token Fonnte..." />
                       <button type="button" class="btn btn-sm" onclick="toggleWaTokenVis()" title="Tampilkan / Sembunyikan Token">👁</button>
                     </div>
                   </div>
-                  <div class="form-field">
-                    <label>Pilih Tujuan Pengiriman Otomatis</label>
-                    <select id="waTargetMode">
-                      <option value="BOTH">Grup WA &amp; Individu Teknisi (Keduanya)</option>
-                      <option value="GROUP">Grup WA Saja</option>
-                      <option value="INDIVIDU">Individu Teknisi Saja (Sesuai Case Masing-Masing)</option>
-                    </select>
-                  </div>
-                  <div class="form-field">
-                    <label>ID / Nomor Grup WA Utama (akhiran @g.us atau No WA)</label>
-                    <input id="waDefaultGroup" type="text" placeholder="120363163580538019@g.us" />
-                  </div>
-                  <div class="form-field">
-                    <label>Grup / Target Tambahan (Opsional, pisahkan koma)</label>
-                    <input id="waExtraGroups" type="text" placeholder="120363xxxx@g.us, 62812xxxx" />
-                  </div>
+
                   <label class="wa-check-row" style="background:#fef3c7;border-color:#fde68a;color:#92400e;">
                     <input id="waLiveModeChk" type="checkbox" />
-                    <span><b>Mode Live (Kirim Sungguhan ke Fonnte)</b> — Jika tidak dicentang = <b>Dry Run / Simulasi Saja</b></span>
+                    <span><b>Mode Live (Kirim Sungguhan)</b> — Tidak dicentang = Simulasi / Dry Run</span>
                   </label>
-                </div>
-              </div>
 
-              <div class="sla-section-card">
-                <div class="sla-card-hdr">2. Jadwal Kirim Otomatis (Jam Tetap &amp; Saat Update Data)</div>
-                <div class="wa-card-body">
                   <label class="wa-check-row" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;">
                     <input id="waAutoEnabledChk" type="checkbox" />
-                    <span><b>Aktifkan Pengiriman WA Otomatis</b> (Master Switch Scheduler)</span>
+                    <span><b>Aktifkan Auto-Kirim WA</b></span>
                   </label>
 
                   <div class="wa-subbox">
                     <label class="wa-check-plain">
                       <input id="waOnUpdateChk" type="checkbox" />
-                      <span><b>Kirim Otomatis Saat Update Data</b> (Drive U sinkron / Input ASA / CSV)</span>
+                      <span><b>Kirim Otomatis Saat Update Data</b> (ASA / CSV)</span>
                     </label>
                     <div class="wa-grid-2" style="margin-top:8px;">
                       <div class="form-field">
-                        <label>Rentang Jam Update — Mulai</label>
+                        <label>Jam Aktif Mulai</label>
                         <input id="waWinStart" type="time" value="07:30" />
                       </div>
                       <div class="form-field">
-                        <label>Rentang Jam Update — Selesai</label>
+                        <label>Jam Aktif Selesai</label>
                         <input id="waWinEnd" type="time" value="19:00" />
                       </div>
                     </div>
@@ -4088,104 +4259,89 @@ body[data-theme="dark"] .btn-copy-scl.is-copied {
 
                   <label class="wa-check-plain">
                     <input id="waSkipHolidayChk" type="checkbox" />
-                    <span>Lewati pengiriman otomatis pada <b>Hari Minggu &amp; Hari Libur</b> (<a href="javascript:void(0)" onclick="openLiburnasModal()">Atur Hari Libur</a>)</span>
+                    <span>Lewati <b>Hari Minggu &amp; Libur</b> (<a href="javascript:void(0)" onclick="openLiburnasModal()">Atur Hari Libur</a>)</span>
                   </label>
 
                   <div id="waSchedLastInfo" style="font-size:11.5px;color:var(--muted);"></div>
+
+                  <div style="font-size:11.5px;color:var(--muted);">Atau aktifkan aturan <b>TAGIHAN INVOICE</b> di bawah untuk kirim Tagihan (selain PT Hartono Istana Teknologi, Sumber Cipta Multi Niaga, Gonusa):</div>
+                  <div class="wa-tagihan-box" id="waTagihanQuickBox">
+                    <label class="wa-check-plain" style="font-weight:700;">
+                      <input id="waTagihanEnabledChk" type="checkbox" onchange="onWaTagihanQuickChange()" />
+                      <span>🧾 Kirim WA Tagihan Invoice (Non-Principal)</span>
+                    </label>
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;">
+                      <select id="waTagihanAgeMode" onchange="onWaTagihanQuickChange()" style="flex:1;min-width:170px;padding:4px 7px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text);font-size:12px;">
+                        <option value="0">Semua Tagihan (Non-Principal)</option>
+                        <option value="1">Hanya Lewat Jatuh Tempo (&ge; 1 hr)</option>
+                      </select>
+                      <span id="waTagihanQuickBadge" class="badge neutral">0 tagihan</span>
+                      <button type="button" class="btn btn-soft btn-sm" onclick="previewAutoWa(true, ['tagihan_invoice'])">👁 Preview Tagihan</button>
+                    </div>
+                  </div>
+                  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+                    <button class="btn btn-primary btn-sm" onclick="saveWaSettings()">💾 Simpan Pengaturan WA</button>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div class="sla-section-card">
-              <div class="sla-card-hdr">3. Format Pesan &amp; Kolom yang Disertakan</div>
-              <div class="wa-card-body">
-                <div class="wa-grid-2">
-                  <div class="form-field">
-                    <label>Header Pesan (gunakan {SITE} untuk kode cabang)</label>
-                    <input id="waHeaderText" type="text" placeholder="📊 *MONITORING PENDING {SITE}*" />
+            <!-- PENGATURAN LANJUTAN (TERLIPAT RAPI AGAR TAMPILAN SIMPEL) -->
+            <details id="waAdvDetails" class="wa-adv-details">
+              <summary>⚙ Pengaturan Lanjutan (Format Pesan, Notif Part Ready, Cuti &amp; API URL)</summary>
+              <div class="wa-adv-body">
+                <div class="sla-section-card">
+                  <div class="sla-card-hdr">Format Pesan, Kolom &amp; Endpoint API</div>
+                  <div class="wa-card-body">
+                    <div class="wa-grid-2">
+                      <div class="form-field">
+                        <label>Fonnte API URL</label>
+                        <input id="waFonnteUrl" type="text" placeholder="https://api.fonnte.com/send" />
+                      </div>
+                      <div class="form-field">
+                        <label>Maks Baris per Kategori</label>
+                        <input type="number" id="waMaxLines" min="5" max="100" value="35" />
+                      </div>
+                    </div>
+                    <div class="wa-grid-2">
+                      <div class="form-field">
+                        <label>Header Pesan ({SITE} = Kode Cabang)</label>
+                        <input id="waHeaderText" type="text" placeholder="📊 *MONITORING PENDING {SITE}*" />
+                      </div>
+                      <div class="form-field">
+                        <label>Footer / Penutup Pesan</label>
+                        <input id="waFooterText" type="text" placeholder="_Mohon segera ditindaklanjuti sesuai target SLA._" />
+                      </div>
+                    </div>
+                    <div class="wa-fields-wrap">
+                      <label><input type="checkbox" id="waFldNo" /> No. Urut</label>
+                      <label><input type="checkbox" id="waFldUsia" /> Usia (Hari)</label>
+                      <label><input type="checkbox" id="waFldType" /> Type Produk</label>
+                      <label><input type="checkbox" id="waFldSeri" /> Nomor Seri</label>
+                      <label><input type="checkbox" id="waFldNama" /> Nama Pemilik</label>
+                      <label><input type="checkbox" id="waFldStatus" /> Status Case/SCL</label>
+                      <label><input type="checkbox" id="waFldTech" /> Nama Teknisi (Grup)</label>
+                      <label><input type="checkbox" id="waFldKet" /> Kerusakan / Keluhan</label>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:8px;">
+                      <button class="btn btn-primary btn-sm" onclick="saveWaSettings()">💾 Simpan Pengaturan Lanjutan</button>
+                    </div>
                   </div>
-                  <div class="form-field">
-                    <label>Footer / Penutup Pesan</label>
-                    <input id="waFooterText" type="text" placeholder="_Mohon segera ditindaklanjuti sesuai target SLA._" />
-                  </div>
-                </div>
-                <div class="wa-fields-wrap">
-                  <label><input type="checkbox" id="waFldNo" /> Nomor Urut</label>
-                  <label><input type="checkbox" id="waFldUsia" /> Usia (Hari)</label>
-                  <label><input type="checkbox" id="waFldType" /> Type Produk</label>
-                  <label><input type="checkbox" id="waFldSeri" /> Nomor Seri</label>
-                  <label><input type="checkbox" id="waFldNama" /> Nama Pemilik</label>
-                  <label><input type="checkbox" id="waFldStatus" /> Status Case/SCL</label>
-                  <label><input type="checkbox" id="waFldTech" /> Nama Teknisi (Grup)</label>
-                  <label><input type="checkbox" id="waFldKet" /> Kerusakan / Keluhan</label>
-                  <label style="gap:4px;">Maks Baris/Kategori: <input type="number" id="waMaxLines" min="5" max="100" value="35" style="width:62px;padding:3px 6px;border:1px solid var(--border);border-radius:5px;" /></label>
-                </div>
-                <div style="display:flex;justify-content:flex-end;gap:8px;">
-                  <button class="btn btn-primary btn-sm" onclick="saveWaSettings()">💾 Simpan Pengaturan &amp; Jadwal</button>
                 </div>
               </div>
-            </div>
+            </details>
           </div>
 
-          <!-- TAB 2: INPUT & DIREKTORI NOMOR WA TEKNISI -->
-          <div id="waTab_techs" class="wa-tab-pane" style="display:none;">
-            <div class="sla-section-card">
-              <div class="sla-card-hdr" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                <span>Daftar &amp; Input Nomor WhatsApp Teknisi</span>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <input id="waTechSearch" type="text" class="search-input" placeholder="Cari nama / No WA..." oninput="renderWaTechTable()" />
-                  <button class="btn btn-soft btn-sm" onclick="syncWaTechsFromData()">🔄 Sync Teknisi dari Data</button>
-                </div>
-              </div>
-              <div class="wa-card-body">
-                <div class="wa-tech-form">
-                  <div class="form-field">
-                    <label>Nama Teknisi (Huruf Kapital)</label>
-                    <input id="waTechNameInp" type="text" list="waTechNameSuggestions" placeholder="Contoh: AMIN PRAYOGO" />
-                    <datalist id="waTechNameSuggestions"></datalist>
-                  </div>
-                  <div class="form-field">
-                    <label>No. WhatsApp (08... atau 628...)</label>
-                    <input id="waTechPhoneInp" type="text" placeholder="082210919916 / 6282210919916" />
-                  </div>
-                  <div class="form-field">
-                    <label>Catatan (Opsional)</label>
-                    <input id="waTechNoteInp" type="text" placeholder="Teknisi AC / Area..." />
-                  </div>
-                  <div style="display:flex;align-items:flex-end;gap:6px;">
-                    <button class="btn btn-primary btn-sm" onclick="saveWaTechForm()">💾 Simpan Teknisi</button>
-                    <button class="btn btn-sm" onclick="resetWaTechForm()">Reset</button>
-                  </div>
-                </div>
-                <div style="overflow-x:auto;">
-                  <table id="tblWaTechs" class="clean-table">
-                    <thead>
-                      <tr class="hdr-titles">
-                        <th style="width:44px;">No</th>
-                        <th>Nama Teknisi</th>
-                        <th style="width:200px;">No. WhatsApp</th>
-                        <th>Catatan</th>
-                        <th style="width:90px;">Status</th>
-                        <th style="width:210px;">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody></tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- TAB 3: ATURAN DATA & FILTER HITUNGAN USIA HARI (WIP, DLL) -->
+          <!-- TAB 2: PILIH DATA & USIA HARI (WIP, DLL) -->
           <div id="waTab_rules" class="wa-tab-pane" style="display:none;">
             <div class="sla-section-card">
               <div class="sla-card-hdr" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                 <span>Filter Data &amp; Hitungan Usia Hari (WIP, WIP TECH, PRINTED, TTD, TELAT, dll)</span>
-                <button class="btn btn-primary btn-sm" onclick="saveWaRules()">💾 Simpan Aturan Pengiriman</button>
+                <button class="btn btn-primary btn-sm" onclick="saveWaRules()">💾 Simpan Pilihan Data</button>
               </div>
               <div class="wa-card-body">
                 <div style="font-size:12px;color:var(--muted);">
-                  Centang kategori yang ingin dikirim otomatis. Isi <b>Usia Min (Hari)</b> misalnya <code>1</code> atau <code>2</code> untuk hanya mengirim case dengan usia kerja &ge; angka tersebut (isi <code>0</code> untuk semua usia).
+                  Centang data yang ingin dikirim. Jika kosong (0 case), WA tidak dikirim; jika lebih dari 1 kategori/case, otomatis digabung dalam 1 chat.
                 </div>
                 <div style="overflow-x:auto;">
                   <table id="tblWaRules" class="clean-table">
@@ -4222,11 +4378,11 @@ body[data-theme="dark"] .btn-copy-scl.is-copied {
             </div>
           </div>
 
-          <!-- TAB 4: PREVIEW PESAN & RIWAYAT TERKIRIM -->
+          <!-- TAB 3: PREVIEW PESAN & RIWAYAT TERKIRIM -->
           <div id="waTab_preview" class="wa-tab-pane" style="display:none;">
             <div class="sla-section-card">
               <div class="sla-card-hdr" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                <span>Preview Pesan Otomatis Sesuai Aturan Aktif</span>
+                <span>Preview Pesan (Data Kosong Otomatis Dilewati • Multi-Data Digabung 1 Chat)</span>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button class="btn btn-soft btn-sm" onclick="previewAutoWa(false)">🔄 Muat Ulang Preview</button>
                   <button class="btn btn-primary btn-sm" onclick="sendAutoWaNow()">🚀 Kirim Semua Pesan Ini</button>
@@ -4235,7 +4391,7 @@ body[data-theme="dark"] .btn-copy-scl.is-copied {
               <div class="wa-card-body">
                 <div id="waMissingPhonesWarn" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:8px 10px;border-radius:7px;font-size:12px;"></div>
                 <div id="waPreviewCards" class="wa-preview-list">
-                  <div style="color:var(--muted);font-size:12.5px;">Klik <b>Preview Pesan</b> untuk melihat isi pesan Grup &amp; Individu teknisi.</div>
+                  <div style="color:var(--muted);font-size:12.5px;">Klik <b>Preview Pesan</b> untuk melihat isi pesan Grup &amp; Individu.</div>
                 </div>
               </div>
             </div>
@@ -4260,6 +4416,93 @@ body[data-theme="dark"] .btn-copy-scl.is-copied {
                 </table>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAGIHAN INVOICE (RECEIVABLE BALANCES DRIVE U PER SITE LOGIN) -->
+      <section id="tagihanView" class="table-card" style="display:none;">
+        <div class="table-bar no-print">
+          <div class="bar-group">
+            <button class="btn btn-soft btn-sm" onclick="goBack()">← Kembali</button>
+            <button class="btn btn-soft btn-sm" onclick="switchToDashboard()">DASHBOARD</button>
+            <span id="tagihanSiteBadge" class="badge ok">Site: TSM</span>
+            <span id="tagihanUpdateBadge" class="badge neutral">ReceivableBalances: -</span>
+          </div>
+          <div class="bar-group">
+            <label class="btn btn-soft btn-sm" style="cursor:pointer;margin:0;">
+              📂 Upload CSV/XLSX
+              <input id="tagihanManualFile" type="file" accept=".csv,.xlsx,.xls" style="display:none;" onchange="uploadTagihanFile(this)" />
+            </label>
+            <button class="btn btn-soft btn-sm" onclick="captureViewScreenshotToClipboard(this)" title="Ambil screenshot tabel ke clipboard">📷</button>
+            <button class="btn btn-soft btn-sm" onclick="printActiveViewWithLoader()">🖨 Cetak</button>
+            <button class="btn btn-primary btn-sm" onclick="openWaPreviewTagihan()">💬 Kirim / Preview WA Tagihan</button>
+          </div>
+        </div>
+
+        <div class="sla-scroll">
+          <div class="tagihan-kpis">
+            <div class="tagihan-kpi">
+              <div class="k">Total Tagihan Site</div>
+              <div class="v" id="tagKpiTotalCnt">0</div>
+              <div class="s" id="tagKpiTotalAmt">Rp 0</div>
+            </div>
+            <div class="tagihan-kpi ok">
+              <div class="k">Target WA (Non-Principal)</div>
+              <div class="v" id="tagKpiWaCnt">0</div>
+              <div class="s" id="tagKpiWaAmt">Rp 0</div>
+            </div>
+            <div class="tagihan-kpi warn">
+              <div class="k">Principal (Skip WA)</div>
+              <div class="v" id="tagKpiExclCnt">0</div>
+              <div class="s" id="tagKpiExclAmt">Rp 0</div>
+            </div>
+            <div class="tagihan-kpi bad">
+              <div class="k">Lewat Jatuh Tempo (&gt;0 hr)</div>
+              <div class="v" id="tagKpiOvCnt">0</div>
+              <div class="s" id="tagKpiOvAmt">Rp 0</div>
+            </div>
+          </div>
+
+          <div class="table-bar no-print" style="border:1px solid var(--border);border-radius:8px;margin-bottom:8px;padding:8px 10px;">
+            <div class="bar-group" style="flex-wrap:wrap;gap:6px;">
+              <input id="tagihanSearch" type="text" class="search-input" placeholder="Cari No Invoice / SCL / Customer / Teknisi..." oninput="renderTagihanInvoiceView()" />
+              <select id="tagihanFilterMode" onchange="renderTagihanInvoiceView()" class="search-input" style="min-width:210px;">
+                <option value="ALL">Semua Tagihan Site</option>
+                <option value="WA_ONLY">Target WA (Selain PT HIT, SCMN, Gonusa)</option>
+                <option value="EXCLUDED">Principal Dikecualikan (PT HIT / SCMN / Gonusa)</option>
+                <option value="OVERDUE">Lewat Jatuh Tempo (&gt; 0 hr)</option>
+                <option value="DUE_SOON">Belum Jatuh Tempo (&le; 0 hr)</option>
+              </select>
+              <select id="tagihanFilterTech" onchange="renderTagihanInvoiceView()" class="search-input" style="min-width:150px;">
+                <option value="ALL">Semua Teknisi</option>
+              </select>
+              <button id="tagihanResetFilterBtn" class="btn btn-soft btn-sm" style="display:none;" onclick="resetAllTagihanFilters()">↺ Reset Filter</button>
+            </div>
+            <div class="bar-group">
+              <span id="tagihanFilterSummary" style="font-size:12px;font-weight:700;color:var(--text);">0 invoice • Rp 0</span>
+            </div>
+          </div>
+
+          <div style="overflow:auto;max-height:60vh;border:1px solid var(--border);border-radius:8px;">
+            <table id="tblTagihanInvoice" class="clean-table">
+              <thead>
+                <tr class="hdr-titles">
+                  <th style="width:42px;">No</th>
+                  <th>No. Invoice</th>
+                  <th style="width:92px;">Tgl Inv</th>
+                  <th>No. SCL / SO</th>
+                  <th>Layanan</th>
+                  <th>Teknisi</th>
+                  <th>Customer</th>
+                  <th style="text-align:right;">Nilai (IDR)</th>
+                  <th style="width:94px;">Jatuh Tempo</th>
+                  <th style="width:90px;text-align:center;">Umur Lewat</th>
+                  <th style="width:155px;">Status WA</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -7097,6 +7340,8 @@ function doPost(e) {
     mem.waConfig = await idbGet("kv", "waConfig", null);
     mem.waOutbox = await idbGet("kv", "waOutbox", []);
     mem.lastFileMtimes = await idbGet("kv", "lastFileMtimes", { pending: 0, beres: 0, pendingStr: "", beresStr: "", site: "" });
+    mem.tagihanRawRows = await idbGet("kv", "tagihanRawRows", []);
+    mem.tagihanMeta = await idbGet("kv", "tagihanMeta", null);
     mem.driveUActive = !!(await idbGet("kv", "driveUActive", false));
     const savedPrev = await idbGet("kv", "prevPendingTotal", null);
     mem.prevPendingTotal = (typeof savedPrev === "number" && Number.isFinite(savedPrev)) ? savedPrev : null;
@@ -7293,8 +7538,8 @@ function doPost(e) {
     if (!dirHandle || depth > 1) return found;
     for await (const [name, handle] of dirHandle.entries()) {
       const up = name.toUpperCase();
-      if (handle.kind === "file" && up.endsWith(".CSV")) {
-        if (up === "ASR10_PENDING.CSV" || up === "ASR10_BERES.CSV" || up.startsWith("ASR10_BERES_3_BULAN")) {
+      if (handle.kind === "file" && (up.endsWith(".CSV") || up.endsWith(".XLSX"))) {
+        if (up === "ASR10_PENDING.CSV" || up === "ASR10_BERES.CSV" || up.startsWith("ASR10_BERES_3_BULAN") || up === "RECEIVABLEBALANCES.CSV" || up === "RECEIVABLEBALANCES.XLSX") {
           found[up] = { handle, dir: dirHandle, name };
         }
       } else if (handle.kind === "directory" && up === "REPORT" && depth === 0) {
@@ -7440,6 +7685,7 @@ function doPost(e) {
           if (window.state?.activeView === "TABLE" && typeof loadTableData === "function") await loadTableData();
           else if (window.state?.activeView === "SURAT" && typeof loadSuratData === "function") await loadSuratData();
           else if (window.state?.activeView === "SLA" && typeof loadSlaData === "function") await loadSlaData();
+          else if (window.state?.activeView === "TAGIHAN" && typeof loadTagihanInvoiceData === "function") await loadTagihanInvoiceData();
           if (typeof showToast === "function") {
             const msg = syncRes.unchanged
               ? `Drive U (${mem.driveUFolderName}) sudah terbaru (Pending: ${syncRes.pendingStr} • Beres: ${syncRes.beresStr})`
@@ -7464,7 +7710,7 @@ function doPost(e) {
       inp.id = "_driveUFallbackInput";
       inp.type = "file";
       inp.multiple = true;
-      inp.accept = ".csv";
+      inp.accept = ".csv,.xlsx";
       inp.style.display = "none";
       document.body.appendChild(inp);
       inp.addEventListener("change", async () => {
@@ -7473,13 +7719,21 @@ function doPost(e) {
         const byUp = new Map(files.map((f) => [f.name.toUpperCase(), f]));
         const fp = byUp.get("ASR10_PENDING.CSV");
         const fb = byUp.get("ASR10_BERES.CSV");
+        const fr = byUp.get("RECEIVABLEBALANCES.CSV") || byUp.get("RECEIVABLEBALANCES.XLSX");
         const site = mem.siteCode || "TSM";
         const fa = byUp.get(`ASR10_BERES_3_BULAN_${site}.CSV`) || byUp.get("ASR10_BERES_3_BULAN_TSM.CSV") || byUp.get("ASR10_BERES_3_BULAN.CSV");
-        if (!fp && !fb) {
-          alert("Pilih file ASR10_PENDING.csv dan ASR10_BERES.csv dari folder U:\\REPORT.");
+        if (!fp && !fb && !fr) {
+          alert("Pilih file ASR10_PENDING.csv / ASR10_BERES.csv / ReceivableBalances.csv dari folder U:\\REPORT.");
           return;
         }
         try {
+          if (fr) await processTagihanFileObject(fr, "Drive U");
+          if (!fp && !fb) {
+            if (typeof refreshAppState === "function") await refreshAppState(true);
+            if (window.state?.activeView === "TAGIHAN" && typeof loadTagihanInvoiceData === "function") await loadTagihanInvoiceData();
+            if (typeof showToast === "function") showToast(`ReceivableBalances (${site}) disimpan ke cache lokal`);
+            return;
+          }
           mem.driveUFolderName = "CSV Drive U";
           await idbSet("kv", "driveUFolderName", mem.driveUFolderName);
           updateDriveUStatusUi();
@@ -7503,6 +7757,208 @@ function doPost(e) {
     inp.click();
   }
 
+  function parseIdAmountLocal(val) {
+    if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+    let s = String(val || "").replace(/[^0-9,.-]/g, "").trim();
+    if (!s || s === "-" || s === "." || s === ",") return 0;
+    if (s.includes(",") && s.includes(".")) {
+      if (s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g, "").replace(",", ".");
+      else s = s.replace(/,/g, "");
+    } else if (s.includes(",")) {
+      const tail = s.split(",").pop() || "";
+      s = tail.length <= 2 ? s.replace(",", ".") : s.replace(/,/g, "");
+    } else if (s.includes(".")) {
+      const parts = s.split(".");
+      if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) s = s.replace(/\./g, "");
+    }
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function fmtIdrLocal(val) {
+    const r = Math.round(Number(val || 0));
+    const sign = r < 0 ? "-" : "";
+    const digits = String(Math.abs(r)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return `${sign}${digits}`;
+  }
+
+  function isExcludedTagihanCustLocal(namaCust, namaDirect = "", namaGroup = "") {
+    const combined = `${_normSp(namaCust)} | ${_normSp(namaDirect)} | ${_normSp(namaGroup)}`.toUpperCase();
+    if (!combined.replace(/[|\s]/g, "")) return { excluded: false, reason: "" };
+    const collapsed = combined.replace(/[^A-Z0-9]+/g, "");
+    if (collapsed.includes("HARTONOISTANATEKNOLOGI")) return { excluded: true, reason: "PT Hartono Istana Teknologi" };
+    if (collapsed.includes("SUMBERCIPTAMULTI")) return { excluded: true, reason: "Sumber Cipta Multi Niaga" };
+    if (collapsed.includes("GONUSA")) return { excluded: true, reason: "Gonusa" };
+    return { excluded: false, reason: "" };
+  }
+
+  function _normSp(v) {
+    return String(v || "").trim().replace(/\s+/g, " ");
+  }
+
+  function _fmtTagihanDateLocal(v) {
+    const s = _normSp(v);
+    if (!s || s === "-") return "";
+    if (/^\d{5}(\.\d+)?$/.test(s)) {
+      const n = Number(s);
+      if (n > 20000) {
+        const d = new Date(1899, 11, 30);
+        d.setDate(d.getDate() + Math.floor(n));
+        if (!isNaN(d)) return fmtDDMMYYYY(d);
+      }
+    }
+    return s;
+  }
+
+  function parseReceivableBalancesMatrixLocal(matrix) {
+    if (!Array.isArray(matrix) || matrix.length < 2) return [];
+    const hdr = matrix[0] || [];
+    const idxMap = new Map();
+    hdr.forEach((cell, ci) => {
+      const k = _normSp(cell).toLowerCase();
+      if (k && !idxMap.has(k)) idxMap.set(k, ci);
+    });
+    const pick = (row, aliases, fb) => {
+      for (const a of aliases) {
+        if (idxMap.has(a)) {
+          const ci = idxMap.get(a);
+          return ci < row.length ? row[ci] : "";
+        }
+      }
+      return fb < row.length ? row[fb] : "";
+    };
+    const out = [];
+    for (let i = 1; i < matrix.length; i++) {
+      const row = matrix[i];
+      if (!Array.isArray(row) || !row.some((c) => _s(c) !== "")) continue;
+      const siteVal = _u(_normSp(pick(row, ["site", "cabang"], 2)));
+      const noInv = _normSp(pick(row, ["no. invoice", "no invoice", "invoice"], 6));
+      if (!siteVal || !noInv) continue;
+      const namaCust = _normSp(pick(row, ["nama customer", "customer"], 19));
+      const namaDirect = _normSp(pick(row, ["nama direct customer", "direct customer"], 21));
+      const namaGroup = _normSp(pick(row, ["nama group", "group customer"], 23));
+      const isDirectGen = ["", "-", "DIRECT CUSTOMER SERVICE", "DIRECT CUSTOMER"].includes(namaCust.toUpperCase());
+      const custDisplay = (isDirectGen && namaDirect ? namaDirect : namaCust) || namaDirect || namaGroup || "-";
+      const ex = isExcludedTagihanCustLocal(namaCust, namaDirect, namaGroup);
+      const nilai = parseIdAmountLocal(pick(row, ["nilai", "amount", "total"], 13));
+      const uRaw = _normSp(pick(row, ["umur piutang lewat jatuh tempo", "umur piutang", "umur"], 16));
+      const uMatch = uRaw.replace(/\./g, "").replace(",", ".").match(/-?\d+/);
+      const umur = uMatch ? parseInt(uMatch[0], 10) : 0;
+      const tekRaw = _normSp(pick(row, ["nama teknisi", "teknisi"], 11));
+      out.push({
+        no: _normSp(pick(row, ["no"], 0)) || String(i),
+        kode_perusahaan: _normSp(pick(row, ["kode perusahaan"], 1)),
+        site: siteVal,
+        parent_site: _u(_normSp(pick(row, ["parent site"], 3))),
+        departemen: _normSp(pick(row, ["departemen"], 4)),
+        no_invoice: noInv,
+        tgl_invoice: _fmtTagihanDateLocal(pick(row, ["tanggal invoice", "tgl invoice"], 7)),
+        no_scl: _normSp(pick(row, ["no. svc call / no. so", "no. svc call", "no scl"], 8)),
+        jenis_layanan: _normSp(pick(row, ["jenis layanan", "layanan"], 9)),
+        id_teknisi: _normSp(pick(row, ["id teknisi"], 10)),
+        nama_teknisi: tekRaw || "-",
+        teknisi_key: normWaTechNameLocal(tekRaw),
+        mata_uang: _normSp(pick(row, ["mata uang"], 12)) || "IDR",
+        nilai,
+        nilai_display: fmtIdrLocal(nilai),
+        metode_bayar: _normSp(pick(row, ["metode bayar"], 14)),
+        tgl_jatuh_tempo: _fmtTagihanDateLocal(pick(row, ["tanggal jatuh tempo", "jatuh tempo"], 15)),
+        umur_lewat: umur,
+        no_fp: _normSp(pick(row, ["no fp"], 17)),
+        id_customer: _normSp(pick(row, ["id customer"], 18)),
+        nama_customer: namaCust,
+        market: _normSp(pick(row, ["market"], 20)),
+        nama_direct_customer: namaDirect,
+        nama_group: namaGroup,
+        customer_tampil: custDisplay,
+        is_excluded: ex.excluded,
+        excluded_reason: ex.reason,
+      });
+    }
+    return out;
+  }
+
+  function getTagihanStateLocal(siteCode = mem.siteCode || "TSM") {
+    const site = _u(siteCode || "TSM") || "TSM";
+    const raw = Array.isArray(mem.tagihanRawRows) ? mem.tagihanRawRows : [];
+    const rows = raw.filter((r) => _u(r.site) === site).slice().sort((a, b) => (Number(b.umur_lewat || 0) - Number(a.umur_lewat || 0)) || String(a.no_invoice || "").localeCompare(String(b.no_invoice || "")));
+    const waRows = rows.filter((r) => !r.is_excluded);
+    const exclRows = rows.filter((r) => r.is_excluded);
+    const ovRows = rows.filter((r) => Number(r.umur_lewat || 0) > 0);
+    const ovWaRows = waRows.filter((r) => Number(r.umur_lewat || 0) > 0);
+    const sumAmt = (arr) => arr.reduce((acc, x) => acc + (Number(x.nilai || 0) || 0), 0);
+    const totAmt = sumAmt(rows), waAmt = sumAmt(waRows), exAmt = sumAmt(exclRows), ovAmt = sumAmt(ovRows), ovWaAmt = sumAmt(ovWaRows);
+    const meta = mem.tagihanMeta || {};
+    return {
+      ok: true,
+      site_code: site,
+      rows,
+      summary: {
+        total_count: rows.length,
+        total_nilai: totAmt,
+        total_nilai_display: fmtIdrLocal(totAmt),
+        wa_count: waRows.length,
+        wa_nilai: waAmt,
+        wa_nilai_display: fmtIdrLocal(waAmt),
+        excluded_count: exclRows.length,
+        excluded_nilai: exAmt,
+        excluded_nilai_display: fmtIdrLocal(exAmt),
+        overdue_count: ovRows.length,
+        overdue_nilai_display: fmtIdrLocal(ovAmt),
+        overdue_wa_count: ovWaRows.length,
+        overdue_wa_nilai_display: fmtIdrLocal(ovWaAmt),
+      },
+      last_updated: meta.last_updated || "-",
+      source: meta.source || "Belum ada file ReceivableBalances",
+      excluded_principals: ["PT Hartono Istana Teknologi", "Sumber Cipta Multi Niaga", "Gonusa"],
+    };
+  }
+
+  async function saveTagihanMatrixLocal(matrix, sourceLabel, lastModifiedMs = 0) {
+    const parsedAll = parseReceivableBalancesMatrixLocal(matrix);
+    mem.tagihanRawRows = parsedAll;
+    mem.tagihanMeta = {
+      source: sourceLabel || "ReceivableBalances",
+      lastModified: lastModifiedMs || Date.now(),
+      last_updated: fmtDateTimeSec(lastModifiedMs || Date.now()),
+      total_all_sites: parsedAll.length,
+    };
+    await idbSetMany("kv", [["tagihanRawRows", parsedAll], ["tagihanMeta", mem.tagihanMeta]]);
+    const st = getTagihanStateLocal(mem.siteCode || "TSM");
+    addLog("TagihanInvoice", `${sourceLabel}: ${st.rows.length} invoice site ${st.site_code} (total ${parsedAll.length} baris semua site)`);
+    return st;
+  }
+
+  async function processTagihanFileObject(file, label = "Upload Manual") {
+    if (!mem.initialized) await loadCoreStateFromIdb();
+    if (!file) throw new Error("Pilih file ReceivableBalances (.csv / .xlsx)");
+    const matrix = await parseTabularFileObject(file);
+    return await saveTagihanMatrixLocal(matrix, `${label} (${file.name || "ReceivableBalances"})`, file.lastModified || Date.now());
+  }
+
+  async function processTagihanEntryLocal(entry, label = "Drive U") {
+    if (!entry || !entry.handle) return null;
+    try {
+      const freshHandle = (entry.dir && entry.name && typeof entry.dir.getFileHandle === "function")
+        ? await entry.dir.getFileHandle(entry.name)
+        : entry.handle;
+      const file = await freshHandle.getFile();
+      const mtime = file.lastModified || 0;
+      const prevMeta = mem.tagihanMeta || {};
+      if (prevMeta.fileName === entry.name && prevMeta.lastModified === mtime && Array.isArray(mem.tagihanRawRows) && mem.tagihanRawRows.length) {
+        return { unchanged: true, state: getTagihanStateLocal(mem.siteCode) };
+      }
+      const matrix = await parseTabularFileObject(file);
+      const st = await saveTagihanMatrixLocal(matrix, `${label} (${entry.name})`, mtime);
+      mem.tagihanMeta.fileName = entry.name;
+      await idbSet("kv", "tagihanMeta", mem.tagihanMeta);
+      return { unchanged: false, state: st };
+    } catch (err) {
+      addLog("TagihanInvoice", `Gagal membaca ${entry.name || "ReceivableBalances"}: ${err?.message || err}`);
+      return null;
+    }
+  }
+
   async function syncFromDriveUHandle(dirHandle = mem.driveUHandle, requestPerm = true, opts = {}) {
     mem._lastDriveUReadError = "";
     if (!dirHandle) {
@@ -7521,12 +7977,18 @@ function doPost(e) {
       const map = await findCsvEntriesInDirHandle(dirHandle);
       const hp = map["ASR10_PENDING.CSV"];
       const hb = map["ASR10_BERES.CSV"];
+      const hr = map["RECEIVABLEBALANCES.CSV"] || map["RECEIVABLEBALANCES.XLSX"];
       const site = mem.siteCode || "TSM";
       const ha = map[`ASR10_BERES_3_BULAN_${site}.CSV`] || map["ASR10_BERES_3_BULAN.CSV"] || map["ASR10_BERES_3_BULAN_TSM.CSV"];
-      if (!hp && !hb) {
+      if (!hp && !hb && !(opts.tagihanOnlyOk && hr)) {
         if (!opts.silent && typeof window.__closeLocalProgress === "function") window.__closeLocalProgress();
         if (!opts.silent && typeof showToast === "function") showToast("File ASR10_PENDING.csv / ASR10_BERES.csv tidak ditemukan di folder terpilih");
         return null;
+      }
+
+      if (!hp && !hb && hr && opts.tagihanOnlyOk) {
+        await processTagihanEntryLocal(hr, "Drive U");
+        return { unchanged: false, rows: (mem.records || []).length, tagihanOnly: true };
       }
 
       const fpMeta = hp ? await hp.handle.getFile() : null;
@@ -7538,13 +8000,19 @@ function doPost(e) {
       const sameBeres = !!mbStr && mbStr === (prev.beresStr || "");
       const sameSite = site === (prev.site || "");
 
+      let tagihanUpdated = false;
+      if (hr) {
+        const tr = await processTagihanEntryLocal(hr, "Drive U");
+        if (tr && !tr.unchanged) tagihanUpdated = true;
+      }
+
       if (!opts.force && (mem.records || []).length > 0 && samePending && sameBeres && sameSite) {
         mem.driveUActive = true;
         updateDriveUStatusUi();
         if (!opts.silent) {
           addLog("DriveU", `Tidak ada perubahan Drive U (Pending: ${mpStr} • Beres: ${mbStr})`);
         }
-        return { unchanged: true, rows: mem.records.length, pendingStr: mpStr, beresStr: mbStr };
+        return { unchanged: !tagihanUpdated, rows: mem.records.length, pendingStr: mpStr, beresStr: mbStr };
       }
 
       if (!opts.silent) await reportLocalProgress(26, "Membaca ASR10_PENDING.csv...");
@@ -7578,17 +8046,20 @@ function doPost(e) {
     }
   }
 
-  // Auto monitor loop for Standalone Mode when Monitoring: ON (cek berkala setiap 15 menit)
-  const DRIVE_U_MONITOR_MS = 15 * 60 * 1000;
+  // Auto monitor loop for Standalone Mode when Monitoring Saklar ON (cek berkala setiap 60 detik)
+  const DRIVE_U_MONITOR_MS = 60 * 1000;
   setInterval(async () => {
     if (!window.USE_LOCAL_ENGINE || !mem.monitoringOn || !mem.driveUHandle) return;
     try {
       const res = await syncFromDriveUHandle(mem.driveUHandle, false, { silent: true });
       if (res && !res.unchanged) {
         if (typeof refreshAppState === "function") await refreshAppState(true);
+        if (typeof _syncSebaranAfterDataChange === "function") await _syncSebaranAfterDataChange(true);
         if (window.state?.activeView === "TABLE" && typeof loadTableData === "function") await loadTableData();
+        else if (window.state?.activeView === "TAGIHAN" && typeof loadTagihanInvoiceData === "function") await loadTagihanInvoiceData();
+        else if (window.state?.activeView === "SLA" && typeof loadSlaData === "function") await loadSlaData();
         if (typeof showToast === "function") {
-          showToast(`Perubahan Drive U terdeteksi (Pending: ${res.pendingStr} • Beres: ${res.beresStr}) → data disinkronkan!`);
+          showToast(`Auto-Update ASR10: Data Drive U disinkronkan (Pending: ${res.pendingStr} • Beres: ${res.beresStr})`);
         }
       }
     } catch {}
@@ -8416,6 +8887,7 @@ function doPost(e) {
     { id: "saved", name: "SAVED", sheet: "SAVED", enabled: false, min_age_days: 1, max_age_days: null, target_override: "INHERIT" },
     { id: "handed_over", name: "HANDED OVER", sheet: "HANDED OVER", enabled: false, min_age_days: 1, max_age_days: null, target_override: "INHERIT" },
     { id: "wip_nr", name: "WIP NR", sheet: "WIP NR", enabled: false, min_age_days: 1, max_age_days: null, target_override: "INHERIT" },
+    { id: "tagihan_invoice", name: "TAGIHAN INVOICE", sheet: "TAGIHAN INVOICE", enabled: false, min_age_days: 0, max_age_days: null, target_override: "INHERIT" },
   ];
 
   const DEFAULT_WA_FIELDS_LOCAL = {
@@ -8511,6 +8983,7 @@ function doPost(e) {
     if (wc.wa_dry_run === undefined) wc.wa_dry_run = mem.waDryRun !== false;
     if (!wc.default_group) wc.default_group = "120363163580538019@g.us";
     if (wc.extra_groups === undefined) wc.extra_groups = "";
+    if (wc.extra_indiv_phones === undefined) wc.extra_indiv_phones = "";
     if (!wc.target_mode) wc.target_mode = "BOTH";
     if (!wc.header_text) wc.header_text = "📊 *MONITORING PENDING {SITE}*";
     if (wc.footer_text === undefined) wc.footer_text = "_Mohon segera ditindaklanjuti sesuai target SLA. Terima kasih._";
@@ -8518,7 +8991,14 @@ function doPost(e) {
     wc.schedule = { ...DEFAULT_WA_SCHED_LOCAL, ...(wc.schedule || {}) };
     wc.wip_comp_ready = { enabled: false, target_mode: "GROUP", group_id: "", ...(wc.wip_comp_ready && typeof wc.wip_comp_ready === "object" ? wc.wip_comp_ready : {}) };
     wc.absensi_cuti = { enabled: false, target_mode: "GROUP", group_id: "", ...(wc.absensi_cuti && typeof wc.absensi_cuti === "object" ? wc.absensi_cuti : {}) };
-    if (!Array.isArray(wc.rules) || !wc.rules.length) wc.rules = DEFAULT_WA_RULES_LOCAL.map((r) => ({ ...r }));
+    if (!Array.isArray(wc.rules) || !wc.rules.length) {
+      wc.rules = DEFAULT_WA_RULES_LOCAL.map((r) => ({ ...r }));
+    } else {
+      const existingIds = new Set(wc.rules.map((r) => String(r?.id || "")));
+      for (const dr of DEFAULT_WA_RULES_LOCAL) {
+        if (!existingIds.has(dr.id)) wc.rules.push({ ...dr });
+      }
+    }
     if (!Array.isArray(wc.technicians)) wc.technicians = [];
     syncLocalWaTechsIntoConfig(wc);
     if (!Array.isArray(mem.waOutbox)) mem.waOutbox = [];
@@ -8663,6 +9143,29 @@ function doPost(e) {
   }
 
   function extractSheetWaRowsLocal(sheetName) {
+    if (_u(sheetName) === "TAGIHAN INVOICE") {
+      const tagState = getTagihanStateLocal(mem.siteCode || "TSM");
+      return (tagState.rows || []).filter((r) => !r.is_excluded && r.no_invoice).map((r) => {
+        const umur = Number(r.umur_lewat || 0) || 0;
+        const jt = _s(r.tgl_jatuh_tempo);
+        const stLbl = umur > 0 ? `Lewat ${umur} hr` : (umur === 0 ? "Jatuh Tempo Hari Ini" : `JT ${jt || "-"}`);
+        const tk = _s(r.teknisi_key) || normWaTechNameLocal(r.nama_teknisi);
+        return {
+          ref_id: r.no_invoice,
+          no_case: _s(r.no_scl) || r.no_invoice,
+          no_scl: _s(r.no_scl),
+          type_produk: `Rp ${r.nilai_display || fmtIdrLocal(r.nilai)}`,
+          seri: jt,
+          nama: _s(r.customer_tampil) || "-",
+          ket: _s(r.jenis_layanan),
+          status: stLbl,
+          teknisi: tk || "-",
+          teknisi_key: tk,
+          usia: umur,
+          _is_tagihan: true,
+        };
+      });
+    }
     const tbl = getSheetTableDef(sheetName);
     if (!tbl || !tbl.rows || !tbl.rows.length) return [];
     const colOf = (aliases) => {
@@ -8726,7 +9229,11 @@ function doPost(e) {
     const minD = rule.min_age_days !== null && rule.min_age_days !== undefined && rule.min_age_days !== "" ? Number(rule.min_age_days) : null;
     const maxD = rule.max_age_days !== null && rule.max_age_days !== undefined && rule.max_age_days !== "" ? Number(rule.max_age_days) : null;
     const age = Number(row.usia || 0);
-    if (minD !== null && Number.isFinite(minD) && age < minD) return false;
+    if (row._is_tagihan) {
+      if (minD !== null && Number.isFinite(minD) && minD > 0 && age < minD) return false;
+    } else if (minD !== null && Number.isFinite(minD) && age < minD) {
+      return false;
+    }
     if (maxD !== null && Number.isFinite(maxD) && age > maxD) return false;
     return true;
   }
@@ -8776,6 +9283,12 @@ function doPost(e) {
       }
     }
 
+    const extraIndivTargets = [];
+    for (const tok of String(wc.extra_indiv_phones || "").split(/[,;\n]+/)) {
+      const clean = normWaTargetLocal(tok);
+      if (clean && !extraIndivTargets.includes(clean)) extraIndivTargets.push(clean);
+    }
+
     const techDir = new Map();
     for (const t of (wc.technicians || [])) {
       const nm = normWaTechNameLocal(t.name);
@@ -8786,6 +9299,9 @@ function doPost(e) {
     const groupSections = [];
     const groupRulesUsed = [];
     let groupTotal = 0;
+    const indivSummarySections = [];
+    const indivSummaryRules = [];
+    let indivSummaryTotal = 0;
     const indivBuckets = new Map();
     const missingPhones = new Set();
     const matchedCounts = {};
@@ -8815,6 +9331,13 @@ function doPost(e) {
         groupTotal += rows.length;
       }
       if (effMode === "INDIVIDU" || effMode === "BOTH") {
+        if (extraIndivTargets.length) {
+          const linesInd = rows.slice(0, maxLines).map((r, i) => formatWaLineLocal(i + 1, r, fields, true));
+          if (rows.length > maxLines) linesInd.push(`...dan ${rows.length - maxLines} case lainnya`);
+          indivSummarySections.push(`${secTitle}\n${linesInd.join("\n")}`);
+          indivSummaryRules.push(rule.name || sh);
+          indivSummaryTotal += rows.length;
+        }
         for (const r of rows) {
           const tk = r.teknisi_key || "";
           if (!tk || tk === "BELUM DITUGASKAN") continue;
@@ -8829,30 +9352,57 @@ function doPost(e) {
     }
 
     const messages = [];
-    if (groupSections.length && groupTargets.length) {
+    if (groupSections.length && groupTotal > 0 && groupTargets.length) {
       let body = `${hdr}\n${stamp}\n\n${groupSections.join("\n\n")}`;
       if (ftr) body += `\n\n${ftr}`;
       for (const gt of groupTargets) {
         messages.push({ target: gt, target_type: "GROUP", target_label: `Grup WA (${gt})`, rule_names: groupRulesUsed, case_count: groupTotal, message: body });
       }
     }
+
+    const indivByPhone = new Map();
     for (const tk of Array.from(indivBuckets.keys()).sort()) {
       const items = indivBuckets.get(tk);
+      if (!items || !items.length) continue;
       const phone = normWaTargetLocal(techDir.get(tk).phone);
-      const bySec = new Map();
-      for (const it of items) {
-        if (!bySec.has(it.secName)) bySec.set(it.secName, []);
-        bySec.get(it.secName).push(it.row);
+      if (!phone) continue;
+      if (!indivByPhone.has(phone)) {
+        indivByPhone.set(phone, { names: [], bySec: new Map(), caseCount: 0 });
       }
+      const entry = indivByPhone.get(phone);
+      if (!entry.names.includes(tk)) entry.names.push(tk);
+      for (const it of items) {
+        if (!entry.bySec.has(it.secName)) entry.bySec.set(it.secName, []);
+        entry.bySec.get(it.secName).push(it.row);
+        entry.caseCount++;
+      }
+    }
+
+    for (const [phone, entry] of indivByPhone.entries()) {
+      if (entry.caseCount <= 0) continue;
+      const multiNames = entry.names.length > 1;
       const blocks = [];
-      for (const [sn, sRows] of bySec.entries()) {
-        const lines = sRows.slice(0, maxLines).map((r, i) => formatWaLineLocal(i + 1, r, fields, false));
+      for (const [sn, sRows] of entry.bySec.entries()) {
+        const lines = sRows.slice(0, maxLines).map((r, i) => formatWaLineLocal(i + 1, r, fields, multiNames));
         if (sRows.length > maxLines) lines.push(`...dan ${sRows.length - maxLines} case lainnya`);
         blocks.push(`${sn} (${sRows.length} case)\n${lines.join("\n")}`);
       }
-      let msg = `Halo *${tk}*,\n${hdr}\n${stamp}\n\n${blocks.join("\n\n")}`;
+      if (!blocks.length) continue;
+      const namesLabel = entry.names.join(" / ");
+      let msg = `Halo *${namesLabel}*,\n${hdr}\n${stamp}\n\n${blocks.join("\n\n")}`;
       if (ftr) msg += `\n\n${ftr}`;
-      messages.push({ target: phone, target_type: "INDIVIDU", target_label: `${tk} (${phone})`, rule_names: Array.from(bySec.keys()), case_count: items.length, message: msg });
+      messages.push({ target: phone, target_type: "INDIVIDU", target_label: `${namesLabel} (${phone})`, rule_names: Array.from(entry.bySec.keys()), case_count: entry.caseCount, message: msg });
+    }
+
+    if (extraIndivTargets.length && indivSummarySections.length && indivSummaryTotal > 0) {
+      let manualBody = `${hdr}\n${stamp}\n\n${indivSummarySections.join("\n\n")}`;
+      if (ftr) manualBody += `\n\n${ftr}`;
+      const sentIndivPhones = new Set(messages.filter((m) => m.target_type === "INDIVIDU").map((m) => m.target));
+      for (const ep of extraIndivTargets) {
+        if (sentIndivPhones.has(ep)) continue;
+        sentIndivPhones.add(ep);
+        messages.push({ target: ep, target_type: "INDIVIDU", target_label: `Individu (${ep})`, rule_names: indivSummaryRules, case_count: indivSummaryTotal, message: manualBody });
+      }
     }
 
     return {
@@ -8860,13 +9410,24 @@ function doPost(e) {
       messages,
       matched_counts: matchedCounts,
       missing_phones: Array.from(missingPhones).sort(),
-      error: messages.length ? "" : "Tidak ada pesan WA yang cocok dengan aturan/usia/tujuan aktif saat ini",
+      error: messages.length ? "" : "Tidak ada data yang memenuhi kriteria — WA tidak dikirim.",
     };
   }
 
   async function sendSingleFonnteLocal(target, message, opts = {}) {
     const wc = ensureLocalWaConfig();
     const normTarget = normWaTargetLocal(target);
+    const msgText = String(message || "").trim();
+    if (!msgText) {
+      return {
+        ok: false,
+        status: "SKIPPED: Tidak ada data / pesan kosong",
+        target: normTarget || String(target || ""),
+        target_label: opts.target_label || normTarget || String(target || ""),
+        target_type: opts.target_type || (String(normTarget).toLowerCase().includes("@g.us") ? "GROUP" : "INDIVIDU"),
+        message: "",
+      };
+    }
     const dryRun = (wc.wa_dry_run !== false) && !opts.force_live;
     const now = new Date();
     const entry = {
@@ -9102,6 +9663,7 @@ function doPost(e) {
         repair_count: 0,
         wa_dry_run: mem.waDryRun,
         site_code: mem.siteCode || "TSM",
+        tagihan_wa_count: getTagihanStateLocal(mem.siteCode || "TSM").summary?.wa_count || 0,
         logs: mem.logs.slice(0, 30),
       };
     }
@@ -9519,6 +10081,20 @@ function doPost(e) {
       return { ok: true, data: ensureCashOpnameLocal(), site: mem.siteCode || "TSM" };
     }
 
+    if (p === "/api/tagihan_invoice") {
+      if (["1", "true", "yes"].includes(String(u.searchParams.get("sync") || "").toLowerCase()) && mem.driveUHandle) {
+        try {
+          const perm = await mem.driveUHandle.queryPermission({ mode: "read" });
+          if (perm === "granted") {
+            const map = await findCsvEntriesInDirHandle(mem.driveUHandle);
+            const hr = map["RECEIVABLEBALANCES.CSV"] || map["RECEIVABLEBALANCES.XLSX"];
+            if (hr) await processTagihanEntryLocal(hr, "Drive U");
+          }
+        } catch {}
+      }
+      return getTagihanStateLocal(mem.siteCode || "TSM");
+    }
+
     if (p === "/api/rekap_pending") {
       const reqMonth = _u(u.searchParams.get("month") || "ALL") || "ALL";
       const curSite = _u(mem.siteCode || "TSM") || "TSM";
@@ -9749,6 +10325,7 @@ function doPost(e) {
           wa_dry_run: !!wc.wa_dry_run,
           default_group: wc.default_group,
           extra_groups: wc.extra_groups,
+          extra_indiv_phones: wc.extra_indiv_phones || "",
           target_mode: wc.target_mode,
           header_text: wc.header_text,
           footer_text: wc.footer_text,
@@ -10396,7 +10973,7 @@ function doPost(e) {
       const cfgIn = await _polySiteGet(`wa_config_${site}`, null);
       if (cfgIn && typeof cfgIn === "object") {
         const wc = ensureLocalWaConfig();
-        for (const k of ["fonnte_url", "default_group", "extra_groups", "target_mode", "header_text", "footer_text", "wa_dry_run"]) {
+        for (const k of ["fonnte_url", "default_group", "extra_groups", "extra_indiv_phones", "target_mode", "header_text", "footer_text", "wa_dry_run"]) {
           if (k in cfgIn) wc[k] = cfgIn[k];
         }
         if (_s(cfgIn.fonnte_token)) wc.fonnte_token = _s(cfgIn.fonnte_token);
@@ -10446,7 +11023,7 @@ function doPost(e) {
     const cfgIn = chosen || fallback;
     if (!cfgIn) return { ok: false, error: `Data konfigurasi ${targetKey} belum ada di tab WA_CONFIG`, source: f.source || "" };
     const wc = ensureLocalWaConfig();
-    for (const k of ["fonnte_url", "default_group", "extra_groups", "target_mode", "header_text", "footer_text", "wa_dry_run"]) {
+    for (const k of ["fonnte_url", "default_group", "extra_groups", "extra_indiv_phones", "target_mode", "header_text", "footer_text", "wa_dry_run"]) {
       if (k in cfgIn) wc[k] = cfgIn[k];
     }
     if (_s(cfgIn.fonnte_token)) wc.fonnte_token = _s(cfgIn.fonnte_token);
@@ -10733,9 +11310,24 @@ function doPost(e) {
     if (p.startsWith("/api/action/")) {
       const act = decodeURIComponent(p.slice("/api/action/".length));
       if (act === "ToggleMonitoring1") {
-        mem.monitoringOn = !mem.monitoringOn;
+        const nextOn = !mem.monitoringOn;
+        if (nextOn) {
+          if (!mem.driveUHandle) {
+            const okConn = await connectDriveUFolder();
+            if (!okConn && !mem.driveUHandle) {
+              mem.monitoringOn = false;
+              await idbSet("kv", "monitoringOn", false);
+              return { ok: true, monitoring: false };
+            }
+          } else {
+            try {
+              await syncFromDriveUHandle(mem.driveUHandle, true, { silent: true });
+            } catch {}
+          }
+        }
+        mem.monitoringOn = nextOn;
         await idbSet("kv", "monitoringOn", mem.monitoringOn);
-        addLog("Monitoring", mem.monitoringOn ? "Auto-monitoring Drive U AKTIF (interval 15 menit)" : "Auto-monitoring Drive U DIMATIKAN");
+        addLog("Monitoring", mem.monitoringOn ? "Saklar Auto-Update ASR10 Drive U AKTIF (cek setiap 60 detik)" : "Saklar Auto-Update ASR10 Drive U DIMATIKAN");
         return { ok: true, monitoring: mem.monitoringOn };
       }
       if (act === "JABOTO" || act === "JAB" || act === "ASR10DRIVEU" || act === "ASR10_OTOMATIS" || act === "RefreshAll") {
@@ -10853,6 +11445,25 @@ function doPost(e) {
       }
       addLog("CASH-OPNAME", `Simpan Laporan Cash Opname (${norm.district} • Saldo ${Math.round(norm.saldo_kas)})`);
       return { ok: true, data: norm, message: "Data Cash Opname disimpan" };
+    }
+
+    if (p === "/api/tagihan_invoice/sync") {
+      if (mem.driveUHandle) {
+        await syncFromDriveUHandle(mem.driveUHandle, true, { force: true, tagihanOnlyOk: true });
+      } else {
+        await connectDriveUFolder();
+      }
+      return getTagihanStateLocal(mem.siteCode || "TSM");
+    }
+
+    if (p === "/api/tagihan_invoice/upload") {
+      let matrix = Array.isArray(body.raw_rows) ? body.raw_rows : null;
+      if (!matrix && typeof body.text === "string") {
+        const parsed = parseCsvRows(body.text, "");
+        matrix = [parsed.headers, ...parsed.rows];
+      }
+      if (!matrix || !matrix.length) return { ok: false, error: "Isi file ReceivableBalances kosong atau tidak valid" };
+      return await saveTagihanMatrixLocal(matrix, `Upload Manual (${_s(body.filename) || "ReceivableBalances"})`, Date.now());
     }
 
     if (p === "/api/gsheet/config") {
@@ -11277,7 +11888,7 @@ function doPost(e) {
 
     if (p === "/api/wa/config") {
       const wc = ensureLocalWaConfig();
-      for (const k of ["fonnte_url", "fonnte_token", "default_group", "extra_groups", "target_mode", "header_text", "footer_text"]) {
+      for (const k of ["fonnte_url", "fonnte_token", "default_group", "extra_groups", "extra_indiv_phones", "target_mode", "header_text", "footer_text"]) {
         if (k in body) wc[k] = (k === "header_text" || k === "footer_text") ? String(body[k] ?? "") : _s(body[k]);
       }
       if ("wa_dry_run" in body) wc.wa_dry_run = !!body.wa_dry_run;
@@ -11360,6 +11971,16 @@ function doPost(e) {
         const gsRes = !body.skip_gsheet ? await _pushWaConfigBrowser() : null;
         return { ok: true, added, total: wc.technicians.length, technicians: wc.technicians, gsheet_sync: gsRes };
       }
+      if (op === "set_active_bulk") {
+        const act = body.active !== false;
+        const namesFilter = new Set(Array.isArray(body.names) ? body.names.map((n) => normWaTechNameLocal(n)).filter(Boolean) : []);
+        for (const t of wc.technicians) {
+          if (!namesFilter.size || namesFilter.has(normWaTechNameLocal(t.name))) t.active = act;
+        }
+        await saveLocalWaConfig();
+        const gsRes = !body.skip_gsheet ? await _pushWaConfigBrowser() : null;
+        return { ok: true, technicians: wc.technicians, gsheet_sync: gsRes };
+      }
       if (op === "delete") {
         const targetNm = normWaTechNameLocal(body.name);
         wc.technicians = wc.technicians.filter((t) => normWaTechNameLocal(t.name) !== targetNm);
@@ -11415,8 +12036,12 @@ function doPost(e) {
         if (!built.ok) return { ok: false, results: [], error: built.error };
         msgs = built.messages;
       }
+      const validMsgs = (msgs || []).filter((m) => m && String(m.message || "").trim() && (m.case_count === undefined || m.case_count === null || Number(m.case_count) > 0));
+      if (!validMsgs.length) {
+        return { ok: false, results: [], count: 0, error: "Tidak ada data yang memenuhi kriteria — WA tidak dikirim." };
+      }
       const results = [];
-      for (const m of (msgs || [])) {
+      for (const m of validMsgs) {
         results.push(await sendSingleFonnteLocal(m.target, m.message, {
           force_live: body.force_live,
           trigger: _s(body.trigger) || "MANUAL",
@@ -12690,6 +13315,7 @@ function doPost(e) {
     syncFromDriveUHandle,
     processCsvFileObjects,
     processAsa1AndAsa11Files,
+    processTagihanFileObject,
     updateDriveUStatusUi,
     handleGet: handleLocalGet,
     handlePost: handleLocalPost,
@@ -12944,8 +13570,19 @@ async function refreshAppState(force = false) {
     }
   }
 
+  const prevStamp = state._lastDataStamp || "";
+  const nextStamp = d.dashboard?.D4?.display || "";
+  state._lastDataStamp = nextStamp;
+
   renderDashboard(d.dashboard, d.charts || {});
   renderSidebar();
+
+  if (!force && prevStamp && nextStamp && prevStamp !== nextStamp) {
+    if (state.activeView === "TABLE") loadTableData().catch(() => {});
+    else if (state.activeView === "SLA") loadSlaData().catch(() => {});
+    else if (state.activeView === "TAGIHAN") loadTagihanInvoiceData(false).catch(() => {});
+    else if (state.activeView === "SEBARAN_LOAD") _syncSebaranAfterDataChange(true).catch(() => {});
+  }
 }
 
 function renderSidebar() {
@@ -12987,6 +13624,9 @@ function renderSidebar() {
         </button>
         <button class="nav-item ${state.activeView === "CASH_OPNAME" ? "active" : ""}" onclick="openCashOpnameView()">
           <span>CASH OPNAME</span>
+        </button>
+        <button class="nav-item ${state.activeView === "TAGIHAN" ? "active" : ""}" onclick="openTagihanInvoiceView()">
+          <span>TAGIHAN INVOICE</span>${(state.data?.tagihan_wa_count || 0) > 0 ? `<span class="nav-count has-val">${state.data.tagihan_wa_count}</span>` : ""}
         </button>
         <button class="nav-item ${state.activeView === "WA" ? "active" : ""}" onclick="openWaView()">
           <span>MENU WA</span>
@@ -13393,6 +14033,7 @@ async function saveSiteCodeSetting() {
     else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
     else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
     else if (state.activeView === "CASH_OPNAME") await loadCashOpnameData();
+    else if (state.activeView === "TAGIHAN") await loadTagihanInvoiceData();
     if (res && res.synced) {
       showToast(`Site "${finalSite}" disimpan & disinkronkan (${res.rows || 0} baris)`);
     } else {
@@ -13404,7 +14045,7 @@ async function saveSiteCodeSetting() {
 }
 
 function _hideAllMainViews() {
-  for (const id of ["dashboardView", "tableView", "suratView", "slaView", "waView", "absensiView", "outputView", "rekapPendingView", "sebaranLoadView", "cashOpnameView"]) {
+  for (const id of ["dashboardView", "tableView", "suratView", "slaView", "waView", "absensiView", "outputView", "rekapPendingView", "sebaranLoadView", "cashOpnameView", "tagihanView"]) {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   }
@@ -13655,6 +14296,7 @@ function goBack() {
     if (prev.view === "REKAP_PENDING") { openRekapPendingView(false); return; }
     if (prev.view === "SEBARAN_LOAD") { openSebaranLoadView(false); return; }
     if (prev.view === "CASH_OPNAME") { openCashOpnameView(false); return; }
+    if (prev.view === "TAGIHAN") { openTagihanInvoiceView(false); return; }
     switchToDashboard(false);
     return;
   }
@@ -13681,6 +14323,7 @@ window.addEventListener("popstate", (ev) => {
   if (st.view === "REKAP_PENDING") { openRekapPendingView(false); return; }
   if (st.view === "SEBARAN_LOAD") { openSebaranLoadView(false); return; }
   if (st.view === "CASH_OPNAME") { openCashOpnameView(false); return; }
+  if (st.view === "TAGIHAN") { openTagihanInvoiceView(false); return; }
   switchToDashboard(false);
 });
 
@@ -14573,6 +15216,7 @@ async function loadTableData(opts = {}) {
   }
   html += "</tbody>";
   tbl.innerHTML = html;
+  _decorateTablePaintMarkers(tbl, d.name || "TABLE");
   if (opts && opts.resetScroll) {
     const sc = document.querySelector("#tableView .table-scroll");
     if (sc) sc.scrollTop = 0;
@@ -14828,6 +15472,7 @@ async function runAction(name, opts = {}) {
         else if (state.activeView === "SLA") await loadSlaData();
         else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
         else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
+        else if (state.activeView === "TAGIHAN") await loadTagihanInvoiceData();
         if (!opts.auto || (lastMsg && !lastMsg.startsWith("Gagal"))) {
           showToast(lastMsg || "Selesai");
         }
@@ -14856,6 +15501,7 @@ async function runAction(name, opts = {}) {
       else if (state.activeView === "SLA") await loadSlaData();
       else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
       else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
+      else if (state.activeView === "TAGIHAN") await loadTagihanInvoiceData();
       showToast(startRes && startRes.ok ? (startRes.message || `Selesai${startRes.rows !== undefined ? ` (${startRes.rows} baris)` : ""}`) : `Info: ${(startRes && startRes.error) || "Cek log sistem"}`);
       return;
     } catch (err) {
@@ -14875,6 +15521,13 @@ async function runAction(name, opts = {}) {
   else if (state.activeView === "SLA") await loadSlaData();
   else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
   else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
+  else if (state.activeView === "TAGIHAN") await loadTagihanInvoiceData();
+  if (name === "ToggleMonitoring1") {
+    const monObj = res && typeof res.monitoring === "object" ? res.monitoring : null;
+    const monOn = monObj ? !!monObj.monitoring_on : !!(res && (res.monitoring === true || res.monitoring_on === true));
+    showToast(monOn ? "Auto-Update ASR10: ON (otomatis cek Drive U)" : "Auto-Update ASR10: OFF");
+    return;
+  }
   showToast(res.ok ? "Selesai" : `Info: ${res.error || "Cek log sistem"}`);
 }
 
@@ -15020,6 +15673,7 @@ async function uploadAsr10Files() {
       else if (state.activeView === "SLA") await loadSlaData();
       else if (state.activeView === "OUTPUT") await loadOutputInsentifData();
       else if (state.activeView === "REKAP_PENDING") await loadRekapPendingData();
+      else if (state.activeView === "TAGIHAN") await loadTagihanInvoiceData();
       showToast(`INPUT DATA ASR10 disimpan di cache lokal (${cnt} baris ${state.siteCode || "TSM"})`);
       return;
     }
@@ -19058,13 +19712,35 @@ const waState = {
 };
 
 function switchWaTab(tabName) {
-  waState.tab = tabName;
-  for (const t of ["settings", "techs", "rules", "preview"]) {
+  const actual = tabName === "techs" ? "settings" : tabName;
+  waState.tab = actual;
+  for (const t of ["settings", "rules", "preview"]) {
     const pane = document.getElementById(`waTab_${t}`);
     const btn = document.getElementById(`waTabBtn_${t}`);
-    if (pane) pane.style.display = t === tabName ? "flex" : "none";
-    if (btn) btn.classList.toggle("active", t === tabName);
+    if (pane) pane.style.display = t === actual ? "flex" : "none";
+    if (btn) btn.classList.toggle("active", t === actual);
   }
+  if (tabName === "techs") {
+    const indiv = document.getElementById("waIndivTargetPanel");
+    if (indiv) indiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function setWaTargetMode(mode) {
+  const sel = document.getElementById("waTargetMode");
+  if (sel) sel.value = mode;
+  onWaTargetModeChange();
+}
+
+function onWaTargetModeChange() {
+  const mode = String(document.getElementById("waTargetMode")?.value || "BOTH").toUpperCase();
+  document.querySelectorAll("#waModePills .wa-mode-pill").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-mode") === mode);
+  });
+  const grpPanel = document.getElementById("waGroupTargetPanel");
+  const indPanel = document.getElementById("waIndivTargetPanel");
+  if (grpPanel) grpPanel.style.display = (mode === "GROUP" || mode === "BOTH") ? "flex" : "none";
+  if (indPanel) indPanel.style.display = (mode === "INDIVIDU" || mode === "BOTH") ? "flex" : "none";
 }
 
 function _mirrorWaConfigToLocalStorage(cfg, techs) {
@@ -19113,9 +19789,12 @@ function renderAllWaSections() {
   document.getElementById("waTargetMode").value = cfg.target_mode || "BOTH";
   document.getElementById("waDefaultGroup").value = cfg.default_group || "";
   document.getElementById("waExtraGroups").value = cfg.extra_groups || "";
+  const extraIndEl = document.getElementById("waExtraIndivPhones");
+  if (extraIndEl) extraIndEl.value = cfg.extra_indiv_phones || "";
   document.getElementById("waLiveModeChk").checked = !cfg.wa_dry_run;
   document.getElementById("waHeaderText").value = cfg.header_text || "";
   document.getElementById("waFooterText").value = cfg.footer_text || "";
+  onWaTargetModeChange();
 
   document.getElementById("waAutoEnabledChk").checked = !!sc.auto_send_enabled;
   document.getElementById("waOnUpdateChk").checked = !!sc.send_on_data_update;
@@ -19158,18 +19837,58 @@ function renderAllWaSections() {
   renderWaTechTable();
   renderWaRulesTable();
   renderWaOutbox();
+  _syncWaTagihanQuickBox();
+}
+
+function _getOrEnsureTagihanWaRule() {
+  if (!waState.config) return null;
+  if (!Array.isArray(waState.config.rules)) waState.config.rules = [];
+  let r = waState.config.rules.find((x) => x && (x.id === "tagihan_invoice" || String(x.sheet || "").toUpperCase() === "TAGIHAN INVOICE"));
+  if (!r) {
+    r = { id: "tagihan_invoice", name: "TAGIHAN INVOICE", sheet: "TAGIHAN INVOICE", enabled: false, min_age_days: 0, max_age_days: null, target_override: "INHERIT" };
+    waState.config.rules.push(r);
+  }
+  return r;
+}
+
+function _syncWaTagihanQuickBox() {
+  const r = _getOrEnsureTagihanWaRule();
+  const chk = document.getElementById("waTagihanEnabledChk");
+  const ageSel = document.getElementById("waTagihanAgeMode");
+  const bdg = document.getElementById("waTagihanQuickBadge");
+  if (chk && r) chk.checked = !!r.enabled;
+  if (ageSel && r) ageSel.value = Number(r.min_age_days || 0) >= 1 ? "1" : "0";
+  const cnt = waState.ruleCounts?.tagihan_invoice ?? 0;
+  if (bdg) {
+    bdg.textContent = `${cnt} tagihan`;
+    bdg.className = `badge ${cnt > 0 ? "ok" : "neutral"}`;
+  }
+}
+
+async function onWaTagihanQuickChange() {
+  const r = _getOrEnsureTagihanWaRule();
+  if (!r) return;
+  r.enabled = !!document.getElementById("waTagihanEnabledChk")?.checked;
+  r.min_age_days = Number(document.getElementById("waTagihanAgeMode")?.value || 0);
+  renderWaRulesTable();
+  const res = await apiPost("/api/wa/config", { rules: waState.config.rules });
+  if (res && res.ok) {
+    waState.config = res.config;
+    waState.ruleCounts = res.rule_counts || waState.ruleCounts;
+    _mirrorWaConfigToLocalStorage(waState.config, waState.technicians);
+    renderAllWaSections();
+  }
 }
 
 function _ensureWaWipCompReadyUi() {
-  const pane = document.getElementById("waTab_settings");
+  const pane = document.querySelector("#waAdvDetails .wa-adv-body") || document.getElementById("waTab_settings");
   if (!pane) return;
-  const grid = pane.querySelector(".wa-grid-2");
   if (!document.getElementById("waWipReadyCard")) {
     const card = document.createElement("div");
     card.id = "waWipReadyCard";
     card.className = "sla-section-card";
     card.innerHTML = `
-      <div class="sla-card-hdr">3. Notifikasi WA WIP COMP (Saat Part Ready Diklik)</div>
+      <div class="sla-card-hdr">Notifikasi WA WIP COMP (Saat Part Ready Diklik)</div>
       <div class="wa-card-body">
         <label class="wa-check-row" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">
           <input id="waWipReadyEnabledChk" type="checkbox" />
@@ -19191,15 +19910,14 @@ function _ensureWaWipCompReadyUi() {
         </div>
       </div>
     `;
-    if (grid && grid.nextSibling) pane.insertBefore(card, grid.nextSibling);
-    else pane.appendChild(card);
+    pane.appendChild(card);
   }
   if (!document.getElementById("waAbsensiCutiCard")) {
     const cardAc = document.createElement("div");
     cardAc.id = "waAbsensiCutiCard";
     cardAc.className = "sla-section-card";
     cardAc.innerHTML = `
-      <div class="sla-card-hdr">4. Notifikasi WA Absensi / Cuti (Saat Klik Simpan Cuti)</div>
+      <div class="sla-card-hdr">Notifikasi WA Absensi / Cuti (Saat Klik Simpan Cuti)</div>
       <div class="wa-card-body">
         <label class="wa-check-row" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af;">
           <input id="waAbsensiCutiEnabledChk" type="checkbox" />
@@ -19221,9 +19939,7 @@ function _ensureWaWipCompReadyUi() {
         </div>
       </div>
     `;
-    const refCard = document.getElementById("waWipReadyCard");
-    if (refCard && refCard.nextSibling) pane.insertBefore(cardAc, refCard.nextSibling);
-    else pane.appendChild(cardAc);
+    pane.appendChild(cardAc);
   }
 }
 
@@ -19266,6 +19982,7 @@ function _collectWaSettingsPayload() {
     target_mode: document.getElementById("waTargetMode").value,
     default_group: document.getElementById("waDefaultGroup").value.trim(),
     extra_groups: document.getElementById("waExtraGroups").value.trim(),
+    extra_indiv_phones: (document.getElementById("waExtraIndivPhones")?.value || "").trim(),
     wa_dry_run: !document.getElementById("waLiveModeChk").checked,
     header_text: document.getElementById("waHeaderText").value,
     footer_text: document.getElementById("waFooterText").value,
@@ -19336,31 +20053,40 @@ async function syncWaConfigWithGsheet(direction = "both") {
 
 function renderWaTechTable() {
   const q = String(document.getElementById("waTechSearch")?.value || "").trim().toLowerCase();
-  const list = (waState.technicians || []).filter((t) => !q || `${t.name} ${t.phone} ${t.note}`.toLowerCase().includes(q));
+  const allTechs = waState.technicians || [];
+  const list = allTechs.filter((t) => !q || `${t.name} ${t.phone} ${t.note}`.toLowerCase().includes(q));
+  const selEl = document.getElementById("waIndivSelectedCount");
+  if (selEl) selEl.textContent = String(allTechs.filter((t) => t.active !== false).length);
   const dl = document.getElementById("waTechNameSuggestions");
   if (dl) {
-    dl.innerHTML = (waState.technicians || []).map((t) => `<option value="${escapeHtml(t.name)}"></option>`).join("");
+    dl.innerHTML = allTechs.map((t) => `<option value="${escapeHtml(t.name)}"></option>`).join("");
   }
   const tbody = document.querySelector("#tblWaTechs tbody");
   if (!tbody) return;
-  tbody.innerHTML = list.length ? list.map((t, i) => `
+  tbody.innerHTML = list.length ? list.map((t) => `
     <tr>
-      <td class="col-no">${i + 1}</td>
+      <td style="text-align:center;">
+        <input type="checkbox" ${t.active !== false ? "checked" : ""} onchange="toggleWaTechActive('${_escJsStr(t.name)}', this.checked)" title="Centang untuk ikut dikirim saat mode Individu" />
+      </td>
       <td><b>${escapeHtml(t.name)}</b></td>
       <td>${t.phone ? `<span class="badge ok">${escapeHtml(t.phone)}</span>` : `<span class="badge err">Belum diisi</span>`}</td>
       <td>${escapeHtml(t.note || "-")}</td>
-      <td>
-        <button class="btn btn-sm" style="padding:2px 8px;font-size:11px;" onclick="toggleWaTechActive('${_escJsStr(t.name)}')">
-          ${t.active !== false ? "✅ Aktif" : "⏸ Nonaktif"}
-        </button>
-      </td>
       <td style="white-space:nowrap;">
-        <button class="btn btn-sm" onclick="editWaTechRow('${_escJsStr(t.name)}')">Edit</button>
-        <button class="btn btn-sm" onclick="testSendSingleTech('${_escJsStr(t.name)}')" title="Test kirim WA ke teknisi ini">Test WA</button>
-        <button class="btn btn-sm" style="color:#b91c1c;" onclick="deleteWaTechRow('${_escJsStr(t.name)}')">Hapus</button>
+        <button type="button" class="btn btn-sm" onclick="editWaTechRow('${_escJsStr(t.name)}')">Edit</button>
+        <button type="button" class="btn btn-sm" onclick="testSendSingleTech('${_escJsStr(t.name)}')" title="Test kirim WA ke teknisi ini">Test</button>
+        <button type="button" class="btn btn-sm" style="color:#b91c1c;" onclick="deleteWaTechRow('${_escJsStr(t.name)}')">Hapus</button>
       </td>
     </tr>
-  `).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px;">Belum ada data teknisi</td></tr>`;
+  `).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Belum ada daftar kontak / teknisi</td></tr>`;
+}
+
+async function setAllWaTechActive(activeBool) {
+  const res = await apiPost("/api/wa/technicians", { op: "set_active_bulk", active: !!activeBool });
+  if (res && res.ok) {
+    waState.technicians = res.technicians || [];
+    renderAllWaSections();
+    showToast(activeBool ? "Semua kontak dicentang" : "Centang semua kontak dihapus");
+  }
 }
 
 function editWaTechRow(name) {
@@ -19401,16 +20127,17 @@ async function saveWaTechForm() {
   showToast(`Nomor WA teknisi ${name} disimpan`);
 }
 
-async function toggleWaTechActive(name) {
+async function toggleWaTechActive(name, explicitActive = null) {
   const t = (waState.technicians || []).find((x) => x.name === name);
   if (!t) return;
+  const nextActive = explicitActive === null ? !(t.active !== false) : !!explicitActive;
   const res = await apiPost("/api/wa/technicians", {
     op: "upsert",
     orig_name: t.name,
     name: t.name,
     phone: t.phone || "",
     note: t.note || "",
-    active: !(t.active !== false),
+    active: nextActive,
   });
   if (res && res.ok) {
     waState.technicians = res.technicians || [];
@@ -19525,11 +20252,12 @@ async function deleteCustomWaRule(idx) {
   await saveWaRules();
 }
 
-async function previewAutoWa(switchTab = true) {
+async function previewAutoWa(switchTab = true, ruleIds = null) {
   await saveWaSettings(true);
   await apiPost("/api/wa/config", { rules: waState.config?.rules || [] });
   if (switchTab) switchWaTab("preview");
-  const res = await apiPost("/api/wa/preview", {});
+  const body = Array.isArray(ruleIds) && ruleIds.length ? { rule_ids: ruleIds } : {};
+  const res = await apiPost("/api/wa/preview", body);
   const warnEl = document.getElementById("waMissingPhonesWarn");
   const cardsEl = document.getElementById("waPreviewCards");
   if (!res || !res.ok) {
@@ -22207,10 +22935,12 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
 
   const rows = [];
   const footFlags = [];
+  const rowYellowFlags = [];
   tbl.querySelectorAll("tbody tr, tfoot tr").forEach((tr) => {
     const tds = Array.from(tr.children);
     if (tds.length === 1 && tds[0].colSpan > 1) return;
     const isFoot = !!(tr.parentElement && tr.parentElement.tagName === "TFOOT");
+    rowYellowFlags.push(tr.classList.contains("row-hl-yellow"));
     const rowCells = [];
     for (const entry of keepEntries) {
       const td = tds[entry.srcIdx];
@@ -22325,8 +23055,9 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
     for (let r = 0; r < rows.length; r++) {
       const meta = rowMetas[r];
       const isFootRow = !!footFlags[r];
+      const isYellowRow = !!rowYellowFlags[r];
       if (y + meta.h > totalH - padOut) break;
-      ctx.fillStyle = isFootRow ? "#f0fdfa" : (r % 2 === 0 ? "#ffffff" : "#f8fafc");
+      ctx.fillStyle = isYellowRow ? "#fef08a" : (isFootRow ? "#f0fdfa" : (r % 2 === 0 ? "#ffffff" : "#f8fafc"));
       ctx.fillRect(padOut, y, tableW, meta.h);
       x = padOut;
       for (let i = 0; i < headers.length; i++) {
@@ -22359,7 +23090,7 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
       y += meta.h;
     }
   }
-  return { canvas: cv, headers, rowCount: rows.length, sampleRows: rows.slice(0, 5).map((r) => r.map((c) => c.text)), lastRow: rows.length ? rows[rows.length - 1].map((c) => c.text) : [] };
+  return { canvas: cv, headers, rowCount: rows.length, yellowRows: rowYellowFlags, sampleRows: rows.slice(0, 5).map((r) => r.map((c) => c.text)), lastRow: rows.length ? rows[rows.length - 1].map((c) => c.text) : [] };
 }
 
 async function _copyCanvasPngToClipboard(canvas) {
@@ -22406,12 +23137,25 @@ async function _copyCanvasPngToClipboard(canvas) {
 
 async function captureViewScreenshotToClipboard(btnEl) {
   const isSla = state.activeView === "SLA";
-  const tbl = isSla ? document.getElementById("slaDetailTable") : document.getElementById("dataTable");
+  const isTag = state.activeView === "TAGIHAN";
+  const isRp = state.activeView === "REKAP_PENDING";
+  const isOut = state.activeView === "OUTPUT";
+  const tbl = isSla
+    ? document.getElementById("slaDetailTable")
+    : (isTag
+      ? document.getElementById("tblTagihanInvoice")
+      : (isRp ? document.getElementById("tblRekapPending") : (isOut ? document.getElementById("tblOutputInsentif") : document.getElementById("dataTable"))));
   if (!tbl) return;
-  const activeTech = !isSla ? _getActiveCaseNewTechLabel() : "";
+  const activeTech = state.activeView === "TABLE" ? _getActiveCaseNewTechLabel() : "";
   const titleText = isSla
     ? ((document.getElementById("slaDetailTableHdr")?.textContent || "TAT / VISITED").split("(")[0].trim() + ` (${state.siteCode || "TSM"})`)
-    : `${state.activeTable || "DATA"} (${state.siteCode || "TSM"})${activeTech ? ` • Teknisi: ${activeTech}` : ""}`;
+    : (isTag
+      ? `TAGIHAN INVOICE (${state.siteCode || "TSM"})`
+      : (isRp
+        ? `REKAP PENDING (${state.siteCode || "TSM"})`
+        : (isOut
+          ? `OUTPUT DAN INSENTIF (${state.siteCode || "TSM"})`
+          : `${state.activeTable || "DATA"} (${state.siteCode || "TSM"})${activeTech ? ` • Teknisi: ${activeTech}` : ""}`)));
   const built = _buildTableSnapshotCanvas(tbl, titleText);
   const res = await _copyCanvasPngToClipboard(built.canvas);
   window.__lastCapturedSnap = {
@@ -22423,6 +23167,7 @@ async function captureViewScreenshotToClipboard(btnEl) {
     titleText,
     headers: built.headers,
     rowCount: built.rowCount,
+    yellowRows: built.yellowRows || [],
     sampleRows: built.sampleRows,
     lastRow: built.lastRow,
   };
@@ -23767,7 +24512,522 @@ async function openSebaranLoadView(pushHist = true) {
   await _runWithLoader("Memuat Peta Sebaran Load...", () => loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by || "KOTA"), pushHist ? 150 : 0);
 }
 
+// =====================================================================
+// UNIVERSAL ROW YELLOW PAINT MARKER (SCREEN + PRINT + KAMERA)
+// =====================================================================
+const PAINT_STORAGE_KEY = "tsm_painted_rows_v1";
+const _PAINT_ICON_SVG = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/></svg>';
+let _paintedRowsMap = null;
+
+function _loadPaintedRowsMap() {
+  if (_paintedRowsMap) return _paintedRowsMap;
+  try {
+    const raw = localStorage.getItem(PAINT_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    _paintedRowsMap = (parsed && typeof parsed === "object") ? parsed : {};
+  } catch {
+    _paintedRowsMap = {};
+  }
+  return _paintedRowsMap;
+}
+
+function _savePaintedRowsMap() {
+  try {
+    localStorage.setItem(PAINT_STORAGE_KEY, JSON.stringify(_paintedRowsMap || {}));
+  } catch {}
+}
+
+function _computeRowPaintKey(tr, tblKey) {
+  if (!tr) return "";
+  if (tr.dataset.paintKey) return `${tblKey}::${tr.dataset.paintKey}`;
+  const tds = Array.from(tr.children || []);
+  const parts = [];
+  for (let i = 0; i < tds.length && parts.length < 4; i++) {
+    const td = tds[i];
+    if (i === 0 && td.classList.contains("col-no")) continue;
+    const clone = td.cloneNode(true);
+    clone.querySelectorAll(".no-print").forEach((n) => n.remove());
+    const txt = String(clone.textContent || "").replace(/\s+/g, " ").trim();
+    if (txt && txt !== "-") parts.push(txt);
+  }
+  if (!parts.length && tds[0]) {
+    const clone0 = tds[0].cloneNode(true);
+    clone0.querySelectorAll(".no-print").forEach((n) => n.remove());
+    const t0 = String(clone0.textContent || "").replace(/\s+/g, " ").trim();
+    if (t0) parts.push(t0);
+  }
+  return parts.length ? `${tblKey}::${parts.join("|")}` : "";
+}
+
+function _decorateTablePaintMarkers(tbl, explicitKey = "") {
+  if (!tbl || !tbl.tagName || tbl.tagName !== "TABLE") return;
+  if (
+    tbl.closest("#suratView")
+    || tbl.closest("#dashboardView")
+    || tbl.closest(".co-report-wrap")
+    || tbl.closest(".daily-box")
+    || tbl.closest(".chart-box")
+    || tbl.classList.contains("daily-tbl")
+    || tbl.classList.contains("sla-dash-tbl")
+    || tbl.classList.contains("no-row-paint")
+  ) return;
+  const tbody = tbl.tBodies && tbl.tBodies[0];
+  if (!tbody) return;
+  const map = _loadPaintedRowsMap();
+  const tblKey = explicitKey || (tbl.id === "dataTable" ? (state.activeTable || "TABLE") : (tbl.id || "TBL"));
+  Array.from(tbody.rows || []).forEach((tr) => {
+    const tds = Array.from(tr.children || []);
+    if (!tds.length || (tds.length === 1 && tds[0].colSpan > 1)) return;
+    const firstTd = tds[0];
+    if (firstTd.tagName !== "TD") return;
+    const pKey = _computeRowPaintKey(tr, tblKey);
+    if (!pKey) return;
+    tr.dataset._resolvedPaintKey = pKey;
+    const isPainted = !!map[pKey];
+    tr.classList.toggle("row-hl-yellow", isPainted);
+    let btn = firstTd.querySelector(":scope > .row-paint-btn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "row-paint-btn no-print";
+      btn.title = "Tandai / lepas warna kuning baris ini";
+      btn.setAttribute("aria-label", "Tandai kuning");
+      btn.innerHTML = _PAINT_ICON_SVG;
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        toggleRowPaintMarker(btn);
+      });
+      btn.addEventListener("dblclick", (ev) => ev.stopPropagation());
+      firstTd.insertBefore(btn, firstTd.firstChild);
+    }
+    btn.classList.toggle("is-painted", isPainted);
+  });
+}
+
+function toggleRowPaintMarker(btnEl) {
+  const tr = btnEl ? btnEl.closest("tr") : null;
+  const tbl = tr ? tr.closest("table") : null;
+  if (!tr || !tbl) return;
+  const map = _loadPaintedRowsMap();
+  const pKey = tr.dataset._resolvedPaintKey || _computeRowPaintKey(tr, tbl.id || "TBL");
+  if (!pKey) return;
+  const next = !tr.classList.contains("row-hl-yellow");
+  if (next) map[pKey] = 1;
+  else delete map[pKey];
+  _savePaintedRowsMap();
+  tr.classList.toggle("row-hl-yellow", next);
+  btnEl.classList.toggle("is-painted", next);
+}
+
+let _paintObsScheduled = false;
+function _installUniversalRowPaintObserver() {
+  document.querySelectorAll("table").forEach((t) => _decorateTablePaintMarkers(t));
+  if (typeof MutationObserver === "undefined" || window.__rowPaintObsInstalled) return;
+  window.__rowPaintObsInstalled = true;
+  const obs = new MutationObserver(() => {
+    if (_paintObsScheduled) return;
+    _paintObsScheduled = true;
+    queueMicrotask(() => {
+      _paintObsScheduled = false;
+      document.querySelectorAll("table").forEach((t) => _decorateTablePaintMarkers(t));
+    });
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+}
+
+// =====================================================================
+// TAGIHAN INVOICE (ReceivableBalances Drive U per Site Login)
+// =====================================================================
+const TAGIHAN_COLS = [
+  { key: "no_invoice", label: "No. Invoice", type: "str" },
+  { key: "tgl_invoice", label: "Tgl Inv", type: "date" },
+  { key: "no_scl", label: "No. SCL / SO", type: "str" },
+  { key: "jenis_layanan", label: "Layanan", type: "str" },
+  { key: "teknisi", label: "Teknisi", type: "str" },
+  { key: "customer_tampil", label: "Customer", type: "str" },
+  { key: "nilai", label: "Nilai (IDR)", type: "num", align: "right" },
+  { key: "tgl_jatuh_tempo", label: "Jatuh Tempo", type: "date" },
+  { key: "umur_lewat", label: "Umur Lewat", type: "num", align: "center" },
+  { key: "status_wa", label: "Status WA", type: "str" },
+];
+
+const tagihanState = {
+  site_code: "TSM",
+  rows: [],
+  summary: {},
+  last_updated: "-",
+  source: "-",
+  sortCol: null,
+  sortDir: "asc",
+  colFilters: {},
+};
+
+function _getTagihanColRaw(r, key) {
+  if (!r) return "";
+  if (key === "teknisi") return r.nama_teknisi || "-";
+  if (key === "status_wa") return r.is_excluded ? `Skip WA (${r.excluded_reason || "Principal"})` : "Kirim WA";
+  if (key === "nilai") return Number(r.nilai || 0) || 0;
+  if (key === "umur_lewat") return Number(r.umur_lewat || 0) || 0;
+  return r[key] ?? "";
+}
+
+function _getTagihanColFilterVal(r, key) {
+  if (key === "nilai") return `Rp ${r.nilai_display || "0"}`;
+  if (key === "umur_lewat") {
+    const u = Number(r.umur_lewat || 0);
+    return u > 0 ? `+${u} hr` : `${u} hr`;
+  }
+  return String(_getTagihanColRaw(r, key) || "-").trim() || "-";
+}
+
+function _parseDmyForSort(s) {
+  const m = String(s || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (!m) return 0;
+  let y = Number(m[3]);
+  if (y < 100) y += 2000;
+  return y * 10000 + Number(m[2]) * 100 + Number(m[1]);
+}
+
+function _getTagihanBaseFilteredRows() {
+  const allRows = tagihanState.rows || [];
+  const q = String(document.getElementById("tagihanSearch")?.value || "").trim().toLowerCase();
+  const mode = String(document.getElementById("tagihanFilterMode")?.value || "ALL");
+  const fTech = String(document.getElementById("tagihanFilterTech")?.value || "ALL");
+  return allRows.filter((r) => {
+    if (mode === "WA_ONLY" && r.is_excluded) return false;
+    if (mode === "EXCLUDED" && !r.is_excluded) return false;
+    if (mode === "OVERDUE" && !(Number(r.umur_lewat || 0) > 0)) return false;
+    if (mode === "DUE_SOON" && Number(r.umur_lewat || 0) > 0) return false;
+    if (fTech !== "ALL" && (r.teknisi_key || r.nama_teknisi) !== fTech) return false;
+    if (q) {
+      const hay = `${r.no_invoice} ${r.no_scl} ${r.customer_tampil} ${r.nama_customer} ${r.nama_direct_customer} ${r.nama_teknisi} ${r.jenis_layanan}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function openTagihanColMenu(colKey, ev) {
+  ev.stopPropagation();
+  const pop = document.getElementById("colMenuPopover");
+  const popKey = `tagihan:${colKey}`;
+  if (state.openMenuCol === popKey && pop.style.display === "block") {
+    closeColMenu();
+    return;
+  }
+  pop.classList.remove("pdf-picker-popover");
+  state.openMenuCol = popKey;
+  const colObj = TAGIHAN_COLS.find((c) => c.key === colKey) || { key: colKey, label: colKey };
+  const baseRows = _getTagihanBaseFilteredRows().filter((r) => {
+    for (const [fk, fv] of Object.entries(tagihanState.colFilters || {})) {
+      if (fk === colKey || !fv) continue;
+      const cellStr = _getTagihanColFilterVal(r, fk).toLowerCase();
+      if (Array.isArray(fv)) {
+        if (!fv.some((x) => String(x).trim().toLowerCase() === cellStr)) return false;
+      } else if (typeof fv === "string" && !cellStr.includes(fv.trim().toLowerCase())) {
+        return false;
+      }
+    }
+    return true;
+  });
+  const opts = Array.from(new Set(baseRows.map((r) => _getTagihanColFilterVal(r, colKey)))).sort((a, b) => a.localeCompare(b, "id", { numeric: true }));
+  const curFilter = tagihanState.colFilters[colKey];
+  const selectedSet = Array.isArray(curFilter) ? new Set(curFilter.map((v) => String(v).trim().toLowerCase())) : null;
+  const curText = typeof curFilter === "string" ? curFilter : "";
+  const isAsc = tagihanState.sortCol === colKey && tagihanState.sortDir === "asc";
+  const isDesc = tagihanState.sortCol === colKey && tagihanState.sortDir === "desc";
+
+  const listHtml = opts.length
+    ? opts.map((o) => {
+        const checked = !selectedSet || selectedSet.has(String(o).trim().toLowerCase());
+        return `<label class="col-pop-item" data-opt-val="${escapeHtml(String(o).toLowerCase())}"><input type="checkbox" class="col-pop-chk" value="${escapeHtml(o)}" ${checked ? "checked" : ""} /><span>${escapeHtml(o)}</span></label>`;
+      }).join("")
+    : `<div style="font-size:11.5px;color:var(--muted);padding:6px;">Tidak ada pilihan</div>`;
+
+  const safeKey = _escJsStr(colKey);
+  pop.innerHTML = `
+    <div class="col-pop-hdr">
+      <span>${escapeHtml(colObj.label)}</span>
+      <button class="icon-btn" style="color:#fff;width:22px;height:22px;font-size:13px;" onclick="closeColMenu()">✕</button>
+    </div>
+    <div class="col-pop-section">
+      <button class="col-pop-sort-btn ${isAsc ? "active" : ""}" onclick="applyTagihanColSort('${safeKey}', 'asc')">↑ Urutkan A → Z / Terkecil</button>
+      <button class="col-pop-sort-btn ${isDesc ? "active" : ""}" onclick="applyTagihanColSort('${safeKey}', 'desc')">↓ Urutkan Z → A / Terbesar</button>
+      ${tagihanState.sortCol === colKey ? `<button class="col-pop-sort-btn" onclick="applyTagihanColSort('${safeKey}', null)">↺ Hapus Urutan</button>` : ""}
+    </div>
+    <div class="col-pop-section">
+      <input id="colPopSearch" class="col-pop-search" type="text" value="${escapeHtml(curText)}" placeholder="Cari atau ketik filter..." oninput="filterColMenuList(this.value)" />
+      <div class="col-pop-links">
+        <button class="col-pop-link" onclick="toggleColMenuAll(true)">Pilih Semua</button>
+        <button class="col-pop-link" onclick="toggleColMenuAll(false)">Kosongkan</button>
+      </div>
+      <div id="colPopList" class="col-pop-list">${listHtml}</div>
+    </div>
+    <div class="col-pop-foot">
+      <button class="btn btn-sm" onclick="resetTagihanColFilter('${safeKey}')">Reset Kolom</button>
+      <button class="btn btn-sm btn-primary" onclick="applyTagihanColFilter('${safeKey}')">Terapkan</button>
+    </div>
+  `;
+  pop.style.display = "block";
+  const thRect = ev.currentTarget.getBoundingClientRect();
+  const popW = 252;
+  const left = Math.max(10, Math.min(thRect.left, window.innerWidth - popW - 12));
+  const top = Math.min(thRect.bottom + 4, window.innerHeight - 360);
+  pop.style.left = left + "px";
+  pop.style.top = Math.max(10, top) + "px";
+}
+
+function applyTagihanColSort(colKey, dir) {
+  tagihanState.sortCol = dir ? colKey : null;
+  tagihanState.sortDir = dir || "asc";
+  closeColMenu();
+  renderTagihanInvoiceView();
+}
+
+function applyTagihanColFilter(colKey) {
+  const qVal = (document.getElementById("colPopSearch")?.value || "").trim();
+  const allChks = Array.from(document.querySelectorAll("#colPopList .col-pop-chk"));
+  const checkedVals = allChks.filter((c) => c.checked).map((c) => c.value);
+  if (allChks.length && checkedVals.length < allChks.length) {
+    tagihanState.colFilters[colKey] = checkedVals.length ? checkedVals : ["__NO_MATCH__"];
+  } else if (qVal) {
+    tagihanState.colFilters[colKey] = qVal;
+  } else {
+    delete tagihanState.colFilters[colKey];
+  }
+  closeColMenu();
+  renderTagihanInvoiceView();
+}
+
+function resetTagihanColFilter(colKey) {
+  delete tagihanState.colFilters[colKey];
+  if (tagihanState.sortCol === colKey) {
+    tagihanState.sortCol = null;
+    tagihanState.sortDir = "asc";
+  }
+  closeColMenu();
+  renderTagihanInvoiceView();
+}
+
+function resetAllTagihanFilters() {
+  tagihanState.sortCol = null;
+  tagihanState.sortDir = "asc";
+  tagihanState.colFilters = {};
+  const s = document.getElementById("tagihanSearch");
+  const m = document.getElementById("tagihanFilterMode");
+  const t = document.getElementById("tagihanFilterTech");
+  if (s) s.value = "";
+  if (m) m.value = "ALL";
+  if (t) t.value = "ALL";
+  renderTagihanInvoiceView();
+}
+
+async function openTagihanInvoiceView(pushHist = true) {
+  if (pushHist) _pushHistory({ view: "TAGIHAN", table: "TAGIHAN" }, true);
+  state.activeView = "TAGIHAN";
+  state.activeTable = "TAGIHAN";
+  document.body.dataset.view = "TAGIHAN";
+  setPrintOrientation(true);
+  document.getElementById("pageTitle").textContent = "TAGIHAN INVOICE";
+  document.getElementById("pageSub").textContent = `ReceivableBalances Drive U • Site Login: ${state.siteCode || "TSM"}`;
+  _hideAllMainViews();
+  const tv = document.getElementById("tagihanView");
+  if (tv) tv.style.display = "flex";
+  renderSidebar();
+  await _runWithLoader("Memuat Tagihan Invoice...", () => loadTagihanInvoiceData(true), pushHist ? 150 : 0);
+}
+
+async function loadTagihanInvoiceData(forceSync = false) {
+  const res = await apiGet(`/api/tagihan_invoice${forceSync ? "?sync=1" : ""}`);
+  if (!res || !res.ok) {
+    showToast("Gagal memuat data Tagihan Invoice");
+    return;
+  }
+  tagihanState.site_code = res.site_code || state.siteCode || "TSM";
+  tagihanState.rows = Array.isArray(res.rows) ? res.rows : [];
+  tagihanState.summary = res.summary || {};
+  tagihanState.last_updated = res.last_updated || "-";
+  tagihanState.source = res.source || "-";
+  renderTagihanInvoiceView();
+}
+
+function renderTagihanInvoiceView() {
+  const siteEl = document.getElementById("tagihanSiteBadge");
+  const updEl = document.getElementById("tagihanUpdateBadge");
+  if (siteEl) siteEl.textContent = `Site: ${tagihanState.site_code || state.siteCode || "TSM"}`;
+  if (updEl) updEl.textContent = `${tagihanState.source || "-"} • ${tagihanState.last_updated || "-"}`;
+
+  const sm = tagihanState.summary || {};
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt("tagKpiTotalCnt", String(sm.total_count ?? 0));
+  setTxt("tagKpiTotalAmt", `Rp ${sm.total_nilai_display || "0"}`);
+  setTxt("tagKpiWaCnt", String(sm.wa_count ?? 0));
+  setTxt("tagKpiWaAmt", `Rp ${sm.wa_nilai_display || "0"}`);
+  setTxt("tagKpiExclCnt", String(sm.excluded_count ?? 0));
+  setTxt("tagKpiExclAmt", `Rp ${sm.excluded_nilai_display || "0"}`);
+  setTxt("tagKpiOvCnt", String(sm.overdue_count ?? 0));
+  setTxt("tagKpiOvAmt", `Rp ${sm.overdue_nilai_display || "0"}`);
+
+  const techSel = document.getElementById("tagihanFilterTech");
+  const allRows = tagihanState.rows || [];
+  if (techSel) {
+    const prevTech = techSel.value || "ALL";
+    const techs = Array.from(new Set(allRows.map((r) => r.teknisi_key || r.nama_teknisi).filter((t) => t && t !== "-"))).sort();
+    techSel.innerHTML = `<option value="ALL">Semua Teknisi</option>` + techs.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+    techSel.value = techs.includes(prevTech) ? prevTech : "ALL";
+  }
+
+  const q = String(document.getElementById("tagihanSearch")?.value || "").trim().toLowerCase();
+  const mode = String(document.getElementById("tagihanFilterMode")?.value || "ALL");
+  const fTech = String(techSel?.value || "ALL");
+
+  const filtered = _getTagihanBaseFilteredRows().filter((r) => {
+    for (const [fk, fv] of Object.entries(tagihanState.colFilters || {})) {
+      if (!fv) continue;
+      const cellStr = _getTagihanColFilterVal(r, fk).toLowerCase();
+      if (Array.isArray(fv)) {
+        if (!fv.some((x) => String(x).trim().toLowerCase() === cellStr)) return false;
+      } else if (typeof fv === "string" && !cellStr.includes(fv.trim().toLowerCase())) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  if (tagihanState.sortCol) {
+    const sk = tagihanState.sortCol;
+    const sMeta = TAGIHAN_COLS.find((c) => c.key === sk) || { key: sk, type: "str" };
+    const mul = tagihanState.sortDir === "desc" ? -1 : 1;
+    filtered.sort((a, b) => {
+      if (sMeta.type === "num") {
+        return (Number(_getTagihanColRaw(a, sk) || 0) - Number(_getTagihanColRaw(b, sk) || 0)) * mul;
+      }
+      if (sMeta.type === "date") {
+        return (_parseDmyForSort(_getTagihanColRaw(a, sk)) - _parseDmyForSort(_getTagihanColRaw(b, sk))) * mul;
+      }
+      return String(_getTagihanColRaw(a, sk) || "").localeCompare(String(_getTagihanColRaw(b, sk) || ""), "id", { numeric: true }) * mul;
+    });
+  }
+
+  const hasAnyFilt = !!(q || mode !== "ALL" || fTech !== "ALL" || tagihanState.sortCol || Object.keys(tagihanState.colFilters || {}).length);
+  const resetBtn = document.getElementById("tagihanResetFilterBtn");
+  if (resetBtn) resetBtn.style.display = hasAnyFilt ? "inline-flex" : "none";
+
+  const tbl = document.getElementById("tblTagihanInvoice");
+  const thead = tbl?.querySelector("thead");
+  if (thead) {
+    thead.innerHTML = `<tr class="hdr-titles"><th class="col-no" style="width:52px;text-align:center;">No</th>${TAGIHAN_COLS.map((c) => {
+      const isSorted = tagihanState.sortCol === c.key;
+      const isFiltered = !!(tagihanState.colFilters && tagihanState.colFilters[c.key]);
+      const cls = ["tagihan-th-sortable", isSorted ? "sorted" : "", isFiltered ? "filtered" : ""].filter(Boolean).join(" ");
+      const sortSym = isSorted ? (tagihanState.sortDir === "asc" ? " ▲" : " ▼") : "";
+      const filtSym = isFiltered ? " ⏷" : "";
+      const dropSym = (!sortSym && !filtSym) ? " ▾" : "";
+      const al = c.align ? `style="text-align:${c.align};"` : "";
+      return `<th class="${cls}" ${al} onclick="openTagihanColMenu('${_escJsStr(c.key)}', event)" title="Klik untuk Urutkan &amp; Filter ${escapeHtml(c.label)}">${escapeHtml(c.label)}<span class="no-print" style="opacity:${(sortSym || filtSym) ? 1 : 0.65};font-size:11px;">${sortSym}${filtSym}${dropSym}</span></th>`;
+    }).join("")}</tr>`;
+  }
+
+  const totFiltered = filtered.reduce((acc, r) => acc + (Number(r.nilai || 0) || 0), 0);
+  setTxt("tagihanFilterSummary", `${filtered.length} invoice • Rp ${Math.round(totFiltered).toLocaleString("id-ID")}`);
+
+  const tbody = tbl?.querySelector("tbody");
+  if (!tbody) return;
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:18px;">Tidak ada data ReceivableBalances untuk site <b>${escapeHtml(tagihanState.site_code || "TSM")}</b>. Aktifkan saklar Monitoring ON, klik <b>Update Data</b>, atau <b>Upload CSV/XLSX</b>.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map((r, idx) => {
+    const umur = Number(r.umur_lewat || 0);
+    const umurBadge = umur > 0
+      ? `<span class="badge err">+${umur} hr</span>`
+      : (umur === 0 ? `<span class="badge warn">0 hr</span>` : `<span class="badge neutral">${umur} hr</span>`);
+    const waBadge = r.is_excluded
+      ? `<span class="badge warn" title="Dikecualikan dari WA Tagihan">${escapeHtml(`Skip WA (${r.excluded_reason || "Principal"})`)}</span>`
+      : `<span class="badge ok">Kirim WA</span>`;
+    const custSub = (r.nama_customer && r.customer_tampil && r.nama_customer !== r.customer_tampil)
+      ? `<div style="font-size:10.5px;color:var(--muted);">${escapeHtml(r.nama_customer)}</div>`
+      : "";
+    return `
+      <tr data-paint-key="${escapeHtml(r.no_invoice)}">
+        <td class="col-no">${idx + 1}</td>
+        <td><b>${escapeHtml(r.no_invoice)}</b></td>
+        <td>${escapeHtml(r.tgl_invoice || "-")}</td>
+        <td>${escapeHtml(r.no_scl || "-")}</td>
+        <td>${escapeHtml(r.jenis_layanan || "-")}</td>
+        <td>${escapeHtml(r.nama_teknisi || "-")}</td>
+        <td><b>${escapeHtml(r.customer_tampil || "-")}</b>${custSub}</td>
+        <td style="text-align:right;font-weight:700;">Rp ${escapeHtml(r.nilai_display || "0")}</td>
+        <td>${escapeHtml(r.tgl_jatuh_tempo || "-")}</td>
+        <td style="text-align:center;">${umurBadge}</td>
+        <td>${waBadge}</td>
+      </tr>
+    `;
+  }).join("");
+  _decorateTablePaintMarkers(tbl, "TAGIHAN");
+}
+
+async function syncTagihanDriveU() {
+  showToast("Menyinkronkan ReceivableBalances dari Drive U...");
+  const res = await apiPost("/api/tagihan_invoice/sync", {});
+  if (res && res.ok) {
+    tagihanState.site_code = res.site_code || state.siteCode || "TSM";
+    tagihanState.rows = Array.isArray(res.rows) ? res.rows : [];
+    tagihanState.summary = res.summary || {};
+    tagihanState.last_updated = res.last_updated || "-";
+    tagihanState.source = res.source || "-";
+    renderTagihanInvoiceView();
+    await refreshAppState(true);
+    showToast(`Sync ReceivableBalances (${tagihanState.site_code}): ${tagihanState.rows.length} invoice`);
+  } else {
+    showToast(res?.error || "Gagal sync ReceivableBalances");
+  }
+}
+
+async function uploadTagihanFile(inp) {
+  const f = inp?.files?.[0];
+  if (!f) return;
+  try {
+    await ensureAppEngineReady();
+    let res = null;
+    if (window.USE_LOCAL_ENGINE && window.LocalEngine) {
+      res = await window.LocalEngine.processTagihanFileObject(f, "Upload Manual");
+    } else {
+      const fd = new FormData();
+      fd.append("file", f);
+      const r = await fetch(`${API_BASE}/api/tagihan_invoice/upload`, { method: "POST", body: fd });
+      res = await r.json();
+    }
+    if (res && res.ok) {
+      tagihanState.site_code = res.site_code || state.siteCode || "TSM";
+      tagihanState.rows = Array.isArray(res.rows) ? res.rows : [];
+      tagihanState.summary = res.summary || {};
+      tagihanState.last_updated = res.last_updated || "-";
+      tagihanState.source = res.source || "-";
+      renderTagihanInvoiceView();
+      await refreshAppState(true);
+      showToast(`ReceivableBalances (${tagihanState.site_code}) dimuat: ${tagihanState.rows.length} invoice`);
+    } else {
+      showToast(res?.error || "Gagal membaca file ReceivableBalances");
+    }
+  } catch (err) {
+    showToast(`Error upload: ${err?.message || err}`);
+  } finally {
+    if (inp) inp.value = "";
+  }
+}
+
+async function openWaPreviewTagihan() {
+  if (!_protectedUnlocked.has("WA")) {
+    _requireMenuPassword("WA", () => openWaPreviewTagihan());
+    return;
+  }
+  await openWaView(true, true);
+  await previewAutoWa(true, ["tagihan_invoice"]);
+}
+
 document.body.dataset.view = state.activeView || "DASHBOARD";
+_installUniversalRowPaintObserver();
 ensureAppEngineReady().then(async () => {
   try {
     await apiPost("/api/output_insentif/batal_option", { include_batal: true });
