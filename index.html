@@ -5938,7 +5938,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     wipCompUpdte: {},
     absensiState: null,
     outputJobOverrides: {},
-    outputIncludeBatal: false,
+    outputIncludeBatal: true,
     outputEvRules: { l1: { digits: 1, code: "1" }, l2: { digits: 1, code: "2" }, l3: { digits: 1, code: "3" } },
     pdfFolderConfig: null,
     pdfDirHandles: {},
@@ -6974,7 +6974,7 @@ function doPost(e) {
     mem.absensiState = await idbGet("kv", "absensiState", null);
     ensureLocalAbsensiState();
     mem.outputJobOverrides = (await idbGet("kv", "outputJobOverrides", {})) || {};
-    mem.outputIncludeBatal = !!(await idbGet("kv", "outputIncludeBatal", false));
+    mem.outputIncludeBatal = true;
     mem.outputEvRules = normalizeEvRulesLocal(await idbGet("kv", "outputEvRules", null));
     mem.pdfFolderConfig = await idbGet("kv", "pdfFolderConfig", null);
     mem.pdfDirHandles = (await idbGet("kv", "pdfDirHandles", {})) || {};
@@ -19899,7 +19899,7 @@ const outputInsentifState = {
   month: "",
   current_month: "",
   months: [],
-  include_batal: false,
+  include_batal: true,
   ev_rules: { l1: { digits: 1, code: "1" }, l2: { digits: 1, code: "2" }, l3: { digits: 1, code: "3" } },
   rows: [],
   totals: {},
@@ -22098,7 +22098,10 @@ async function _silentPeriodicSheetSync() {
 }
 
 document.body.dataset.view = state.activeView || "DASHBOARD";
-ensureAppEngineReady().then(() => {
+ensureAppEngineReady().then(async () => {
+  try {
+    await apiPost("/api/output_insentif/batal_option", { include_batal: true });
+  } catch {}
   refreshAppState();
   refreshRekapPdfData(true, false);
   setInterval(() => {
