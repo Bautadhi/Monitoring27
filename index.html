@@ -3528,7 +3528,7 @@ table.clean-table thead th.col-map {
 }
 .sb-pin-wrap {
   position: absolute; transform: translate(-50%, -50%);
-  display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  display: inline-flex; align-items: center; justify-content: center; pointer-events: none;
 }
 .sb-pin {
   pointer-events: auto; border-radius: 999px; border: 1px solid #ffffff; padding: 0 2px;
@@ -3541,7 +3541,8 @@ table.clean-table thead th.col-map {
 .sb-pin.tier-mid { background: linear-gradient(135deg, #d97706, #ea580c); }
 .sb-pin.tier-high { background: linear-gradient(135deg, #e11d48, #be123c); }
 .sb-pin-lbl {
-  margin-top: 1px; padding: 0 3px; border-radius: 3px;
+  position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%);
+  padding: 0 3px; border-radius: 3px;
   background: rgba(15, 23, 42, 0.80); color: #f8fafc; font-size: 7.5px; font-weight: 700; line-height: 1.25;
   white-space: nowrap; max-width: 82px; overflow: hidden; text-overflow: ellipsis;
 }
@@ -9357,7 +9358,7 @@ function doPost(e) {
         const isBatal = isStatusBatalRec(rec);
         let entry = agg.get(areaKey);
         if (!entry) {
-          entry = { key: areaKey, name: areaName, label: areaLbl, kota: kotaV, kecamatan: kecV, qty: 0, pending: 0, selesai: 0, batal: 0 };
+          entry = { key: areaKey, name: areaName, label: areaLbl, kota: kotaV, kecamatan: (groupBy === "KECAMATAN" ? kecV : ""), qty: 0, pending: 0, selesai: 0, batal: 0 };
           agg.set(areaKey, entry);
         }
         entry.qty++;
@@ -22388,8 +22389,8 @@ const SEBARAN_CITY_COORDS = {
   "BANJAR": [-7.3707, 108.5322],
   "KAB. PANGANDARAN": [-7.6845, 108.6492],
   "PANGANDARAN": [-7.6845, 108.6492],
-  "KAB. CILACAP": [-7.4200, 108.8200],
-  "CILACAP": [-7.6200, 108.9500],
+  "KAB. CILACAP": [-7.5500, 108.8800],
+  "CILACAP": [-7.7279, 109.0079],
   "KAB. GARUT": [-7.2279, 107.9087],
   "GARUT": [-7.2279, 107.9087],
   "KAB. SUMEDANG": [-6.8587, 107.9207],
@@ -22408,6 +22409,7 @@ const SEBARAN_CITY_COORDS = {
   "BREBES": [-6.8717, 109.0422],
   "KOTA ADM. JAKARTA TIMUR": [-6.2250, 106.9004],
   "KOTA ADM. JAKARTA UTARA": [-6.1384, 106.8639],
+  "KOTA ADM. JAKARTA SELATAN": [-6.2615, 106.8106],
   "KOTA SERANG": [-6.1149, 106.1502],
   "KUDUS": [-6.8048, 110.8405],
   "KAB. MAGETAN": [-7.6494, 111.3396],
@@ -22522,6 +22524,40 @@ const SEBARAN_KEC_COORDS = {
   "SIDAREJA": [-7.4845, 108.7925],
   "KEDUNGREJA": [-7.5155, 108.7745],
   "PATIMUAN": [-7.5885, 108.7585],
+  "KESUGIHAN": [-7.6175, 109.1214],
+  // Kab. Garut
+  "BANYURESMI": [-7.1605, 107.9517],
+  "KERSAMANAH": [-7.0524, 108.0386],
+  "MALANGBONG": [-7.0589, 108.0878],
+  "PAMEUNGPEUK||KAB. GARUT": [-7.6413, 107.7332],
+  // Kab. Kuningan, Sumedang, Majalengka, Brebes
+  "CIAWIGEBANG": [-6.9718, 108.5834],
+  "SELAJAMBE": [-7.1184, 108.4638],
+  "SUBANG||KAB. KUNINGAN": [-7.1281, 108.5265],
+  "CISITU||KAB. SUMEDANG": [-6.8838, 108.0583],
+  "DARMARAJA": [-6.9122, 108.0556],
+  "JATINUNGGAL": [-6.9469, 108.1661],
+  "LEMAHSUGIH": [-7.0113, 108.1694],
+  "MALAUSMA": [-7.0441, 108.2518],
+  "SALEM||KAB. BREBES": [-7.1791, 108.8009],
+  // Bandung Raya & Luar Priangan Timur
+  "BOJONGLOA KALER": [-6.9387, 107.5937],
+  "RANCASARI": [-6.9434, 107.6764],
+  "BUAHBATU": [-6.9486, 107.6292],
+  "LENGKONG": [-6.9283, 107.6228],
+  "RANCAEKEK": [-6.9603, 107.7575],
+  "CILEUNYI": [-6.9389, 107.7528],
+  "CANGKUANG||KAB. BANDUNG": [-7.0439, 107.5515],
+  "KERTASARI": [-7.1943, 107.6744],
+  "CIMAHI SELATAN": [-6.9027, 107.5397],
+  "DUREN SAWIT": [-6.2291, 106.9291],
+  "TANJUNG PRIOK": [-6.1333, 106.8750],
+  "TEBET||KOTA ADM. JAKARTA SELATAN": [-6.2317, 106.8520],
+  "CIPOCOK JAYA": [-6.1315, 106.1765],
+  "AIR GEGAS": [-2.6980, 106.3922],
+  "DENPASAR BARAT": [-8.6513, 115.1953],
+  "KARAS": [-7.5953, 111.3471],
+  "LUNYUK": [-8.9929, 117.2088],
 };
 
 function _resolveSebaranCoords(item) {
@@ -22529,15 +22565,21 @@ function _resolveSebaranCoords(item) {
   const kec = String(item.kecamatan || "").trim().toUpperCase();
   const kota = String(item.kota || "").trim().toUpperCase();
   if (item.label === "BLANK" && !kota) return null;
-  if (kec && SEBARAN_KEC_COORDS[kec]) {
-    const [lat, lng] = SEBARAN_KEC_COORDS[kec];
-    return { lat, lng, approx: false };
+  const isKecMode = String(item.key || "").includes("||") || sebaranLoadState.group_by === "KECAMATAN";
+  if (isKecMode && kec && kec !== "BLANK") {
+    const kecNoSp = kec.replace(/\s+/g, "");
+    const exactPair = (kota && SEBARAN_KEC_COORDS[`${kec}||${kota}`])
+      || (kota && SEBARAN_KEC_COORDS[`${kecNoSp}||${kota}`]);
+    const hit = exactPair || SEBARAN_KEC_COORDS[kec] || SEBARAN_KEC_COORDS[kecNoSp];
+    if (hit) {
+      return { lat: hit[0], lng: hit[1], approx: false };
+    }
   }
   const cityHit = SEBARAN_CITY_COORDS[kota]
     || Object.entries(SEBARAN_CITY_COORDS).find(([k]) => kota && (kota.includes(k) || k.includes(kota)))?.[1]
     || null;
   if (cityHit) {
-    if (kec && kec !== "BLANK") {
+    if (isKecMode && kec && kec !== "BLANK") {
       let h = 0;
       for (let i = 0; i < kec.length; i++) h = ((h * 31) + kec.charCodeAt(i)) & 0xffff;
       const ang = (h % 360) * (Math.PI / 180);
@@ -23025,13 +23067,25 @@ function renderSebaranMap() {
   const items = sebaranLoadState.items || [];
   const maxQty = Math.max(1, ...items.map((x) => Number(x.qty || 0)));
 
+  const placed = [];
   const pinsHtml = [];
   items.forEach((it) => {
     const c = _resolveSebaranCoords(it);
     if (!c) return;
-    const px = (_mercX(c.lng, zoom) - cx) + w / 2;
-    const py = (_mercY(c.lat, zoom) - cy) + h / 2;
-    if (px < -40 || px > w + 40 || py < -40 || py > h + 40) return;
+    const rawPx = (_mercX(c.lng, zoom) - cx) + w / 2;
+    const rawPy = (_mercY(c.lat, zoom) - cy) + h / 2;
+    if (rawPx < -40 || rawPx > w + 40 || rawPy < -40 || rawPy > h + 40) return;
+
+    let px = rawPx, py = rawPy;
+    for (let step = 0; step < 12; step++) {
+      const clash = placed.some((q) => Math.hypot(px - q.x, py - q.y) < 18);
+      if (!clash) break;
+      const ang = ((step * 65) + 25) * (Math.PI / 180);
+      const rad = 16 + Math.floor(step / 5) * 12;
+      px = rawPx + Math.cos(ang) * rad;
+      py = rawPy + Math.sin(ang) * rad;
+    }
+    placed.push({ x: px, y: py });
 
     const ratio = (Number(it.qty || 0)) / maxQty;
     const qtyNum = Number(it.qty || 0);
