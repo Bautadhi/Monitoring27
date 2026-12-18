@@ -816,9 +816,10 @@ body[data-theme="light"] #chartTeknisi .tech-grp:hover { background: rgba(15, 23
 .table-card {
   width: 100%; margin: 0;
   background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  display: flex; flex-direction: column; height: calc(100vh - 40px - 4mm);
+  display: flex; flex-direction: column; height: calc(100vh - 40px - 4mm); min-height: 0;
   box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04); overflow: hidden;
 }
+.table-card > .table-bar { flex-shrink: 0; }
 .table-bar {
   padding: 7px 10px; border-bottom: 1px solid var(--border);
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
@@ -1922,8 +1923,29 @@ img.doc-trd-gbj-sig { max-width: 155px; }
 .wa-tagihan-box {
   background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 10px;
 }
+.tagihan-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface-soft);
+}
+.tagihan-scroll > * {
+  flex-shrink: 0;
+}
+.tagihan-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
 .tagihan-kpis {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 2px;
 }
 @media (max-width: 900px) { .tagihan-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tagihan-kpi {
@@ -2082,7 +2104,7 @@ table tbody tr.row-hl-yellow:hover > td {
     background: var(--dash-grad) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;
     padding: 8px !important; border-radius: 0 !important;
   }
-  .table-scroll, .sla-scroll, .surat-scroll, .surat-paper, .doc-layout, .doc-pages-stack {
+  .table-scroll, .sla-scroll, .tagihan-scroll, .surat-scroll, .surat-paper, .doc-layout, .doc-pages-stack {
     display: block !important; width: 100% !important; height: auto !important;
     min-width: 0 !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important;
     overflow: visible !important; position: static !important; background: #fff !important;
@@ -2133,7 +2155,9 @@ table tbody tr.row-hl-yellow:hover > td {
   body[data-view="REKAP_PENDING"] .rp-scroll,
   body[data-view="RUSAK_BERULANG"] .rb-view,
   body[data-view="RUSAK_BERULANG"] .rb-scroll,
-  body[data-view="RUSAK_BERULANG"] .rb-table-wrap {
+  body[data-view="RUSAK_BERULANG"] .rb-table-wrap,
+  body[data-view="TAGIHAN"] .tagihan-scroll,
+  body[data-view="TAGIHAN"] .tagihan-table-wrap {
     overflow: visible !important; max-height: none !important; height: auto !important;
     margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important;
     box-sizing: border-box !important;
@@ -4373,6 +4397,334 @@ body[data-theme="dark"] .rb-chain-node {
   .sb-map-stage { min-height: 300px; }
 }
 
+/* REPORTSTOCK / PART WIP LOOKUP & PRIORITY PDS */
+.part-wip-lookup-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+}
+.btn-part-stock-find {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.btn-part-stock-find:hover {
+  background: #dbeafe;
+  border-color: #3b82f6;
+  color: #1e40af;
+  transform: translateY(-1px);
+}
+body[data-theme="dark"] .btn-part-stock-find {
+  background: #1e3a8a;
+  border-color: #60a5fa;
+  color: #dbeafe;
+}
+body[data-theme="dark"] .btn-part-stock-find:hover {
+  background: #2563eb;
+  border-color: #93c5fd;
+  color: #ffffff;
+}
+@media print {
+  .btn-part-stock-find { display: none !important; }
+}
+
+.rs-stock-modal, .rs-prio-modal {
+  display: flex;
+  flex-direction: column;
+}
+.rs-stock-modal {
+  width: fit-content;
+  min-width: min(560px, 95vw);
+  max-width: 96vw;
+  max-height: 92vh;
+}
+.rs-modal-body {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#tblReportStock {
+  width: max-content;
+  min-width: 100%;
+}
+#tblReportStock th,
+#tblReportStock td {
+  white-space: nowrap;
+}
+.rs-star-btn {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-weight: 700;
+}
+.rs-star-btn:hover {
+  background: #fde68a;
+}
+.rs-star-btn.is-active {
+  background: #f59e0b;
+  color: #ffffff;
+  border-color: #d97706;
+}
+.rs-update-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rs-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+}
+.rs-search-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 260px;
+  max-width: 440px;
+}
+.rs-input {
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 12px;
+}
+.rs-input-sm {
+  max-width: 160px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+.rs-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.rs-kpi-card {
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.rs-kpi-lbl {
+  font-size: 11px;
+  color: var(--muted);
+}
+.rs-kpi-val {
+  font-size: 14px;
+  font-weight: 800;
+}
+.rs-prio-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: rgba(245, 158, 11, 0.10);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  font-size: 11.5px;
+}
+.rs-prio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  font-weight: 700;
+  font-size: 11px;
+}
+.rs-row-prio td {
+  background: rgba(245, 158, 11, 0.08);
+}
+.rs-sec-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.rs-tbl-wrap {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  overflow: auto;
+  max-height: 430px;
+}
+.rs-prio-hint {
+  margin: 0 0 10px 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.rs-prio-add-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.rs-prio-sec-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.rs-count-pill {
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  font-size: 11px;
+}
+.rs-prio-active-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--soft);
+}
+.rs-prio-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+}
+.rs-prio-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rs-prio-sites-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 165px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--soft);
+}
+.rs-site-chip {
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rs-site-chip.is-selected {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+@media (max-width: 720px) {
+  .rs-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* SWITCH TAT TOKO COMPLETE MASUK TAT */
+.sla-toko-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--soft);
+  cursor: pointer;
+  user-select: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.sla-toko-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.sla-sw-track {
+  position: relative;
+  display: inline-block;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 0.16s ease;
+  flex-shrink: 0;
+}
+.sla-sw-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease;
+}
+.sla-toko-switch input:checked + .sla-sw-track {
+  background: #0f766e;
+}
+.sla-toko-switch input:checked + .sla-sw-track .sla-sw-thumb {
+  transform: translateX(14px);
+}
+.sla-toko-switch:has(input:checked) {
+  background: rgba(15, 118, 110, 0.12);
+  border-color: rgba(15, 118, 110, 0.45);
+}
+
 
 
 
@@ -4694,6 +5046,11 @@ body[data-theme="dark"] .rb-chain-node {
             <select id="slaMonthSel" class="select-sm" onchange="onSlaFilterChange()">
               <option value="ALL">Semua Bulan Case</option>
             </select>
+            <label id="slaTokoCompleteSwitchWrap" class="sla-toko-switch" style="display:none;" title="Aktifkan untuk semua layanan (KL, Kunjungan, Toko, Luar Kota): Case berstatus COMPLETE/COMPLETED tanpa Tgl Invoice/Serah Terima tetap dianggap Masuk TAT selama belum melewati batas TAT s/d hari ini">
+              <input id="slaTokoCompleteChk" type="checkbox" onchange="toggleSlaAllServicesCompleteSwitch(this.checked)" />
+              <span class="sla-sw-track"><span class="sla-sw-thumb"></span></span>
+              <span id="slaMasterCompleteLbl" class="sla-sw-lbl">Complete Masuk TAT (Semua)</span>
+            </label>
           </div>
           <div class="bar-group">
             <button class="btn btn-soft btn-sm" onclick="openLiburnasModal()">📅 Tanggal Merah</button>
@@ -5077,17 +5434,13 @@ body[data-theme="dark"] .rb-chain-node {
             <span id="tagihanUpdateBadge" class="badge neutral">ReceivableBalances: -</span>
           </div>
           <div class="bar-group">
-            <label class="btn btn-soft btn-sm" style="cursor:pointer;margin:0;">
-              📂 Upload CSV/XLSX
-              <input id="tagihanManualFile" type="file" accept=".csv,.xlsx,.xls" style="display:none;" onchange="uploadTagihanFile(this)" />
-            </label>
             <button class="btn btn-soft btn-sm" onclick="captureViewScreenshotToClipboard(this)" title="Ambil screenshot tabel ke clipboard">📷</button>
             <button class="btn btn-soft btn-sm" onclick="printActiveViewWithLoader()">🖨 Cetak</button>
             <button class="btn btn-primary btn-sm" onclick="openWaPreviewTagihan()">💬 Kirim / Preview WA Tagihan</button>
           </div>
         </div>
 
-        <div class="sla-scroll">
+        <div class="tagihan-scroll">
           <div class="tagihan-kpis">
             <div class="tagihan-kpi">
               <div class="k">Total Tagihan Site</div>
@@ -5131,7 +5484,7 @@ body[data-theme="dark"] .rb-chain-node {
             </div>
           </div>
 
-          <div style="overflow:auto;max-height:60vh;border:1px solid var(--border);border-radius:8px;">
+          <div class="tagihan-table-wrap">
             <table id="tblTagihanInvoice" class="clean-table">
               <thead>
                 <tr class="hdr-titles">
@@ -5394,11 +5747,18 @@ body[data-theme="dark"] .rb-chain-node {
 <div id="modalSlaBreakdown" class="modal-backdrop" onclick="if(event.target===this) closeModalWithBack('modalSlaBreakdown')">
   <div class="modal modal-xl">
     <div class="modal-header">
-      <div style="display:flex;align-items:center;gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
         <button class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalSlaBreakdown')">← Kembali</button>
-        <span id="slaBreakTitle">Detail Grafik TAT</span>
+        <span id="slaBreakTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Detail Grafik TAT</span>
       </div>
-      <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalSlaBreakdown')">✕</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <label id="slaBreakTokoSwitchWrap" class="sla-toko-switch" style="display:none;" title="Aktifkan agar Case berstatus COMPLETE/COMPLETED dengan Tgl Invoice/Serah Terima kosong pada layanan ini tetap dianggap Masuk TAT selama belum melewati batas TAT s/d hari ini">
+          <input id="slaBreakTokoChk" type="checkbox" onchange="toggleSlaBreakdownServiceSwitch(this.checked)" />
+          <span class="sla-sw-track"><span class="sla-sw-thumb"></span></span>
+          <span id="slaBreakCompleteLbl" class="sla-sw-lbl">Complete Masuk TAT</span>
+        </label>
+        <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalSlaBreakdown')">✕</button>
+      </div>
     </div>
     <div id="slaBreakBody" class="modal-body"></div>
   </div>
@@ -5664,6 +6024,61 @@ body[data-theme="dark"] .rb-chain-node {
       <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalRusakBerulang')">✕</button>
     </div>
     <div id="rbModalBody" class="modal-body rb-modal-body"></div>
+  </div>
+</div>
+
+<!-- MODAL: CEK STOK NASIONAL PDS (REPORTSTOCK) -->
+<div id="modalReportStock" class="modal-backdrop" onclick="if(event.target===this) closeModalWithBack('modalReportStock')">
+  <div class="modal modal-lg rs-stock-modal">
+    <div class="modal-header" style="gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalReportStock')">← Kembali</button>
+        <span id="reportStockModalTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Stok PDS</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <span id="reportStockUpdateBadge" class="rs-update-pill" style="display:none;" title="Tanggal update file ReportStock"></span>
+        <button type="button" id="btnReportStockPriority" class="btn btn-sm rs-star-btn" onclick="openReportStockPriorityModal()" title="Atur urutan PDS Prioritas">★ Prioritas</button>
+        <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalReportStock')">✕</button>
+      </div>
+    </div>
+    <div id="reportStockModalBody" class="modal-body rs-modal-body"></div>
+  </div>
+</div>
+
+<!-- MODAL: PENGATURAN PDS PRIORITAS -->
+<div id="modalReportStockPriority" class="modal-backdrop" onclick="if(event.target===this) closeModalWithBack('modalReportStockPriority')">
+  <div class="modal rs-prio-modal" style="max-width:580px;width:94vw;max-height:88vh;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <button class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalReportStockPriority')">← Kembali</button>
+        <span>★ Pengaturan PDS Prioritas</span>
+      </div>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalReportStockPriority')">✕</button>
+    </div>
+    <div class="modal-body rs-prio-body" style="overflow-y:auto;">
+      <p class="rs-prio-hint">
+        PDS yang berada di daftar prioritas akan otomatis ditampilkan di urutan paling atas pada hasil cek stok part (sesuai nomor urut #1, #2, #3...) selama PDS tersebut memiliki <b>Available QTY &gt; 0</b>.
+      </p>
+      <div class="rs-prio-add-row">
+        <input id="prioAddManualInput" type="text" class="rs-input" placeholder="Ketik kode PDS (misal: BDG, CRB, TSM)" onkeydown="if(event.key==='Enter'){event.preventDefault();addManualPriorityPds();}" />
+        <button type="button" class="btn btn-primary btn-sm" onclick="addManualPriorityPds()">+ Tambah</button>
+      </div>
+      <div class="rs-prio-sec-title">Urutan PDS Prioritas Aktif <span id="prioActiveCountBadge" class="rs-count-pill">0</span></div>
+      <div id="prioActiveList" class="rs-prio-active-list"></div>
+
+      <div class="rs-prio-sec-title" style="margin-top:12px;">
+        <span>Pilih dari Daftar PDS Nasional</span>
+        <input id="prioSiteFilterInput" type="text" class="rs-input rs-input-sm" placeholder="Filter kode PDS..." oninput="renderPriorityPdsPickerGrid()" />
+      </div>
+      <div id="prioAvailableSites" class="rs-prio-sites-grid"></div>
+    </div>
+    <div class="modal-footer" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <button type="button" class="btn btn-soft btn-sm" onclick="clearPriorityPdsDraft()">🗑 Kosongkan</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalReportStockPriority')">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveReportStockPriorityFromModal()">💾 Simpan Prioritas</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -6776,10 +7191,22 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
       const scRemUp = _u(rec.scRemarks);
       const validSlaLike = !!(rec.caseNo && tCase && !isCanceledRow(rec) && statusPendUp !== "WIP NR" && scRemUp !== "WIP NR");
 
-      const pushMetricRec = (arr, tEnd, sumber, layLabel, target) => {
+      const effCompleteMap = mem.slaCompleteMetMap || { "KONSUMEN LANGSUNG": false, "KUNJUNGAN": false, "TOKO": false, "LUAR KOTA": false };
+      const pushMetricRec = (arr, tEnd, sumber, layLabel, target, metricKind = "OTHER") => {
         const elapsed = countSlaDays(tCase, tEnd || todayDate, holidaysSet, "workdays");
-        const isDone = !!tEnd;
-        const status = isDone ? (elapsed <= target ? "MET" : "OVER") : "OVER";
+        const rawIsDone = !!tEnd;
+        const wUp = _u(rec.workStatus);
+        const sUp = statSclUp || "NEW";
+        const svcMetOn = !!(metricKind === "SLA" && effCompleteMap[layLabel]);
+        const tokoMetApplied = (
+          svcMetOn
+          && !rawIsDone
+          && (wUp === "COMPLETED" || wUp === "COMPLETE" || sUp === "COMPLETED" || sUp === "COMPLETE")
+          && elapsed <= target
+        );
+        const isDone = rawIsDone || tokoMetApplied;
+        const status = rawIsDone ? (elapsed <= target ? "MET" : "OVER") : (tokoMetApplied ? "MET" : "OVER");
+        const effSumber = tokoMetApplied ? "COMPLETED (Today)" : sumber;
         arr.push({
           no_case: rec.caseNo,
           no_scl: sclNo,
@@ -6787,15 +7214,17 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
           tgl_case: fmtDDMMYYYY(tCase),
           tgl_case_iso: fmtISODate(tCase),
           tgl_selesai: tEnd ? fmtDDMMYYYY(tEnd) : "-",
-          sumber_tgl: sumber,
+          sumber_tgl: effSumber,
+          raw_is_done: rawIsDone,
+          raw_sumber_tgl: sumber,
           layanan: layLabel,
           target,
           hari: elapsed,
           selisih: Math.max(0, elapsed - target),
           status,
           is_done: isDone,
-          scl_status: statSclUp || "NEW",
-          work_status: _s(rec.workStatus) || statSclUp || "NEW",
+          scl_status: sUp,
+          work_status: _s(rec.workStatus) || sUp,
           teknisi: normTech(rec.teknisi),
           pemilik: rec.nama,
           type_produk: rec.partDemand || rec.extDemand || "",
@@ -6812,7 +7241,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
         if (tInv) { tDone = tInv; sumber = "TGL INVOICED"; }
         else if (tSt) { tDone = tSt; sumber = "TGL SERAH TERIMA"; }
         else if (tBr) { tDone = tBr; sumber = "TGL BERES"; }
-        pushMetricRec(asr10SlaRecords, tDone, sumber, layUp, SLA_TARGETS[layUp]);
+        pushMetricRec(asr10SlaRecords, tDone, sumber, layUp, SLA_TARGETS[layUp], "SLA");
       }
 
       // Build VISITED record (TGL CASE -> TGL SERVICE, same service rules/targets as TAT)
@@ -7057,6 +7486,42 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
   // --------------------------------------------------------------------------
   // In-Memory State Backed by IndexedDB
   // --------------------------------------------------------------------------
+  function normalizeCompleteMetMapLocal(rawVal, tokoFallback = false) {
+    const out = { "KONSUMEN LANGSUNG": false, "KUNJUNGAN": false, "TOKO": !!tokoFallback, "LUAR KOTA": false };
+    if (rawVal && typeof rawVal === "object" && !Array.isArray(rawVal)) {
+      for (const k of SERVICE_ORDER) {
+        if (k in rawVal) out[k] = !!rawVal[k];
+      }
+    } else if (Array.isArray(rawVal)) {
+      for (const it of rawVal) {
+        const u = _u(it);
+        if (u in out) out[u] = true;
+      }
+    } else if (typeof rawVal === "string") {
+      const txt = _u(rawVal);
+      if (txt === "ALL") {
+        for (const k of SERVICE_ORDER) out[k] = true;
+      } else if (txt && !["NONE", "0", "FALSE"].includes(txt)) {
+        for (const tok of txt.split(",")) {
+          const u = tok.trim();
+          if (u in out) out[u] = true;
+        }
+      }
+    }
+    return out;
+  }
+
+  function loadInitialCompleteMetMapLocal() {
+    try {
+      const rawMap = localStorage.getItem("tsm_sla_complete_met_map");
+      if (rawMap) return normalizeCompleteMetMapLocal(JSON.parse(rawMap));
+      const legacy = localStorage.getItem("tsm_sla_toko_complete_met") === "1";
+      return normalizeCompleteMetMapLocal(null, legacy);
+    } catch {
+      return { "KONSUMEN LANGSUNG": false, "KUNJUNGAN": false, "TOKO": false, "LUAR KOTA": false };
+    }
+  }
+
   const mem = {
     initialized: false,
     records: [],
@@ -7107,6 +7572,20 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     outputIncludeBatal: true,
     outputEvRules: { l1: { digits: 1, code: "1" }, l2: { digits: 1, code: "2" }, l3: { digits: 1, code: "3" } },
     nrTsnCache: { ok: false, no_tsn: "", map: {}, seri_kembali_count: 0, ts: 0, source: "local" },
+    tagihanRawRows: [],
+    tagihanMeta: null,
+    reportStockIndex: null,
+    reportStockPriority: (() => {
+      try {
+        const raw = localStorage.getItem("tsm_report_stock_priority");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {}
+      return [];
+    })(),
+    slaCompleteMetMap: loadInitialCompleteMetMapLocal(),
     pdfFolderConfig: null,
     pdfDirHandles: {},
     _model: null,
@@ -7881,7 +8360,7 @@ function doPost(e) {
         skipped: true,
         blocked_non_tsm: true,
         site: curSite,
-        error: `Kirim ke Google Sheet khusus site TSM (site aktif: ${curSite}).`,
+        error: `Khusus site TSM (site aktif: ${curSite}).`,
       };
     }
     const target = String(url || "").trim();
@@ -7892,7 +8371,7 @@ function doPost(e) {
         skipped: true,
         poly_sites_local: true,
         source: _hasPolySiteData() ? "polySiteData" : "local",
-        message: "Tersimpan lokal & Polytron Sites (sinkron Google Sheet dilewati di server internal).",
+        message: "Tersimpan lokal & Polytron Sites.",
       };
     }
     try {
@@ -7939,7 +8418,7 @@ function doPost(e) {
         blocked_non_tsm: true,
         site: curSite,
         rows: [],
-        error: `Baca Google Sheet khusus site TSM (site aktif: ${curSite}).`,
+        error: `Khusus site TSM (site aktif: ${curSite}).`,
       };
     }
     const isPoly = _isPolytronSitesHost();
@@ -8126,6 +8605,17 @@ function doPost(e) {
     mem.lastFileMtimes = await idbGet("kv", "lastFileMtimes", { pending: 0, beres: 0, pendingStr: "", beresStr: "", site: "" });
     mem.tagihanRawRows = await idbGet("kv", "tagihanRawRows", []);
     mem.tagihanMeta = await idbGet("kv", "tagihanMeta", null);
+    const savedStockIdx = await idbGet("kv", "reportStockIndex", null);
+    if (savedStockIdx && typeof savedStockIdx === "object" && savedStockIdx.byPart) {
+      savedStockIdx.byCompact = buildReportStockCompactMapLocal(savedStockIdx.byPart);
+      mem.reportStockIndex = savedStockIdx;
+    }
+    const savedStockPrio = await idbGet("kv", "reportStockPriority", null);
+    if (Array.isArray(savedStockPrio)) {
+      mem.reportStockPriority = normalizePriorityPdsLocal(savedStockPrio);
+    } else {
+      mem.reportStockPriority = normalizePriorityPdsLocal(mem.reportStockPriority || []);
+    }
     mem.driveUActive = !!(await idbGet("kv", "driveUActive", false));
     const savedPrev = await idbGet("kv", "prevPendingTotal", null);
     mem.prevPendingTotal = (typeof savedPrev === "number" && Number.isFinite(savedPrev)) ? savedPrev : null;
@@ -8160,6 +8650,23 @@ function doPost(e) {
     mem.siteCode = (_u(lsSite || savedSite || "TSM").replace(/[^A-Z0-9_-]/g, "")) || "TSM";
     const savedCashOp = await idbGet("kv", "cashOpname", null);
     if (savedCashOp && typeof savedCashOp === "object") mem.cashOpname = _normalizeCashOpnameLocal(savedCashOp);
+    const savedSlaMap = await idbGet("kv", "slaCompleteMetMap", null);
+    if (savedSlaMap && typeof savedSlaMap === "object") {
+      mem.slaCompleteMetMap = normalizeCompleteMetMapLocal(savedSlaMap);
+      try {
+        localStorage.setItem("tsm_sla_complete_met_map", JSON.stringify(mem.slaCompleteMetMap));
+        localStorage.setItem("tsm_sla_toko_complete_met", mem.slaCompleteMetMap["TOKO"] ? "1" : "0");
+      } catch {}
+    } else {
+      const savedSlaTkm = await idbGet("kv", "slaTokoCompleteMet", null);
+      if (typeof savedSlaTkm === "boolean") {
+        mem.slaCompleteMetMap = normalizeCompleteMetMapLocal(null, savedSlaTkm);
+        try {
+          localStorage.setItem("tsm_sla_complete_met_map", JSON.stringify(mem.slaCompleteMetMap));
+          localStorage.setItem("tsm_sla_toko_complete_met", savedSlaTkm ? "1" : "0");
+        } catch {}
+      }
+    }
 
     if (_hasPolySiteData()) {
       try {
@@ -8223,6 +8730,11 @@ function doPost(e) {
 
     computeDerivedModel(mem);
     mem.initialized = true;
+    setTimeout(() => {
+      if (window.USE_LOCAL_ENGINE && mem.driveUHandle) {
+        syncAuxDriveUInBackground().catch(() => {});
+      }
+    }, 1500);
     })();
     return _loadIdbPromise;
   }
@@ -8327,7 +8839,7 @@ function doPost(e) {
     for await (const [name, handle] of dirHandle.entries()) {
       const up = name.toUpperCase();
       if (handle.kind === "file" && (up.endsWith(".CSV") || up.endsWith(".XLSX"))) {
-        if (up === "ASR10_PENDING.CSV" || up === "ASR10_BERES.CSV" || up.startsWith("ASR10_BERES_3_BULAN") || up === "RECEIVABLEBALANCES.CSV" || up === "RECEIVABLEBALANCES.XLSX") {
+        if (up === "ASR10_PENDING.CSV" || up === "ASR10_BERES.CSV" || up.startsWith("ASR10_BERES_3_BULAN") || up === "RECEIVABLEBALANCES.CSV" || up === "RECEIVABLEBALANCES.XLSX" || up === "REPORTSTOCK.CSV" || up === "REPORTSTOCK.XLSX") {
           found[up] = { handle, dir: dirHandle, name };
         }
       } else if (handle.kind === "directory" && up === "REPORT" && depth === 0) {
@@ -8508,18 +9020,22 @@ function doPost(e) {
         const fp = byUp.get("ASR10_PENDING.CSV");
         const fb = byUp.get("ASR10_BERES.CSV");
         const fr = byUp.get("RECEIVABLEBALANCES.CSV") || byUp.get("RECEIVABLEBALANCES.XLSX");
+        const fs = byUp.get("REPORTSTOCK.CSV") || byUp.get("REPORTSTOCK.XLSX");
         const site = mem.siteCode || "TSM";
         const fa = byUp.get(`ASR10_BERES_3_BULAN_${site}.CSV`) || byUp.get("ASR10_BERES_3_BULAN_TSM.CSV") || byUp.get("ASR10_BERES_3_BULAN.CSV");
-        if (!fp && !fb && !fr) {
-          alert("Pilih file ASR10_PENDING.csv / ASR10_BERES.csv / ReceivableBalances.csv dari folder U:\\REPORT.");
+        if (!fp && !fb && !fr && !fs) {
+          alert("Pilih file ASR10_PENDING.csv / ASR10_BERES.csv / ReceivableBalances.csv / ReportStock.csv dari folder U:\\REPORT.");
           return;
         }
         try {
           if (fr) await processTagihanFileObject(fr, "Drive U");
+          if (fs) await processReportStockFileObject(fs, "Drive U");
           if (!fp && !fb) {
             if (typeof refreshAppState === "function") await refreshAppState(true);
             if (window.state?.activeView === "TAGIHAN" && typeof loadTagihanInvoiceData === "function") await loadTagihanInvoiceData();
-            if (typeof showToast === "function") showToast(`ReceivableBalances (${site}) disimpan ke cache lokal`);
+            if (typeof showToast === "function") {
+              showToast(fs && !fr ? "ReportStock nasional disimpan ke cache lokal" : `ReceivableBalances (${site}) disimpan ke cache lokal`);
+            }
             return;
           }
           mem.driveUFolderName = "CSV Drive U";
@@ -8720,12 +9236,13 @@ function doPost(e) {
     };
   }
 
-  async function saveTagihanMatrixLocal(matrix, sourceLabel, lastModifiedMs = 0) {
+  async function saveTagihanMatrixLocal(matrix, sourceLabel, lastModifiedMs = 0, fileSize = 0) {
     const parsedAll = parseReceivableBalancesMatrixLocal(matrix);
     mem.tagihanRawRows = parsedAll;
     mem.tagihanMeta = {
       source: sourceLabel || "ReceivableBalances",
       lastModified: lastModifiedMs || Date.now(),
+      fileSize: Number(fileSize || 0),
       last_updated: fmtDateTimeSec(lastModifiedMs || Date.now()),
       total_all_sites: parsedAll.length,
     };
@@ -8739,7 +9256,7 @@ function doPost(e) {
     if (!mem.initialized) await loadCoreStateFromIdb();
     if (!file) throw new Error("Pilih file ReceivableBalances (.csv / .xlsx)");
     const matrix = await parseTabularFileObject(file);
-    return await saveTagihanMatrixLocal(matrix, `${label} (${file.name || "ReceivableBalances"})`, file.lastModified || Date.now());
+    return await saveTagihanMatrixLocal(matrix, `${label} (${file.name || "ReceivableBalances"})`, file.lastModified || Date.now(), Number(file.size || 0));
   }
 
   async function processTagihanEntryLocal(entry, label = "Drive U") {
@@ -8750,12 +9267,14 @@ function doPost(e) {
         : entry.handle;
       const file = await freshHandle.getFile();
       const mtime = file.lastModified || 0;
+      const fsize = Number(file.size || 0);
       const prevMeta = mem.tagihanMeta || {};
-      if (prevMeta.fileName === entry.name && prevMeta.lastModified === mtime && Array.isArray(mem.tagihanRawRows) && mem.tagihanRawRows.length) {
+      const sameSize = !fsize || !prevMeta.fileSize || prevMeta.fileSize === fsize;
+      if (prevMeta.fileName === entry.name && prevMeta.lastModified === mtime && sameSize && Array.isArray(mem.tagihanRawRows) && mem.tagihanRawRows.length) {
         return { unchanged: true, state: getTagihanStateLocal(mem.siteCode) };
       }
       const matrix = await parseTabularFileObject(file);
-      const st = await saveTagihanMatrixLocal(matrix, `${label} (${entry.name})`, mtime);
+      const st = await saveTagihanMatrixLocal(matrix, `${label} (${entry.name})`, mtime, fsize);
       mem.tagihanMeta.fileName = entry.name;
       await idbSet("kv", "tagihanMeta", mem.tagihanMeta);
       return { unchanged: false, state: st };
@@ -8763,6 +9282,455 @@ function doPost(e) {
       addLog("TagihanInvoice", `Gagal membaca ${entry.name || "ReceivableBalances"}: ${err?.message || err}`);
       return null;
     }
+  }
+
+  function normStockPartLocal(val) {
+    return _normSp(val).toUpperCase();
+  }
+
+  function compactStockPartLocal(val) {
+    return _s(val).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+
+  function parseStockQtyLocal(val) {
+    if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+    let s = _normSp(val);
+    if (!s || s === "-") return 0;
+    s = s.replace(/\s+/g, "");
+    if (s.includes(",") && s.includes(".")) {
+      s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+    } else if (s.includes(",")) {
+      const pts = s.split(",");
+      if (pts.length === 2 && pts[1].length === 3 && /^-?\d+$/.test(pts[0]) && /^\d+$/.test(pts[1])) {
+        s = s.replace(/,/g, "");
+      } else {
+        s = s.replace(",", ".");
+      }
+    }
+    const n = Number(s);
+    if (Number.isFinite(n)) return n;
+    const m = s.match(/-?\d+(?:\.\d+)?/);
+    return m ? Number(m[0]) || 0 : 0;
+  }
+
+  function fmtStockQtyLocal(val) {
+    const n = Number(val || 0);
+    if (!Number.isFinite(n)) return "0";
+    if (Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+    return n.toFixed(2).replace(/\.?0+$/, "");
+  }
+
+  function splitStockPartCodesLocal(rawQuery) {
+    const text = _s(rawQuery);
+    if (!text) return [];
+    const out = [];
+    const seen = new Set();
+    for (const tok of text.split(/[,;\r\n]+/)) {
+      const p = normStockPartLocal(tok);
+      if (!p || p === "-" || p === "0" || p === "NONE" || p === "NULL" || p === "NA" || p === "N/A") continue;
+      if (!seen.has(p)) {
+        seen.add(p);
+        out.push(p);
+      }
+    }
+    return out;
+  }
+
+  function normalizePriorityPdsLocal(items) {
+    const rawList = typeof items === "string"
+      ? items.split(/[,;\r\n\s]+/)
+      : (Array.isArray(items) ? items : []);
+    const out = [];
+    const seen = new Set();
+    for (const it of rawList) {
+      const code = _normSp(it).toUpperCase();
+      if (!code || seen.has(code)) continue;
+      seen.add(code);
+      out.push(code);
+    }
+    return out;
+  }
+
+  function buildReportStockCompactMapLocal(byPart) {
+    const map = {};
+    for (const p of Object.keys(byPart || {})) {
+      const ck = compactStockPartLocal(p);
+      if (!ck) continue;
+      if (!map[ck]) map[ck] = [];
+      map[ck].push(p);
+    }
+    return map;
+  }
+
+  function resolveStockColIndicesLocal(headerRow) {
+    const idxMap = new Map();
+    (headerRow || []).forEach((cell, ci) => {
+      const k = _normSp(cell).toLowerCase();
+      if (k && !idxMap.has(k)) idxMap.set(k, ci);
+    });
+    const find = (aliases, fb) => {
+      for (const a of aliases) {
+        if (idxMap.has(a)) return idxMap.get(a);
+      }
+      return fb;
+    };
+    return {
+      site: find(["site", "cabang", "pds"], 2),
+      lokasi: find(["lokasi", "location", "gudang"], 3),
+      tipe_lokasi: find(["tipe lokasi", "type lokasi", "tipe_lokasi"], 4),
+      nik: find(["nik"], 5),
+      nama: find(["nama", "nama teknisi", "teknisi"], 6),
+      part: find(["part", "kode part", "no part", "part no"], 7),
+      deskripsi_part: find(["deskripsi part", "nama part", "deskripsi"], 8),
+      stok_um: find(["stok um", "uom", "satuan"], 14),
+      qty: find(["qty", "stok", "qty stok"], 15),
+      qty_alloc: find(["qty alloc", "alloc", "qty_alloc"], 16),
+      available_qty: find(["available qty", "avail qty", "available", "qty available"], 17),
+    };
+  }
+
+  function indexReportStockRowLocal(stateObj, row, cm) {
+    if (!Array.isArray(row)) return;
+    const get = (k) => (cm[k] < row.length ? row[cm[k]] : "");
+    const site = _normSp(get("site")).toUpperCase();
+    if (site) stateObj.sitesSet.add(site);
+    const tipe = _normSp(get("tipe_lokasi")).toUpperCase();
+    if (tipe !== "SPAREPART BAIK" && tipe !== "SPAREPART TEKNISI") return;
+    const avail = parseStockQtyLocal(get("available_qty"));
+    if (avail <= 0) return;
+    const part = normStockPartLocal(get("part"));
+    if (!site || !part) return;
+    const tipeFlag = tipe === "SPAREPART BAIK" ? 0 : 1;
+    const qtyVal = parseStockQtyLocal(get("qty"));
+    const allocVal = parseStockQtyLocal(get("qty_alloc"));
+    const desc = _normSp(get("deskripsi_part"));
+    const uom = _normSp(get("stok_um")) || "EA";
+    let bucket = stateObj.byPart[part];
+    if (!bucket) {
+      bucket = { d: desc || "-", u: uom, r: [] };
+      stateObj.byPart[part] = bucket;
+    } else if ((!bucket.d || bucket.d === "-") && desc) {
+      bucket.d = desc;
+    }
+    bucket.r.push([
+      site,
+      tipeFlag,
+      _normSp(get("lokasi")) || "-",
+      _normSp(get("nik")),
+      _normSp(get("nama")) || "-",
+      qtyVal,
+      allocVal,
+      avail,
+    ]);
+    stateObj.kept += 1;
+  }
+
+  function parseReportStockMatrixLocal(matrix) {
+    const stateObj = { byPart: {}, sitesSet: new Set(), kept: 0 };
+    if (!Array.isArray(matrix) || matrix.length < 2) return stateObj;
+    let cm = null;
+    for (let i = 0; i < matrix.length; i++) {
+      const row = matrix[i];
+      if (!Array.isArray(row) || !row.some((c) => _s(c) !== "")) continue;
+      if (!cm) {
+        cm = resolveStockColIndicesLocal(row);
+        continue;
+      }
+      indexReportStockRowLocal(stateObj, row, cm);
+    }
+    return stateObj;
+  }
+
+  function parseReportStockCsvTextLocal(text) {
+    const stateObj = { byPart: {}, sitesSet: new Set(), kept: 0 };
+    if (!text) return stateObj;
+    const clean = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+    const nlIdx = clean.indexOf("\n");
+    const firstLine = (nlIdx >= 0 ? clean.slice(0, nlIdx) : clean).replace(/\r$/, "");
+    const delim = detectDelimiter(firstLine);
+    const hdr = parseCsvSingleLine(firstLine, delim);
+    const cm = resolveStockColIndicesLocal(hdr);
+    let pos = nlIdx >= 0 ? nlIdx + 1 : clean.length;
+    const len = clean.length;
+    while (pos < len) {
+      let end = clean.indexOf("\n", pos);
+      if (end < 0) end = len;
+      const lineEnd = (end > pos && clean.charCodeAt(end - 1) === 13) ? end - 1 : end;
+      let line = clean.slice(pos, lineEnd);
+      pos = end + 1;
+      if (!line) continue;
+      let qCount = 0;
+      for (let k = 0; k < line.length; k++) if (line.charCodeAt(k) === 34) qCount++;
+      while ((qCount & 1) === 1 && pos < len) {
+        let end2 = clean.indexOf("\n", pos);
+        if (end2 < 0) end2 = len;
+        const lineEnd2 = (end2 > pos && clean.charCodeAt(end2 - 1) === 13) ? end2 - 1 : end2;
+        const nextPart = clean.slice(pos, lineEnd2);
+        for (let k = 0; k < nextPart.length; k++) if (nextPart.charCodeAt(k) === 34) qCount++;
+        line += "\n" + nextPart;
+        pos = end2 + 1;
+      }
+      const row = parseCsvSingleLine(line, delim);
+      indexReportStockRowLocal(stateObj, row, cm);
+    }
+    return stateObj;
+  }
+
+  function getReportStockMetaLocal() {
+    const idx = mem.reportStockIndex || {};
+    const priorityPds = normalizePriorityPdsLocal(mem.reportStockPriority || []);
+    const allSites = Array.from(new Set([...(idx.sites || []), ...priorityPds])).sort();
+    return {
+      ok: true,
+      has_data: Number(idx.rowCount || 0) > 0,
+      source: idx.source || "Belum ada file ReportStock",
+      last_updated: idx.last_updated || "-",
+      part_count: Number(idx.partCount || 0),
+      row_count: Number(idx.rowCount || 0),
+      site_count: allSites.length,
+      all_sites: allSites,
+      priority_pds: priorityPds,
+    };
+  }
+
+  async function saveReportStockParsedLocal(stateObj, sourceLabel, lastModifiedMs = 0, fileName = "", fileSize = 0) {
+    const sites = Array.from(stateObj.sitesSet || []).sort();
+    const byPart = stateObj.byPart || {};
+    const idxPayload = {
+      source: sourceLabel || "ReportStock",
+      lastModified: lastModifiedMs || Date.now(),
+      fileSize: Number(fileSize || 0),
+      last_updated: fmtDateTimeSec(lastModifiedMs || Date.now()),
+      fileName: fileName || "",
+      sites,
+      partCount: Object.keys(byPart).length,
+      rowCount: Number(stateObj.kept || 0),
+      byPart,
+    };
+    const persistPayload = { ...idxPayload };
+    idxPayload.byCompact = buildReportStockCompactMapLocal(byPart);
+    mem.reportStockIndex = idxPayload;
+    await idbSet("kv", "reportStockIndex", persistPayload);
+    const meta = getReportStockMetaLocal();
+    addLog("ReportStock", `${sourceLabel}: ${meta.part_count} part / ${meta.row_count} baris stok nasional (${meta.site_count} PDS)`);
+    return meta;
+  }
+
+  async function processReportStockFileObject(file, label = "Upload Manual") {
+    if (!mem.initialized) await loadCoreStateFromIdb();
+    if (!file) throw new Error("Pilih file ReportStock (.csv / .xlsx)");
+    const fname = file.name || "ReportStock.csv";
+    let parsedState;
+    if (fname.toLowerCase().endsWith(".csv")) {
+      const buf = await readRawArrayBufferWithRetry(file, 3);
+      const text = new TextDecoder("utf-8").decode(new Uint8Array(buf));
+      parsedState = parseReportStockCsvTextLocal(text);
+    } else {
+      const matrix = await parseTabularFileObject(file);
+      parsedState = parseReportStockMatrixLocal(matrix);
+    }
+    return await saveReportStockParsedLocal(parsedState, `${label} (${fname})`, file.lastModified || Date.now(), fname, Number(file.size || 0));
+  }
+
+  async function processReportStockEntryLocal(entry, label = "Drive U", force = false) {
+    if (!entry || !entry.handle) return null;
+    try {
+      const freshHandle = (entry.dir && entry.name && typeof entry.dir.getFileHandle === "function")
+        ? await entry.dir.getFileHandle(entry.name)
+        : entry.handle;
+      const file = await freshHandle.getFile();
+      const mtime = file.lastModified || 0;
+      const fsize = Number(file.size || 0);
+      const prev = mem.reportStockIndex || {};
+      const sameSize = !fsize || !prev.fileSize || prev.fileSize === fsize;
+      if (!force && prev.fileName === entry.name && prev.lastModified === mtime && sameSize && prev.byPart && Number(prev.rowCount || 0) > 0) {
+        return { unchanged: true, meta: getReportStockMetaLocal() };
+      }
+      const meta = await processReportStockFileObject(file, label);
+      return { unchanged: false, meta };
+    } catch (err) {
+      addLog("ReportStock", `Gagal membaca ${entry.name || "ReportStock"}: ${err?.message || err}`);
+      return null;
+    }
+  }
+
+  async function savePriorityPdsLocal(items) {
+    const plist = normalizePriorityPdsLocal(items);
+    mem.reportStockPriority = plist;
+    try { localStorage.setItem("tsm_report_stock_priority", JSON.stringify(plist)); } catch {}
+    await idbSet("kv", "reportStockPriority", plist);
+    const meta = getReportStockMetaLocal();
+    addLog("ReportStock", `Simpan PDS Prioritas: ${plist.length ? plist.join(", ") : "(kosong)"}`);
+    return {
+      ok: true,
+      priority_pds: plist,
+      all_sites: meta.all_sites,
+      updated_at: fmtDateTimeSec(Date.now()),
+    };
+  }
+
+  function lookupReportStockLocal(partQuery) {
+    const meta = getReportStockMetaLocal();
+    const idx = mem.reportStockIndex || {};
+    const byPart = idx.byPart || {};
+    const byCompact = idx.byCompact || {};
+    const priorityPds = meta.priority_pds || [];
+    const prioRankMap = new Map(priorityPds.map((code, i) => [code, i + 1]));
+
+    let reqParts = splitStockPartCodesLocal(partQuery);
+    if (!reqParts.length && normStockPartLocal(partQuery)) {
+      reqParts = [normStockPartLocal(partQuery)];
+    }
+
+    const matchedRows = [];
+    const seenParts = new Set();
+    const pushBucket = (p, bucket) => {
+      if (!bucket) return;
+      const desc = bucket.d || "-";
+      const uom = bucket.u || "EA";
+      for (const item of (bucket.r || [])) {
+        if (!Array.isArray(item) || item.length < 8) continue;
+        const tipeStr = Number(item[1] || 0) === 0 ? "SPAREPART BAIK" : "SPAREPART TEKNISI";
+        matchedRows.push({
+          part: p,
+          deskripsi: desc,
+          site: String(item[0] || ""),
+          lokasi: String(item[2] || "-"),
+          tipe_lokasi: tipeStr,
+          nik: String(item[3] || ""),
+          nama: String(item[4] || "-"),
+          stok_um: uom,
+          qty: Number(item[5] || 0),
+          qty_alloc: Number(item[6] || 0),
+          available_qty: Number(item[7] || 0),
+        });
+      }
+    };
+
+    for (const req of reqParts) {
+      if (byPart[req]) {
+        seenParts.add(req);
+        pushBucket(req, byPart[req]);
+        continue;
+      }
+      const ck = compactStockPartLocal(req);
+      for (const cand of (byCompact[ck] || [])) {
+        if (!seenParts.has(cand)) {
+          seenParts.add(cand);
+          pushBucket(cand, byPart[cand]);
+        }
+      }
+    }
+
+    const pdsAgg = new Map();
+    for (const rec of matchedRows) {
+      const key = `${rec.part}||${rec.site}`;
+      let entry = pdsAgg.get(key);
+      if (!entry) {
+        const rank = prioRankMap.has(rec.site) ? prioRankMap.get(rec.site) : null;
+        entry = {
+          part: rec.part,
+          deskripsi: rec.deskripsi,
+          site: rec.site,
+          priority_rank: rank,
+          is_priority: rank !== null,
+          qty_baik: 0,
+          qty_teknisi: 0,
+          total_available: 0,
+          stok_um: rec.stok_um,
+          lokasi_count: 0,
+          teknisi_names: [],
+        };
+        pdsAgg.set(key, entry);
+      }
+      if (rec.tipe_lokasi === "SPAREPART BAIK") {
+        entry.qty_baik += rec.available_qty;
+      } else {
+        entry.qty_teknisi += rec.available_qty;
+        if (rec.nama && rec.nama !== "-" && !entry.teknisi_names.includes(rec.nama)) {
+          entry.teknisi_names.push(rec.nama);
+        }
+      }
+      entry.total_available += rec.available_qty;
+      entry.lokasi_count += 1;
+    }
+
+    const pdsSummary = Array.from(pdsAgg.values()).map((it) => ({
+      ...it,
+      qty_baik_display: fmtStockQtyLocal(it.qty_baik),
+      qty_teknisi_display: fmtStockQtyLocal(it.qty_teknisi),
+      total_available_display: fmtStockQtyLocal(it.total_available),
+      teknisi_preview: it.teknisi_names.length ? it.teknisi_names.join(", ") : "-",
+    }));
+    pdsSummary.sort((a, b) => {
+      const pa = a.priority_rank !== null ? a.priority_rank : 999999;
+      const pb = b.priority_rank !== null ? b.priority_rank : 999999;
+      if (pa !== pb) return pa - pb;
+      if (b.total_available !== a.total_available) return b.total_available - a.total_available;
+      if (a.site !== b.site) return a.site.localeCompare(b.site);
+      return a.part.localeCompare(b.part);
+    });
+
+    const siteTotalMap = new Map();
+    for (const it of pdsSummary) {
+      siteTotalMap.set(it.site, (siteTotalMap.get(it.site) || 0) + it.total_available);
+    }
+
+    const detailRows = matchedRows.map((rec) => {
+      const rank = prioRankMap.has(rec.site) ? prioRankMap.get(rec.site) : null;
+      return {
+        ...rec,
+        priority_rank: rank,
+        is_priority: rank !== null,
+        qty_display: fmtStockQtyLocal(rec.qty),
+        qty_alloc_display: fmtStockQtyLocal(rec.qty_alloc),
+        available_qty_display: fmtStockQtyLocal(rec.available_qty),
+        tipe_short: rec.tipe_lokasi === "SPAREPART BAIK" ? "BAIK (Gudang)" : "TEKNISI",
+      };
+    });
+    detailRows.sort((a, b) => {
+      const pa = a.priority_rank !== null ? a.priority_rank : 999999;
+      const pb = b.priority_rank !== null ? b.priority_rank : 999999;
+      if (pa !== pb) return pa - pb;
+      const sa = siteTotalMap.get(a.site) || 0;
+      const sb = siteTotalMap.get(b.site) || 0;
+      if (sb !== sa) return sb - sa;
+      if (a.site !== b.site) return a.site.localeCompare(b.site);
+      const ta = a.tipe_lokasi === "SPAREPART BAIK" ? 0 : 1;
+      const tb = b.tipe_lokasi === "SPAREPART BAIK" ? 0 : 1;
+      if (ta !== tb) return ta - tb;
+      if (b.available_qty !== a.available_qty) return b.available_qty - a.available_qty;
+      return a.lokasi.localeCompare(b.lokasi);
+    });
+
+    const totalAvail = detailRows.reduce((s, r) => s + r.available_qty, 0);
+    const totalBaik = detailRows.reduce((s, r) => s + (r.tipe_lokasi === "SPAREPART BAIK" ? r.available_qty : 0), 0);
+    const totalTek = detailRows.reduce((s, r) => s + (r.tipe_lokasi === "SPAREPART TEKNISI" ? r.available_qty : 0), 0);
+    const uniquePds = [];
+    const seenPds = new Set();
+    for (const it of pdsSummary) {
+      if (!seenPds.has(it.site)) {
+        seenPds.add(it.site);
+        uniquePds.push(it.site);
+      }
+    }
+
+    return {
+      ...meta,
+      ok: true,
+      query: _normSp(partQuery),
+      parts: reqParts,
+      pds_summary: pdsSummary,
+      rows: detailRows,
+      pds_with_stock: uniquePds,
+      pds_count: uniquePds.length,
+      total_available: totalAvail,
+      total_available_display: fmtStockQtyLocal(totalAvail),
+      total_baik: totalBaik,
+      total_baik_display: fmtStockQtyLocal(totalBaik),
+      total_teknisi: totalTek,
+      total_teknisi_display: fmtStockQtyLocal(totalTek),
+    };
   }
 
   async function syncFromDriveUHandle(dirHandle = mem.driveUHandle, requestPerm = true, opts = {}) {
@@ -8784,9 +9752,10 @@ function doPost(e) {
       const hp = map["ASR10_PENDING.CSV"];
       const hb = map["ASR10_BERES.CSV"];
       const hr = map["RECEIVABLEBALANCES.CSV"] || map["RECEIVABLEBALANCES.XLSX"];
+      const hs = map["REPORTSTOCK.CSV"] || map["REPORTSTOCK.XLSX"];
       const site = mem.siteCode || "TSM";
       const ha = map[`ASR10_BERES_3_BULAN_${site}.CSV`] || map["ASR10_BERES_3_BULAN.CSV"] || map["ASR10_BERES_3_BULAN_TSM.CSV"];
-      if (!hp && !hb && !(opts.tagihanOnlyOk && hr)) {
+      if (!hp && !hb && !(opts.tagihanOnlyOk && hr) && !(opts.stockOnlyOk && hs)) {
         if (!opts.silent && typeof window.__closeLocalProgress === "function") window.__closeLocalProgress();
         if (!opts.silent && typeof showToast === "function") showToast("File ASR10_PENDING.csv / ASR10_BERES.csv tidak ditemukan di folder terpilih");
         return null;
@@ -8794,7 +9763,13 @@ function doPost(e) {
 
       if (!hp && !hb && hr && opts.tagihanOnlyOk) {
         await processTagihanEntryLocal(hr, "Drive U");
+        if (hs) await processReportStockEntryLocal(hs, "Drive U");
         return { unchanged: false, rows: (mem.records || []).length, tagihanOnly: true };
+      }
+
+      if (!hp && !hb && hs && opts.stockOnlyOk) {
+        await processReportStockEntryLocal(hs, "Drive U", !!opts.force);
+        return { unchanged: false, rows: (mem.records || []).length, stockOnly: true };
       }
 
       const fpMeta = hp ? await hp.handle.getFile() : null;
@@ -8806,10 +9781,9 @@ function doPost(e) {
       const sameBeres = !!mbStr && mbStr === (prev.beresStr || "");
       const sameSite = site === (prev.site || "");
 
-      let tagihanUpdated = false;
-      if (hr) {
-        const tr = await processTagihanEntryLocal(hr, "Drive U");
-        if (tr && !tr.unchanged) tagihanUpdated = true;
+      // ReceivableBalances & ReportStock diperbarui di latar belakang saja jika file berubah (tidak memblokir Update Data / Monitoring ASR10)
+      if ((hr || hs) && !opts.tagihanOnlyOk && !opts.stockOnlyOk) {
+        setTimeout(() => { syncAuxDriveUInBackground().catch(() => {}); }, 80);
       }
 
       if (!opts.force && (mem.records || []).length > 0 && samePending && sameBeres && sameSite) {
@@ -8818,7 +9792,7 @@ function doPost(e) {
         if (!opts.silent) {
           addLog("DriveU", `Tidak ada perubahan Drive U (Pending: ${mpStr} • Beres: ${mbStr})`);
         }
-        return { unchanged: !tagihanUpdated, rows: mem.records.length, pendingStr: mpStr, beresStr: mbStr };
+        return { unchanged: true, rows: mem.records.length, pendingStr: mpStr, beresStr: mbStr };
       }
 
       if (!opts.silent) await reportLocalProgress(26, "Membaca ASR10_PENDING.csv...");
@@ -8852,7 +9826,49 @@ function doPost(e) {
     }
   }
 
-  // Auto monitor loop for Standalone Mode when Monitoring Saklar ON (cek berkala setiap 60 detik)
+  let _auxBgSyncRunning = false;
+  async function syncAuxDriveUInBackground() {
+    if (_auxBgSyncRunning || !mem.driveUHandle) return { ok: false, skipped: true };
+    _auxBgSyncRunning = true;
+    try {
+      const perm = await mem.driveUHandle.queryPermission({ mode: "read" });
+      if (perm !== "granted") return { ok: false, noPerm: true };
+      const map = await findCsvEntriesInDirHandle(mem.driveUHandle);
+      const hr = map["RECEIVABLEBALANCES.CSV"] || map["RECEIVABLEBALANCES.XLSX"];
+      const hs = map["REPORTSTOCK.CSV"] || map["REPORTSTOCK.XLSX"];
+      let changedTagihan = false;
+      let changedStock = false;
+      if (hr) {
+        const tr = await processTagihanEntryLocal(hr, "Drive U");
+        if (tr && !tr.unchanged) changedTagihan = true;
+      }
+      if (hs) {
+        const sr = await processReportStockEntryLocal(hs, "Drive U");
+        if (sr && !sr.unchanged) changedStock = true;
+      }
+      if (changedTagihan && window.state?.activeView === "TAGIHAN" && typeof loadTagihanInvoiceData === "function") {
+        loadTagihanInvoiceData().catch(() => {});
+      }
+      const stockModalEl = document.getElementById("modalReportStock");
+      if (changedStock && stockModalEl && stockModalEl.classList.contains("open") && typeof openReportStockLookup === "function") {
+        openReportStockLookup(document.getElementById("reportStockModalTitle")?.textContent?.replace(/^Stok PDS\s*—\s*/i, "") || "", false).catch(() => {});
+      }
+      return { ok: true, changedTagihan, changedStock };
+    } catch {
+      return { ok: false };
+    } finally {
+      _auxBgSyncRunning = false;
+    }
+  }
+
+  // Background auto-sync ReceivableBalances & ReportStock ONLY if files changed (berjalan di latar belakang terlepas dari saklar Monitoring)
+  const AUX_DRIVE_U_MONITOR_MS = 60 * 1000;
+  setInterval(() => {
+    if (!window.USE_LOCAL_ENGINE || !mem.driveUHandle) return;
+    syncAuxDriveUInBackground().catch(() => {});
+  }, AUX_DRIVE_U_MONITOR_MS);
+
+  // Auto monitor loop for Standalone Mode when Monitoring Saklar ON (cek ASR10_PENDING & ASR10_BERES setiap 60 detik)
   const DRIVE_U_MONITOR_MS = 60 * 1000;
   setInterval(async () => {
     if (!window.USE_LOCAL_ENGINE || !mem.monitoringOn || !mem.driveUHandle) return;
@@ -8862,7 +9878,6 @@ function doPost(e) {
         if (typeof refreshAppState === "function") await refreshAppState(true);
         if (typeof _syncSebaranAfterDataChange === "function") await _syncSebaranAfterDataChange(true);
         if (window.state?.activeView === "TABLE" && typeof loadTableData === "function") await loadTableData();
-        else if (window.state?.activeView === "TAGIHAN" && typeof loadTagihanInvoiceData === "function") await loadTagihanInvoiceData();
         else if (window.state?.activeView === "SLA" && typeof loadSlaData === "function") await loadSlaData();
         if (typeof showToast === "function") {
           showToast(`Auto-Update ASR10: Data Drive U disinkronkan (Pending: ${res.pendingStr} • Beres: ${res.beresStr})`);
@@ -10536,6 +11551,7 @@ function doPost(e) {
         repair_count: 0,
         wa_dry_run: mem.waDryRun,
         site_code: mem.siteCode || "TSM",
+        tagihan_total_count: getTagihanStateLocal(mem.siteCode || "TSM").summary?.total_count || 0,
         tagihan_wa_count: getTagihanStateLocal(mem.siteCode || "TSM").summary?.wa_count || 0,
         logs: mem.logs.slice(0, 30),
       };
@@ -10846,16 +11862,51 @@ function doPost(e) {
       const holidaysSet = new Set((mem.holidays || []).map((h) => h.iso_date));
       const curMonthLbl = fmtMMMYY(model.todayDate);
       const monthUp = (!reqMonth || reqMonth === "CURRENT") ? curMonthLbl : reqMonth;
+      const rawSvcs = u.searchParams.get("complete_met_services");
+      const rawTkm = u.searchParams.get("toko_complete_met");
+      const baseMap = normalizeCompleteMetMapLocal(mem.slaCompleteMetMap);
+      let effMap;
+      if (kind !== "SLA") {
+        effMap = { "KONSUMEN LANGSUNG": false, "KUNJUNGAN": false, "TOKO": false, "LUAR KOTA": false };
+      } else if (rawSvcs !== null) {
+        effMap = normalizeCompleteMetMapLocal(rawSvcs);
+      } else if (rawTkm !== null) {
+        effMap = { ...baseMap, "TOKO": ["1", "true", "yes", "ya"].includes(String(rawTkm).toLowerCase()) };
+      } else {
+        effMap = baseMap;
+      }
 
       const baseRecs = kind === "VISITED"
         ? (model.asr10VisitedRecords || [])
         : (kind === "FINISH7" ? (model.asr10Finish7Records || []) : (model.asr10SlaRecords || []));
-      const allRecs = mode === "workdays" ? baseRecs : baseRecs.map((r) => {
-        const d1 = parseDateObj(r.tgl_case);
-        const d2 = r.is_done ? parseDateObj(r.tgl_selesai) : model.todayDate;
-        const h = countSlaDays(d1, d2, holidaysSet, "calendar");
-        const status = r.is_done ? (h <= r.target ? "MET" : "OVER") : "OVER";
-        return { ...r, hari: h, selisih: Math.max(0, h - r.target), status };
+      const allRecs = baseRecs.map((r) => {
+        const rawDone = typeof r.raw_is_done === "boolean" ? r.raw_is_done : !!r.is_done;
+        const rawSumber = r.raw_sumber_tgl || r.sumber_tgl;
+        let h = r.hari;
+        if (mode !== "workdays") {
+          const d1 = parseDateObj(r.tgl_case);
+          const d2 = rawDone ? parseDateObj(r.tgl_selesai) : model.todayDate;
+          h = countSlaDays(d1, d2, holidaysSet, "calendar");
+        }
+        const wUp = _u(r.work_status);
+        const sUp = _u(r.scl_status);
+        const svcMet = !!(
+          kind === "SLA"
+          && effMap[r.layanan]
+          && !rawDone
+          && (wUp === "COMPLETED" || wUp === "COMPLETE" || sUp === "COMPLETED" || sUp === "COMPLETE")
+          && h <= r.target
+        );
+        const isDone = rawDone || svcMet;
+        const status = rawDone ? (h <= r.target ? "MET" : "OVER") : (svcMet ? "MET" : "OVER");
+        return {
+          ...r,
+          hari: h,
+          selisih: Math.max(0, h - r.target),
+          is_done: isDone,
+          status,
+          sumber_tgl: svcMet ? "COMPLETED (Today)" : rawSumber,
+        };
       });
 
       const order = kind === "VISITED" ? VISITED_ORDER : (kind === "FINISH7" ? FINISH7_ORDER : SERVICE_ORDER);
@@ -10875,6 +11926,8 @@ function doPost(e) {
       return {
         ok: true,
         kind,
+        complete_met_services: effMap,
+        toko_complete_met: !!effMap["TOKO"],
         month: monthUp,
         mode,
         summary: baseSum.summary,
@@ -10896,6 +11949,11 @@ function doPost(e) {
 
     if (p === "/api/gsheet/config") {
       return { ok: true, config: mem.gsheetConfig, apps_script_template: LOCAL_APPS_SCRIPT_TEMPLATE };
+    }
+
+    if (p === "/api/sla/settings") {
+      const m = normalizeCompleteMetMapLocal(mem.slaCompleteMetMap);
+      return { ok: true, complete_met_services: m, toko_complete_met: !!m["TOKO"] };
     }
 
     if (p === "/api/sla/holidays") {
@@ -11186,6 +12244,25 @@ function doPost(e) {
         } catch {}
       }
       return getTagihanStateLocal(mem.siteCode || "TSM");
+    }
+
+    if (p === "/api/report_stock/lookup") {
+      if (["1", "true", "yes"].includes(String(u.searchParams.get("sync") || "").toLowerCase()) && mem.driveUHandle) {
+        try {
+          const perm = await mem.driveUHandle.queryPermission({ mode: "read" });
+          if (perm === "granted") {
+            const map = await findCsvEntriesInDirHandle(mem.driveUHandle);
+            const hs = map["REPORTSTOCK.CSV"] || map["REPORTSTOCK.XLSX"];
+            if (hs) await processReportStockEntryLocal(hs, "Drive U");
+          }
+        } catch {}
+      }
+      return lookupReportStockLocal(u.searchParams.get("part") || "");
+    }
+
+    if (p === "/api/report_stock/priority") {
+      const meta = getReportStockMetaLocal();
+      return { ok: true, priority_pds: meta.priority_pds, all_sites: meta.all_sites };
     }
 
     if (p === "/api/rusak_berulang") {
@@ -11840,7 +12917,7 @@ function doPost(e) {
   async function _pullNoSuratBrowser() {
     const curSite = _u(mem.siteCode || "TSM") || "TSM";
     if (curSite !== "TSM") {
-      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSite, error: `Baca Google Sheet khusus site TSM (site aktif: ${curSite}).` };
+      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSite, error: `Khusus site TSM (site aktif: ${curSite}).` };
     }
     if (_isPolytronSitesHost()) {
       const sharedRows = await _polySiteGet(`no_surat_ledger_${curSite}`, []);
@@ -11851,7 +12928,7 @@ function doPost(e) {
     const gc = mem.gsheetConfig || {};
     const gasUrl = _resolveNoSuratGasUrlBrowser();
     if (!_s(gc.no_surat_read_url) && !_s(gc.master_spreadsheet_url) && !gasUrl) {
-      return { ok: false, skipped: true, error: "Endpoint Google Sheet NO_SURAT belum diatur." };
+      return { ok: false, skipped: true, error: "Endpoint NO_SURAT belum diatur." };
     }
     const f = await fetchSheetRowsBrowser(gc.no_surat_read_url, gc.master_spreadsheet_url, "NO_SURAT", "get_no_surat", gasUrl);
     if (!f.ok) return f;
@@ -12070,7 +13147,7 @@ function doPost(e) {
   async function _pullWipCompBrowser() {
     const curSiteWc = _u(mem.siteCode || "TSM") || "TSM";
     if (curSiteWc !== "TSM") {
-      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSiteWc, error: `Baca Google Sheet khusus site TSM (site aktif: ${curSiteWc}).` };
+      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSiteWc, error: `Khusus site TSM (site aktif: ${curSiteWc}).` };
     }
     if (_isPolytronSitesHost()) {
       const shared = await _polySiteGet("wip_comp_updte", null);
@@ -12130,7 +13207,7 @@ function doPost(e) {
   async function _pullAbsensiBrowser(sheetName) {
     const curSite = _u(mem.siteCode || "TSM") || "TSM";
     if (curSite !== "TSM") {
-      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSite, error: `Baca Google Sheet khusus site TSM (site aktif: ${curSite}).` };
+      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSite, error: `Khusus site TSM (site aktif: ${curSite}).` };
     }
     if (_isPolytronSitesHost()) {
       const ab = ensureLocalAbsensiState();
@@ -12221,7 +13298,7 @@ function doPost(e) {
   async function _pullWaConfigBrowser() {
     const site = _u(mem.siteCode || "TSM") || "TSM";
     if (site !== "TSM") {
-      return { ok: false, skipped: true, blocked_non_tsm: true, site, error: `Baca Google Sheet khusus site TSM (site aktif: ${site}).` };
+      return { ok: false, skipped: true, blocked_non_tsm: true, site, error: `Khusus site TSM (site aktif: ${site}).` };
     }
     const targetKey = `WA_CONFIG_${site}`;
     if (_isPolytronSitesHost()) {
@@ -12246,7 +13323,7 @@ function doPost(e) {
     const gasUrl = _resolveWaGasUrlBrowser();
     const readUrl = _s(gc.wa_read_url || gc.wip_comp_read_url);
     if (!readUrl && !_s(gc.master_spreadsheet_url) && !gasUrl) {
-      return { ok: false, skipped: true, error: "Endpoint Google Sheet WA_CONFIG belum diatur." };
+      return { ok: false, skipped: true, error: "Endpoint WA_CONFIG belum diatur." };
     }
     const f = await fetchSheetRowsBrowser(readUrl, gc.master_spreadsheet_url, "WA_CONFIG", "get_wa_config", gasUrl);
     if (!f.ok) return f;
@@ -12384,7 +13461,7 @@ function doPost(e) {
   async function syncNrTsnFromGsheetLocal(forceRefresh = false) {
     const curSite = _u(mem.siteCode || "TSM") || "TSM";
     if (curSite !== "TSM") {
-      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSite, no_tsn: "", seri_kembali_count: 0, sheet_id: NR_TSN_SHEET_ID_LOCAL, error: `Baca Google Sheet TSN khusus site TSM (site aktif: ${curSite}).` };
+      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSite, no_tsn: "", seri_kembali_count: 0, sheet_id: NR_TSN_SHEET_ID_LOCAL, error: `Khusus site TSM (site aktif: ${curSite}).` };
     }
     if (_isPolytronSitesHost()) {
       const saved = await _polySiteGet("nr_tsn_cache", null);
@@ -12599,7 +13676,7 @@ function doPost(e) {
   async function listRekapPdfLocal(forceRefresh = false) {
     const curSite = _u(mem.siteCode || "TSM") || "TSM";
     if (curSite !== "TSM") {
-      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSite, rows: [], source: "", error: `Baca Google Sheet khusus site TSM (site aktif: ${curSite}).` };
+      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSite, rows: [], source: "", error: `Khusus site TSM (site aktif: ${curSite}).` };
     }
     if (_isPolytronSitesHost()) {
       const savedRaw = await _polySiteGet("rekap_pdf", null);
@@ -12891,6 +13968,30 @@ function doPost(e) {
       return await saveTagihanMatrixLocal(matrix, `Upload Manual (${_s(body.filename) || "ReceivableBalances"})`, Date.now());
     }
 
+    if (p === "/api/report_stock/sync") {
+      if (mem.driveUHandle) {
+        await syncFromDriveUHandle(mem.driveUHandle, true, { force: true, stockOnlyOk: true });
+      } else {
+        await connectDriveUFolder();
+      }
+      return getReportStockMetaLocal();
+    }
+
+    if (p === "/api/report_stock/upload") {
+      let parsedState = null;
+      if (Array.isArray(body.raw_rows)) {
+        parsedState = parseReportStockMatrixLocal(body.raw_rows);
+      } else if (typeof body.text === "string") {
+        parsedState = parseReportStockCsvTextLocal(body.text);
+      }
+      if (!parsedState) return { ok: false, error: "Isi file ReportStock kosong atau tidak valid" };
+      return await saveReportStockParsedLocal(parsedState, `Upload Manual (${_s(body.filename) || "ReportStock"})`, Date.now(), _s(body.filename) || "ReportStock.csv");
+    }
+
+    if (p === "/api/report_stock/priority") {
+      return await savePriorityPdsLocal(body.priority_pds);
+    }
+
     if (p === "/api/fbb_nr/sync_tsn") {
       return await syncNrTsnFromGsheetLocal(true);
     }
@@ -12913,6 +14014,38 @@ function doPost(e) {
       mem.gsheetConfig = { ...next, ...(body || {}) };
       await idbSet("kv", "gsheetConfig", mem.gsheetConfig);
       return { ok: true, config: mem.gsheetConfig };
+    }
+
+    if (p === "/api/sla/settings") {
+      let nextMap = normalizeCompleteMetMapLocal(mem.slaCompleteMetMap);
+      if (body && typeof body === "object") {
+        if ("complete_met_services" in body) {
+          nextMap = normalizeCompleteMetMapLocal(body.complete_met_services);
+        } else if ("all_services" in body) {
+          const flag = !!body.all_services;
+          for (const k of SERVICE_ORDER) nextMap[k] = flag;
+        } else if ("service" in body) {
+          const su = _u(body.service);
+          if (su === "ALL") {
+            const flag = !!body.enabled;
+            for (const k of SERVICE_ORDER) nextMap[k] = flag;
+          } else if (su in nextMap) {
+            nextMap[su] = !!body.enabled;
+          }
+        } else if ("toko_complete_met" in body) {
+          nextMap["TOKO"] = !!body.toko_complete_met;
+        }
+      }
+      mem.slaCompleteMetMap = nextMap;
+      try {
+        localStorage.setItem("tsm_sla_complete_met_map", JSON.stringify(nextMap));
+        localStorage.setItem("tsm_sla_toko_complete_met", nextMap["TOKO"] ? "1" : "0");
+      } catch {}
+      await idbSet("kv", "slaCompleteMetMap", nextMap);
+      computeDerivedModel(mem);
+      const actNames = SERVICE_ORDER.filter((k) => nextMap[k]);
+      addLog("TAT-Setting", `Switch TAT Complete Masuk TAT: ${actNames.length ? actNames.join(", ") : "OFF (Semua)"}`);
+      return { ok: true, complete_met_services: nextMap, toko_complete_met: !!nextMap["TOKO"] };
     }
 
     if (p === "/api/sla/holidays") {
@@ -12979,7 +14112,7 @@ function doPost(e) {
       const wcGas = _s(gc.wip_comp_gas_url) || _s(gc.gas_url);
       const curSiteWc = _u(mem.siteCode || "TSM") || "TSM";
       const gsRes = curSiteWc !== "TSM"
-        ? { ok: false, skipped: true, blocked_non_tsm: true, site: curSiteWc, error: `Kirim ke Google Sheet khusus site TSM (site aktif: ${curSiteWc}).` }
+        ? { ok: false, skipped: true, blocked_non_tsm: true, site: curSiteWc, error: `Khusus site TSM (site aktif: ${curSiteWc}).` }
         : ((wcGas && !body.skip_gsheet)
           ? await postGasBrowser(wcGas, { key: "VBA_ONLY_1234567", action: "upsert_wip_comp", sheet: "WIP_COMP_UPDTE", ...entry, part_ready: part_ready ? "YA" : "" })
           : { ok: false, skipped: true, error: "URL Google Apps Script belum diatur." });
@@ -14718,7 +15851,7 @@ function doPost(e) {
     const targets = ek === "ALL" ? ["DATAA", "APK", "DATAAPK", "WIP_NR", "SCANIN"] : [ek];
     const curSite = _u(mem.siteCode || "TSM") || "TSM";
     if (curSite !== "TSM") {
-      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSite, sent_count: 0, total: targets.length, error: `Kirim ke Google Sheet khusus site TSM (site aktif: ${curSite}).` };
+      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSite, sent_count: 0, total: targets.length, error: `Khusus site TSM (site aktif: ${curSite}).` };
     }
     if (_isPolytronSitesHost()) {
       if (_hasPolySiteData()) {
@@ -14731,7 +15864,7 @@ function doPost(e) {
         sent_count: 0,
         total: targets.length,
         source: _hasPolySiteData() ? "polySiteData" : "local",
-        message: "Tersimpan lokal & Polytron Sites (sinkron Google Sheet dilewati di server internal).",
+        message: "Tersimpan lokal & Polytron Sites.",
       };
     }
     const results = {};
@@ -14779,9 +15912,11 @@ function doPost(e) {
     connectDriveUFolder,
     pickPdfFolderHandle,
     syncFromDriveUHandle,
+    syncAuxDriveUInBackground,
     processCsvFileObjects,
     processAsa1AndAsa11Files,
     processTagihanFileObject,
+    processReportStockFileObject,
     updateDriveUStatusUi,
     handleGet: handleLocalGet,
     handlePost: handleLocalPost,
@@ -14881,6 +16016,41 @@ const SURAT_FORMS = [
   { name: "NOTA", label: "Nota / Kwitansi Cetak" },
 ];
 
+const _SLA_SERVICES = ["KONSUMEN LANGSUNG", "KUNJUNGAN", "TOKO", "LUAR KOTA"];
+const _SLA_SERVICE_SHORT = {
+  "KONSUMEN LANGSUNG": "KL",
+  "KUNJUNGAN": "Kunjungan",
+  "TOKO": "TOKO",
+  "LUAR KOTA": "Luar Kota",
+};
+function _normCompleteMetMap(rawVal, tokoFallback = false) {
+  const out = { "KONSUMEN LANGSUNG": false, "KUNJUNGAN": false, "TOKO": !!tokoFallback, "LUAR KOTA": false };
+  if (rawVal && typeof rawVal === "object" && !Array.isArray(rawVal)) {
+    for (const svc of _SLA_SERVICES) {
+      if (svc in rawVal) out[svc] = !!rawVal[svc];
+    }
+  }
+  return out;
+}
+function _loadLocalCompleteMetMap() {
+  try {
+    const rawMap = localStorage.getItem("tsm_sla_complete_met_map");
+    if (rawMap) return _normCompleteMetMap(JSON.parse(rawMap));
+    const legacy = localStorage.getItem("tsm_sla_toko_complete_met") === "1";
+    return _normCompleteMetMap(null, legacy);
+  } catch {
+    return _normCompleteMetMap();
+  }
+}
+function _saveLocalCompleteMetMap(mapObj) {
+  const norm = _normCompleteMetMap(mapObj);
+  try {
+    localStorage.setItem("tsm_sla_complete_met_map", JSON.stringify(norm));
+    localStorage.setItem("tsm_sla_toko_complete_met", norm["TOKO"] ? "1" : "0");
+  } catch {}
+  return norm;
+}
+
 const state = {
   data: null,
   activeView: "DASHBOARD",
@@ -14920,7 +16090,10 @@ const state = {
     totalRows: 0,
     lastData: null,
     breakData: null,
+    breakParams: null,
     breakTab: "ALL",
+    completeMetServices: _loadLocalCompleteMetMap(),
+    tokoCompleteMet: !!_loadLocalCompleteMetMap()["TOKO"],
   },
 };
 
@@ -15105,7 +16278,7 @@ function renderSidebar() {
           <span>CASH OPNAME</span>
         </button>
         <button class="nav-item ${state.activeView === "TAGIHAN" ? "active" : ""}" onclick="openTagihanInvoiceView()">
-          <span>TAGIHAN INVOICE</span>${(state.data?.tagihan_wa_count || 0) > 0 ? `<span class="nav-count has-val">${state.data.tagihan_wa_count}</span>` : ""}
+          <span>TAGIHAN INVOICE</span>${((state.data?.tagihan_total_count ?? state.data?.tagihan_wa_count) || 0) > 0 ? `<span class="nav-count has-val">${state.data.tagihan_total_count ?? state.data.tagihan_wa_count}</span>` : ""}
         </button>
         <div>
           <button type="button" class="nav-item nav-parent ${lainActive ? "is-parent-active" : ""}" onclick="state.lainOpen=!state.lainOpen; renderSidebar()">
@@ -15771,7 +16944,7 @@ async function openWaView(pushHist = true, bypassPsw = false) {
   await _runWithLoader("Memuat MENU WA...", () => loadWaView(), pushHist ? 150 : 0);
 }
 
-const _POPUP_BACK_IDS = ["modalRowDetail", "modalSlaBreakdown", "modalSlaDetail", "modalLiburnas", "modalWipCompUpdte", "modalGsheetConfig", "modalPrintConfirm", "modalPswGate", "modalOutputHarian", "modalOutputHarianDetail", "modalOutputEvRules", "modalSigPad", "modalDocTempEdit", "modalRekapPdfView", "modalShutdown", "modalGlobalSearch", "modalRusakBerulang"];
+const _POPUP_BACK_IDS = ["modalRowDetail", "modalSlaBreakdown", "modalSlaDetail", "modalLiburnas", "modalWipCompUpdte", "modalGsheetConfig", "modalPrintConfirm", "modalPswGate", "modalOutputHarian", "modalOutputHarianDetail", "modalOutputEvRules", "modalSigPad", "modalDocTempEdit", "modalRekapPdfView", "modalShutdown", "modalGlobalSearch", "modalRusakBerulang", "modalReportStock", "modalReportStockPriority"];
 
 function _syncGlobalSearchHighlight() {
   const m = document.getElementById("modalGlobalSearch");
@@ -15786,20 +16959,26 @@ function _syncPopupsWithHistoryState(st) {
     if (!el) continue;
     const keepOpen = (id === modalId)
       || (id === "modalSlaBreakdown" && modalId === "modalSlaDetail" && el.classList.contains("open"))
-      || (id === "modalOutputHarian" && modalId === "modalOutputHarianDetail" && el.classList.contains("open"));
+      || (id === "modalOutputHarian" && modalId === "modalOutputHarianDetail" && el.classList.contains("open"))
+      || (id === "modalReportStock" && modalId === "modalReportStockPriority" && el.classList.contains("open"));
     el.classList.toggle("open", keepOpen);
   }
   _syncGlobalSearchHighlight();
   closeColMenu();
 }
 
-function openModalWithBack(id) {
+function openModalWithBack(id, replace = false) {
   openModal(id);
   _syncGlobalSearchHighlight();
   try {
     if (window.location.protocol !== "file:") {
       const hash = state.activeView === "DASHBOARD" ? "#dashboard" : `#${encodeURIComponent(state.activeView + ":" + state.activeTable)}`;
-      history.pushState({ view: state.activeView, table: state.activeTable, modal: id }, "", `${hash}:${id}`);
+      const nextSt = { view: state.activeView, table: state.activeTable, modal: id };
+      if (replace) {
+        history.replaceState(nextSt, "", `${hash}:${id}`);
+      } else {
+        history.pushState(nextSt, "", `${hash}:${id}`);
+      }
     }
   } catch {}
 }
@@ -17179,9 +18358,12 @@ async function loadTableData(opts = {}) {
         const colLbl = col.label.toUpperCase();
         const useBadge = !colLbl.includes("STATUS") && (colLbl.includes("KET") || colLbl.includes("STOK"));
         const baseContent = useBadge ? formatBadge(disp) : escapeHtml(disp);
-        const content = (!cell.checkbox && !cell.editable_updte && _isSclColumnLabel(colLbl))
+        let content = (!cell.checkbox && !cell.editable_updte && _isSclColumnLabel(colLbl))
           ? _renderCopySclHtml(disp, baseContent)
           : baseContent;
+        if (d.name === "WIP COMP" && (Number(col.col) === 9001 || colLbl.replace(/\s+/g, " ").trim() === "PART WIP") && !cell.checkbox && !cell.editable_updte && disp.trim() && disp.trim() !== "-") {
+          content = _renderPartWipStockHtml(disp, content);
+        }
         const isUsiaTd = /\bUSIA\b|^UMUR$/i.test(colLbl.trim());
         const isKeluhanTd = /\b(KELUHAN|KERUSAKAN)\b/i.test(colLbl.trim());
         const isDkLkTd = /^(DK\/LK|LK\/DK)$/i.test(colLbl.trim());
@@ -17280,15 +18462,18 @@ function openRowDetailModal(idx) {
       if (_isSclColumnLabel(colLbl)) {
         valHtml = _renderCopySclHtml(disp, valHtml);
       }
+      if (d.name === "WIP COMP" && (Number(col.col) === 9001 || colLbl.replace(/\s+/g, " ").trim() === "PART WIP") && disp.trim() && disp.trim() !== "-") {
+        valHtml = _renderPartWipStockHtml(disp, valHtml);
+      }
       if (disp.length > 120) spanCls = "span-all";
     }
 
     const editBtnHtml = isWipUpdate
-      ? `<button type="button" class="row-detail-edit-btn" onclick="closeModalWithBack('modalRowDetail');openWipCompUpdteCell(${idx}, true)">✎ Edit UPDATE</button>`
+      ? `<button type="button" class="row-detail-edit-btn" onclick="event.stopPropagation();editWipUpdteFromRowDetail(${idx})">✎ Edit UPDATE</button>`
       : "";
 
     return `
-      <div class="row-detail-card ${isWipUpdate ? "row-detail-card-update" : ""} ${spanCls}">
+      <div class="row-detail-card ${isWipUpdate ? "row-detail-card-update" : ""} ${spanCls}" ${isWipUpdate ? `style="cursor:pointer;" onclick="editWipUpdteFromRowDetail(${idx})" title="Klik untuk isi / edit UPDATE"` : ""}>
         <div class="k-row">
           <span class="k">${escapeHtml(col.label)}</span>
           ${editBtnHtml}
@@ -17826,7 +19011,7 @@ async function sendGAS(endpoint = "ALL") {
   const res = await apiPost("/api/gas/send", { endpoint: ep });
   if (res && res.ok) {
     if (res.poly_sites_local) {
-      showToast(res.message || "Tersimpan lokal & Polytron Sites (Google Sheet tidak dapat diakses langsung dari server internal)");
+      showToast(res.message || "Tersimpan lokal & Polytron Sites");
     } else {
       const info = res.total ? ` (${res.sent_count || 0}/${res.total})` : "";
       showToast(`Sync ${ep} berhasil${info}`);
@@ -21109,12 +22294,15 @@ function exportActiveXlsx() {
 // =====================================================================
 function _buildSlaQuery(includePagination = true, overrides = {}) {
   const s = state.sla;
+  const cmMap = _normCompleteMetMap(s.completeMetServices, !!s.tokoCompleteMet);
+  const activeSvcs = _SLA_SERVICES.filter((k) => cmMap[k]);
   const params = new URLSearchParams({
     month: overrides.month !== undefined ? overrides.month : (s.month || ""),
     mode: "workdays",
     layanan: overrides.layanan !== undefined ? overrides.layanan : "ALL",
     status: overrides.status !== undefined ? overrides.status : "ALL",
     teknisi: overrides.teknisi !== undefined ? overrides.teknisi : "ALL",
+    complete_met_services: activeSvcs.length ? activeSvcs.join(",") : "NONE",
     q: "",
   });
   if (includePagination) {
@@ -21122,6 +22310,96 @@ function _buildSlaQuery(includePagination = true, overrides = {}) {
     params.set("page_size", String(s.pageSize || 5000));
   }
   return params.toString();
+}
+
+function _syncSlaSwitchDomControls() {
+  const cmMap = _normCompleteMetMap(state.sla.completeMetServices);
+  state.sla.completeMetServices = cmMap;
+  state.sla.tokoCompleteMet = !!cmMap["TOKO"];
+  const actCnt = _SLA_SERVICES.filter((k) => cmMap[k]).length;
+  const allOn = actCnt === _SLA_SERVICES.length;
+  const someOn = actCnt > 0 && !allOn;
+  const masterChk = document.getElementById("slaTokoCompleteChk");
+  const masterLbl = document.getElementById("slaMasterCompleteLbl");
+  if (masterChk) {
+    masterChk.checked = allOn;
+    masterChk.indeterminate = someOn;
+  }
+  if (masterLbl) {
+    masterLbl.textContent = someOn
+      ? `Complete Masuk TAT (${actCnt}/4)`
+      : "Complete Masuk TAT (Semua)";
+  }
+  const brChk = document.getElementById("slaBreakTokoChk");
+  const brLbl = document.getElementById("slaBreakCompleteLbl");
+  const bpLay = String(state.sla.breakParams?.layanan || "ALL").toUpperCase();
+  if (brChk) {
+    if (bpLay in cmMap) {
+      brChk.checked = !!cmMap[bpLay];
+      brChk.indeterminate = false;
+      if (brLbl) brLbl.textContent = `${_SLA_SERVICE_SHORT[bpLay] || bpLay} Complete Masuk TAT`;
+    } else {
+      brChk.checked = allOn;
+      brChk.indeterminate = someOn;
+      if (brLbl) brLbl.textContent = someOn ? `Complete Masuk TAT (${actCnt}/4)` : "Complete Masuk TAT (Semua)";
+    }
+  }
+}
+
+async function _applySlaCompleteSettingPayload(payload, toastMsg) {
+  try {
+    const res = await apiPost("/api/sla/settings", payload);
+    if (res && res.complete_met_services) {
+      state.sla.completeMetServices = _saveLocalCompleteMetMap(res.complete_met_services);
+    }
+  } catch {}
+  _syncSlaSwitchDomControls();
+  if (state.activeView === "SLA") {
+    await loadSlaData();
+  }
+  const brModal = document.getElementById("modalSlaBreakdown");
+  if (brModal && brModal.classList.contains("open") && state.sla.breakParams) {
+    await openSlaBreakdownPopup(state.sla.breakParams, { keepModalOpen: true });
+  }
+  if (typeof refreshAppState === "function") await refreshAppState(true);
+  if (toastMsg) showToast(toastMsg);
+}
+
+async function toggleSlaAllServicesCompleteSwitch(checked) {
+  const next = !!checked;
+  const nextMap = {};
+  for (const svc of _SLA_SERVICES) nextMap[svc] = next;
+  state.sla.completeMetServices = _saveLocalCompleteMetMap(nextMap);
+  _syncSlaSwitchDomControls();
+  await _applySlaCompleteSettingPayload(
+    { all_services: next },
+    next
+      ? "Complete Masuk TAT (Semua Layanan) aktif: Status COMPLETE/COMPLETED tanpa Tgl Invoice/ST belum lewat TAT s/d hari ini dianggap Masuk TAT"
+      : "Complete Masuk TAT (Semua Layanan) dimatikan"
+  );
+}
+
+async function toggleSlaBreakdownServiceSwitch(checked) {
+  const next = !!checked;
+  const bpLay = String(state.sla.breakParams?.layanan || "ALL").toUpperCase();
+  if (!(bpLay in _SLA_SERVICE_SHORT)) {
+    return await toggleSlaAllServicesCompleteSwitch(next);
+  }
+  const nextMap = _normCompleteMetMap(state.sla.completeMetServices);
+  nextMap[bpLay] = next;
+  state.sla.completeMetServices = _saveLocalCompleteMetMap(nextMap);
+  _syncSlaSwitchDomControls();
+  const shortNm = _SLA_SERVICE_SHORT[bpLay] || bpLay;
+  await _applySlaCompleteSettingPayload(
+    { service: bpLay, enabled: next },
+    next
+      ? `${shortNm} Complete Masuk TAT aktif (status COMPLETE/COMPLETED tanpa Tgl Invoice/ST belum lewat batas TAT s/d hari ini = Masuk TAT)`
+      : `${shortNm} Complete Masuk TAT dimatikan`
+  );
+}
+
+async function toggleSlaTokoCompleteSwitch(checked) {
+  return await toggleSlaBreakdownServiceSwitch(checked);
 }
 
 function onSlaFilterChange() {
@@ -21214,6 +22492,18 @@ function renderSlaDashboard(d) {
   const { isVis, isF7, lbl, metTxt, overTxt, pendingTxt } = meta;
   const sum = d.summary || {};
   const monLbl = d.month && d.month !== "ALL" ? d.month : "Semua Bulan";
+  const swWrap = document.getElementById("slaTokoCompleteSwitchWrap");
+  if (swWrap) swWrap.style.display = meta.kind === "SLA" ? "inline-flex" : "none";
+  if (meta.kind === "SLA") {
+    if (d.complete_met_services && typeof d.complete_met_services === "object") {
+      state.sla.completeMetServices = _saveLocalCompleteMetMap(d.complete_met_services);
+    } else if (typeof d.toko_complete_met === "boolean") {
+      const m = _normCompleteMetMap(state.sla.completeMetServices);
+      m["TOKO"] = d.toko_complete_met;
+      state.sla.completeMetServices = _saveLocalCompleteMetMap(m);
+    }
+    _syncSlaSwitchDomControls();
+  }
 
   const _setHdr = (id, main, hint) => {
     const el = document.getElementById(id);
@@ -21384,8 +22674,9 @@ function renderSlaTables(d) {
   `;
 }
 
-async function openSlaBreakdownPopup(params) {
+async function openSlaBreakdownPopup(params, opts = {}) {
   const meta = _metricMeta(params.kind !== undefined ? params.kind : state.sla.kind);
+  state.sla.breakParams = { ...params, kind: meta.kind };
   const qs = _buildSlaQuery(true, {
     month: params.month !== undefined ? params.month : state.sla.month,
     layanan: params.layanan || "ALL",
@@ -21398,13 +22689,27 @@ async function openSlaBreakdownPopup(params) {
     showToast(`Gagal memuat detail grafik ${meta.lbl}`);
     return;
   }
+  if (meta.kind === "SLA") {
+    if (d.complete_met_services && typeof d.complete_met_services === "object") {
+      state.sla.completeMetServices = _saveLocalCompleteMetMap(d.complete_met_services);
+    } else if (typeof d.toko_complete_met === "boolean") {
+      const m = _normCompleteMetMap(state.sla.completeMetServices);
+      m["TOKO"] = d.toko_complete_met;
+      state.sla.completeMetServices = _saveLocalCompleteMetMap(m);
+    }
+  }
   const monLbl = d.month && d.month !== "ALL" ? d.month : "Semua Bulan";
   state.sla.breakData = { title: `${params.title} (${monLbl})`, rows: d.rows || [], summary: d.summary || {}, kind: d.kind || meta.kind };
-  state.sla.breakTab = "ALL";
+  if (!opts.keepModalOpen) {
+    state.sla.breakTab = "ALL";
+  }
   _resetModalPopupTableStates("modalSlaBreakdown");
   document.getElementById("slaBreakTitle").textContent = state.sla.breakData.title;
   renderSlaBreakdownPopup();
-  openModalWithBack("modalSlaBreakdown");
+  const modalEl = document.getElementById("modalSlaBreakdown");
+  if (!opts.keepModalOpen && !(modalEl && modalEl.classList.contains("open"))) {
+    openModalWithBack("modalSlaBreakdown");
+  }
 }
 
 function _chartBucketBadge(bucket) {
@@ -21470,6 +22775,10 @@ function renderSlaBreakdownPopup() {
   const bodyEl = document.getElementById("slaBreakBody");
   if (modalEl) modalEl.classList.toggle("modal-chart-fit", isChartPop);
   if (bodyEl) bodyEl.classList.toggle("is-single-sec", isChartPop || tab !== "ALL");
+  const brSwWrap = document.getElementById("slaBreakTokoSwitchWrap");
+  const showBrTokoSw = !isChartPop && String(bd.kind || state.sla.kind).toUpperCase() === "SLA";
+  if (brSwWrap) brSwWrap.style.display = showBrTokoSw ? "inline-flex" : "none";
+  if (showBrTokoSw) _syncSlaSwitchDomControls();
 
   if (isChartPop) {
     const isRp = bd.kind === "REKAP_PENDING";
@@ -22151,13 +23460,13 @@ async function saveWaSettings(silent = false) {
   renderAllWaSections();
   if (!silent) {
     const gs = res.gsheet_sync || {};
-    showToast(gs.ok ? "Pengaturan WA tersimpan di lokal & Google Sheet" : "Pengaturan WA disimpan di lokal");
+    showToast(gs.ok ? "Pengaturan WA tersimpan di lokal & server" : "Pengaturan WA disimpan di lokal");
   }
   return true;
 }
 
 async function syncWaConfigWithGsheet(direction = "both") {
-  showToast("Menyinkronkan pengaturan WA dengan Google Sheet...");
+  showToast("Menyinkronkan pengaturan WA...");
   const res = await apiPost("/api/wa/gsheet_sync", { direction });
   if (!res) { showToast("Gagal menyinkronkan pengaturan WA"); return; }
   if (res.config) waState.config = res.config;
@@ -22166,10 +23475,10 @@ async function syncWaConfigWithGsheet(direction = "both") {
   _mirrorWaConfigToLocalStorage(waState.config, waState.technicians);
   renderAllWaSections();
   if (res.ok) {
-    showToast("Pengaturan WA berhasil disinkronkan dengan Google Sheet & lokal");
+    showToast("Pengaturan WA berhasil disinkronkan dengan server & lokal");
   } else {
-    const err = res.pull?.error || res.push?.error || "Endpoint WA Google Sheet belum diatur";
-    showToast(`Sync Sheet WA: ${err}`);
+    const err = res.pull?.error || res.push?.error || "Endpoint WA belum diatur";
+    showToast(`Sync WA: ${err}`);
   }
 }
 
@@ -22614,7 +23923,12 @@ function _ensureWipCompUpdteModal() {
   document.body.appendChild(wrap);
 }
 
-function openWipCompUpdteCell(rowIdx, isDblClick = false) {
+function editWipUpdteFromRowDetail(rowIdx) {
+  closeModalWithBack("modalRowDetail", true);
+  openWipCompUpdteCell(rowIdx, true, { replaceHistory: true });
+}
+
+function openWipCompUpdteCell(rowIdx, isDblClick = false, opts = {}) {
   const d = state.lastTableData;
   const rObj = d?.rows?.[rowIdx];
   if (!rObj) return;
@@ -22650,7 +23964,8 @@ function openWipCompUpdteCell(rowIdx, isDblClick = false) {
   document.getElementById("wipUpdLastInfo").textContent = eu.updated_at
     ? `Terakhir diupdate: ${eu.updated_at}${eu.updated_by ? " oleh " + eu.updated_by : ""}`
     : "Belum ada update tersimpan.";
-  openModalWithBack("modalWipCompUpdte");
+  const useReplace = !!(opts && opts.replaceHistory) || (typeof history !== "undefined" && history.state && history.state.modal === "modalRowDetail");
+  openModalWithBack("modalWipCompUpdte", useReplace);
   setTimeout(() => document.getElementById("wipUpdTextInp")?.focus(), 40);
 }
 
@@ -26870,7 +28185,6 @@ function _installUniversalRowPaintObserver() {
 // TAGIHAN INVOICE (ReceivableBalances Drive U per Site Login)
 // =====================================================================
 const TAGIHAN_COLS = [
-  { key: "no_case", label: "No. Case", type: "str" },
   { key: "no_invoice", label: "No. Invoice", type: "str" },
   { key: "tgl_invoice", label: "Tgl Inv", type: "date" },
   { key: "no_scl", label: "No. SCL / SO", type: "str" },
@@ -27094,6 +28408,11 @@ async function loadTagihanInvoiceData(forceSync = false) {
   tagihanState.summary = res.summary || {};
   tagihanState.last_updated = res.last_updated || "-";
   tagihanState.source = res.source || "-";
+  if (state.data && res.summary) {
+    state.data.tagihan_total_count = Number(res.summary.total_count || 0);
+    state.data.tagihan_wa_count = Number(res.summary.wa_count || 0);
+    renderSidebar();
+  }
   renderTagihanInvoiceView();
 }
 
@@ -27180,7 +28499,7 @@ function renderTagihanInvoiceView() {
   const tbody = tbl?.querySelector("tbody");
   if (!tbody) return;
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="${TAGIHAN_COLS.length + 1}" style="text-align:center;color:var(--muted);padding:18px;">Tidak ada data ReceivableBalances (status pembayaran kosong) untuk site <b>${escapeHtml(tagihanState.site_code || "TSM")}</b>. Aktifkan saklar Monitoring ON, klik <b>Update Data</b>, atau <b>Upload CSV/XLSX</b>.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${TAGIHAN_COLS.length + 1}" style="text-align:center;color:var(--muted);padding:18px;">Tidak ada data ReceivableBalances (status pembayaran kosong) untuk site <b>${escapeHtml(tagihanState.site_code || "TSM")}</b>. Data disinkronkan di latar belakang dari Drive U.</td></tr>`;
     return;
   }
   tbody.innerHTML = filtered.map((r, idx) => {
@@ -27194,7 +28513,6 @@ function renderTagihanInvoiceView() {
     return `
       <tr data-paint-key="${escapeHtml(r.no_invoice)}">
         <td class="col-no">${idx + 1}</td>
-        <td>${escapeHtml(r.no_case || "-")}</td>
         <td><b>${escapeHtml(r.no_invoice)}</b></td>
         <td>${escapeHtml(r.tgl_invoice || "-")}</td>
         <td>${escapeHtml(r.no_scl || "-")}</td>
@@ -28064,6 +29382,347 @@ function openRusakBerulangDetail(rowIdx) {
   _resetModalPopupTableStates("modalRusakBerulang");
   _attachModalPopupTables("modalRusakBerulang");
   openModalWithBack("modalRusakBerulang");
+}
+
+const _PART_SEARCH_GLASS_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
+
+const _RS_PRIO_LS_KEY = "tsm_report_stock_priority";
+function _readLocalPriorityPds() {
+  try {
+    const raw = localStorage.getItem(_RS_PRIO_LS_KEY);
+    if (!raw) return null;
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr.map((s) => String(s || "").trim().toUpperCase()).filter(Boolean) : null;
+  } catch {
+    return null;
+  }
+}
+function _writeLocalPriorityPds(list) {
+  try {
+    const clean = Array.isArray(list) ? list.map((s) => String(s || "").trim().toUpperCase()).filter(Boolean) : [];
+    localStorage.setItem(_RS_PRIO_LS_KEY, JSON.stringify(clean));
+  } catch {}
+}
+
+let _reportStockState = {
+  query: "",
+  lastRes: null,
+  allSites: [],
+  priorityPds: _readLocalPriorityPds() || [],
+};
+let _reportStockPrioDraft = [];
+
+function _renderPartWipStockHtml(partStr, baseHtml) {
+  const clean = String(partStr || "").trim();
+  if (!clean || clean === "-") return baseHtml;
+  return `<span class="part-wip-lookup-wrap">${baseHtml}<button type="button" class="btn-part-stock-find" data-part="${escapeHtml(clean)}" onclick="event.stopPropagation();openReportStockLookup(this.dataset.part)" ondblclick="event.stopPropagation()" title="Cek stok nasional PDS (ReportStock)">${_PART_SEARCH_GLASS_SVG}</button></span>`;
+}
+
+function _updateReportStockStarBtnUi(priorityList) {
+  const btn = document.getElementById("btnReportStockPriority");
+  if (!btn) return;
+  const cnt = Array.isArray(priorityList) ? priorityList.length : 0;
+  btn.classList.toggle("is-active", cnt > 0);
+  btn.textContent = cnt > 0 ? `★ Prioritas (${cnt})` : "★ Prioritas";
+}
+
+function _priorityBadgeHtml(rank) {
+  if (!rank) return `<span style="color:var(--muted);">-</span>`;
+  return `<span class="rs-prio-badge">★ #${rank}</span>`;
+}
+
+function renderReportStockModalContent() {
+  const body = document.getElementById("reportStockModalBody");
+  const titleEl = document.getElementById("reportStockModalTitle");
+  const updEl = document.getElementById("reportStockUpdateBadge");
+  if (!body) return;
+  const res = _reportStockState.lastRes;
+  const q = _reportStockState.query || "";
+  if (titleEl) {
+    titleEl.textContent = q ? `Stok PDS — ${q}` : "Stok Nasional PDS";
+  }
+  if (updEl) {
+    const updStr = (res && res.last_updated && res.last_updated !== "-") ? String(res.last_updated) : "";
+    if (updStr) {
+      updEl.textContent = `Update: ${updStr}`;
+      updEl.style.display = "inline-flex";
+    } else {
+      updEl.textContent = "";
+      updEl.style.display = "none";
+    }
+  }
+  _updateReportStockStarBtnUi(_reportStockState.priorityPds);
+
+  if (!res) {
+    body.innerHTML = `<div style="padding:20px;text-align:center;color:var(--muted);">Memuat data stok...</div>`;
+    return;
+  }
+
+  const detailRows = Array.isArray(res.rows) ? res.rows : [];
+  const hasData = !!res.has_data;
+
+  if (!hasData) {
+    body.innerHTML = `
+      <div style="padding:24px 18px;border:1px dashed var(--border);border-radius:8px;text-align:center;background:var(--soft);">
+        <div style="font-weight:700;font-size:13.5px;margin-bottom:6px;">Data ReportStock belum tersedia</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">
+          Hubungkan folder Drive U (<b>ReportStock.csv</b> / <b>.xlsx</b>) untuk memuat data stok nasional.
+        </div>
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="syncReportStockFromDriveU()">🔗 Sync Drive U</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const kpiHtml = `
+    <div class="rs-kpi-strip">
+      <div class="rs-kpi-card">
+        <div class="rs-kpi-lbl">PDS Tersedia</div>
+        <div class="rs-kpi-val" style="color:#0f766e;">${Number(res.pds_count || 0)} PDS</div>
+      </div>
+      <div class="rs-kpi-card">
+        <div class="rs-kpi-lbl">Total Available</div>
+        <div class="rs-kpi-val" style="color:#1d4ed8;">${escapeHtml(res.total_available_display || "0")}</div>
+      </div>
+      <div class="rs-kpi-card">
+        <div class="rs-kpi-lbl">Gudang (BAIK)</div>
+        <div class="rs-kpi-val">${escapeHtml(res.total_baik_display || "0")}</div>
+      </div>
+      <div class="rs-kpi-card">
+        <div class="rs-kpi-lbl">Teknisi</div>
+        <div class="rs-kpi-val">${escapeHtml(res.total_teknisi_display || "0")}</div>
+      </div>
+    </div>
+  `;
+
+  if (!detailRows.length) {
+    body.innerHTML = `
+      ${kpiHtml}
+      <div style="padding:22px;text-align:center;border:1px solid var(--border);border-radius:8px;color:var(--muted);">
+        Tidak ada stok tersedia (&gt; 0) untuk part <b>${escapeHtml(q || "-")}</b>.
+      </div>
+    `;
+    return;
+  }
+
+  const detailRowsHtml = detailRows.map((row, idx) => `
+    <tr class="${row.is_priority ? "rs-row-prio" : ""}">
+      <td class="col-no">${idx + 1}</td>
+      <td>${_priorityBadgeHtml(row.priority_rank)}</td>
+      <td style="font-weight:800;">${escapeHtml(row.site || "-")}</td>
+      <td><span class="badge ${row.tipe_lokasi === "SPAREPART BAIK" ? "badge-ok" : "badge-warn"}">${escapeHtml(row.tipe_lokasi || "-")}</span></td>
+      <td>${escapeHtml(row.nik || "-")}</td>
+      <td>${escapeHtml(row.nama || "-")}</td>
+      <td style="font-weight:700;">${escapeHtml(row.part || "-")}</td>
+      <td>${escapeHtml(row.deskripsi || "-")}</td>
+      <td style="text-align:right;font-weight:800;color:#0f766e;">${escapeHtml(row.available_qty_display || "0")}</td>
+    </tr>
+  `).join("");
+
+  body.innerHTML = `
+    ${kpiHtml}
+    <div class="rs-tbl-wrap">
+      <table class="clean-table" id="tblReportStock" data-pop-tbl-key="tblReportStock" style="font-size:11.5px;">
+        <thead>
+          <tr class="hdr-titles">
+            <th class="col-no">No</th>
+            <th>Prioritas</th>
+            <th>PDS</th>
+            <th>Tipe Lokasi</th>
+            <th>NIK</th>
+            <th>Nama Teknisi</th>
+            <th>Part</th>
+            <th>Deskripsi Part</th>
+            <th>Available QTY</th>
+          </tr>
+        </thead>
+        <tbody>${detailRowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+  _resetModalPopupTableStates("modalReportStock");
+  _attachModalPopupTables("modalReportStock");
+}
+
+let _didSyncLocalPrioToServer = false;
+async function openReportStockLookup(partQuery, forceSync = false) {
+  const q = String(partQuery || "").trim();
+  _reportStockState.query = q;
+  const modalEl = document.getElementById("modalReportStock");
+  const alreadyOpen = !!(modalEl && modalEl.classList.contains("open"));
+  if (!alreadyOpen) {
+    _reportStockState.lastRes = null;
+    renderReportStockModalContent();
+    openModalWithBack("modalReportStock");
+  }
+  await ensureAppEngineReady();
+  let res = await apiGet(`/api/report_stock/lookup?part=${encodeURIComponent(q)}${forceSync ? "&sync=1" : ""}`);
+  if (res && res.ok) {
+    const serverPrio = Array.isArray(res.priority_pds) ? res.priority_pds : [];
+    const localPrio = _readLocalPriorityPds();
+    if (!_didSyncLocalPrioToServer && !serverPrio.length && Array.isArray(localPrio) && localPrio.length) {
+      _didSyncLocalPrioToServer = true;
+      await apiPost("/api/report_stock/priority", { priority_pds: localPrio });
+      res = await apiGet(`/api/report_stock/lookup?part=${encodeURIComponent(q)}`);
+    } else {
+      _didSyncLocalPrioToServer = true;
+      if (serverPrio.length || localPrio === null) {
+        _writeLocalPriorityPds(serverPrio);
+      }
+    }
+    _reportStockState.lastRes = res;
+    _reportStockState.allSites = Array.isArray(res.all_sites) ? res.all_sites : [];
+    _reportStockState.priorityPds = Array.isArray(res.priority_pds) ? res.priority_pds : [];
+  } else {
+    _reportStockState.lastRes = { ok: false, has_data: false, source: res?.error || "Gagal memuat ReportStock", pds_summary: [], rows: [] };
+  }
+  renderReportStockModalContent();
+}
+
+async function syncReportStockFromDriveU() {
+  showToast("Menyinkronkan ReportStock dari Drive U...");
+  await ensureAppEngineReady();
+  const res = await apiPost("/api/report_stock/sync", {});
+  if (res && res.ok) {
+    _reportStockState.allSites = Array.isArray(res.all_sites) ? res.all_sites : _reportStockState.allSites;
+    _reportStockState.priorityPds = Array.isArray(res.priority_pds) ? res.priority_pds : _reportStockState.priorityPds;
+    await openReportStockLookup(_reportStockState.query, false);
+    showToast(res.has_data
+      ? `ReportStock dimuat: ${res.part_count || 0} part (${res.site_count || 0} PDS)`
+      : (res.source || "File ReportStock belum ditemukan di Drive U"));
+  } else {
+    showToast(res?.error || "Gagal sync ReportStock");
+  }
+}
+
+async function openReportStockPriorityModal() {
+  _reportStockPrioDraft = [...(_reportStockState.priorityPds || [])];
+  renderPriorityPdsDraftLists();
+  openModalWithBack("modalReportStockPriority");
+  try {
+    await ensureAppEngineReady();
+    const res = await apiGet("/api/report_stock/priority");
+    if (res && res.ok) {
+      _reportStockState.priorityPds = Array.isArray(res.priority_pds) ? res.priority_pds : _reportStockState.priorityPds;
+      if (Array.isArray(res.all_sites) && res.all_sites.length) {
+        _reportStockState.allSites = res.all_sites;
+      }
+      _reportStockPrioDraft = [..._reportStockState.priorityPds];
+      renderPriorityPdsDraftLists();
+    }
+  } catch {}
+}
+
+function renderPriorityPdsDraftLists() {
+  const listEl = document.getElementById("prioActiveList");
+  const badgeEl = document.getElementById("prioActiveCountBadge");
+  if (badgeEl) badgeEl.textContent = String(_reportStockPrioDraft.length);
+  if (listEl) {
+    if (!_reportStockPrioDraft.length) {
+      listEl.innerHTML = `<div style="padding:10px;text-align:center;font-size:12px;color:var(--muted);">Belum ada PDS prioritas. Klik kode PDS di bawah atau ketik manual untuk menambahkan.</div>`;
+    } else {
+      listEl.innerHTML = _reportStockPrioDraft.map((code, i) => `
+        <div class="rs-prio-item">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="rs-prio-badge">#${i + 1}</span>
+            <span>${escapeHtml(code)}</span>
+          </div>
+          <div class="rs-prio-item-actions">
+            <button type="button" class="btn btn-soft btn-sm" ${i === 0 ? "disabled" : ""} onclick="movePriorityPds(${i}, -1)" title="Naikkan urutan">↑</button>
+            <button type="button" class="btn btn-soft btn-sm" ${i === _reportStockPrioDraft.length - 1 ? "disabled" : ""} onclick="movePriorityPds(${i}, 1)" title="Turunkan urutan">↓</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="removePriorityPds(${i})" title="Hapus dari prioritas">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+  }
+  renderPriorityPdsPickerGrid();
+}
+
+function renderPriorityPdsPickerGrid() {
+  const grid = document.getElementById("prioAvailableSites");
+  if (!grid) return;
+  const q = (document.getElementById("prioSiteFilterInput")?.value || "").trim().toUpperCase();
+  const siteSet = new Set([...(_reportStockState.allSites || []), ..._reportStockPrioDraft]);
+  const all = Array.from(siteSet).sort().filter((s) => !q || s.includes(q));
+  if (!all.length) {
+    grid.innerHTML = `<span style="font-size:11.5px;color:var(--muted);">Daftar PDS muncul setelah ReportStock dimuat, atau ketik kode PDS di kotak Tambah di atas.</span>`;
+    return;
+  }
+  grid.innerHTML = all.map((code) => {
+    const idx = _reportStockPrioDraft.indexOf(code);
+    const active = idx >= 0;
+    return `<button type="button" class="rs-site-chip ${active ? "is-selected" : ""}" onclick="togglePriorityPdsChip('${escapeHtml(code)}')">${active ? `★ #${idx + 1} ` : ""}${escapeHtml(code)}</button>`;
+  }).join("");
+}
+
+function togglePriorityPdsChip(code) {
+  const norm = String(code || "").trim().toUpperCase();
+  if (!norm) return;
+  const idx = _reportStockPrioDraft.indexOf(norm);
+  if (idx >= 0) {
+    _reportStockPrioDraft.splice(idx, 1);
+  } else {
+    _reportStockPrioDraft.push(norm);
+  }
+  renderPriorityPdsDraftLists();
+}
+
+function movePriorityPds(idx, delta) {
+  const target = idx + delta;
+  if (idx < 0 || target < 0 || idx >= _reportStockPrioDraft.length || target >= _reportStockPrioDraft.length) return;
+  const tmp = _reportStockPrioDraft[idx];
+  _reportStockPrioDraft[idx] = _reportStockPrioDraft[target];
+  _reportStockPrioDraft[target] = tmp;
+  renderPriorityPdsDraftLists();
+}
+
+function removePriorityPds(idx) {
+  if (idx < 0 || idx >= _reportStockPrioDraft.length) return;
+  _reportStockPrioDraft.splice(idx, 1);
+  renderPriorityPdsDraftLists();
+}
+
+function addManualPriorityPds() {
+  const inp = document.getElementById("prioAddManualInput");
+  const raw = (inp?.value || "").trim().toUpperCase();
+  if (!raw) return;
+  const tokens = raw.split(/[,;\r\n\s]+/).map((s) => s.trim()).filter(Boolean);
+  for (const t of tokens) {
+    if (!_reportStockPrioDraft.includes(t)) {
+      _reportStockPrioDraft.push(t);
+    }
+  }
+  if (inp) inp.value = "";
+  renderPriorityPdsDraftLists();
+}
+
+function clearPriorityPdsDraft() {
+  _reportStockPrioDraft = [];
+  renderPriorityPdsDraftLists();
+}
+
+async function saveReportStockPriorityFromModal() {
+  await ensureAppEngineReady();
+  const res = await apiPost("/api/report_stock/priority", { priority_pds: _reportStockPrioDraft });
+  if (res && res.ok) {
+    _reportStockState.priorityPds = Array.isArray(res.priority_pds) ? res.priority_pds : [..._reportStockPrioDraft];
+    _writeLocalPriorityPds(_reportStockState.priorityPds);
+    _didSyncLocalPrioToServer = true;
+    if (Array.isArray(res.all_sites) && res.all_sites.length) {
+      _reportStockState.allSites = res.all_sites;
+    }
+    _updateReportStockStarBtnUi(_reportStockState.priorityPds);
+    closeModalWithBack("modalReportStockPriority");
+    await openReportStockLookup(_reportStockState.query, false);
+    showToast(_reportStockState.priorityPds.length
+      ? `Prioritas PDS disimpan: ${_reportStockState.priorityPds.join(" → ")}`
+      : "Prioritas PDS dikosongkan");
+  } else {
+    showToast(res?.error || "Gagal menyimpan PDS Prioritas");
+  }
 }
 
 document.body.dataset.view = state.activeView || "DASHBOARD";
