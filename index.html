@@ -143,6 +143,7 @@ html, body {
 .topbar-right .theme-toggle-btn { order: 4; }
 .topbar-right .monitor-toggle-btn { order: 5; }
 .topbar-right .drive-u-dot-btn { order: 6; }
+.topbar-right .shutdown-toggle-btn { order: 7; }
 .topbar .btn { padding: 4px 10px; font-size: 12px; height: 28px; }
 
 .btn {
@@ -169,7 +170,8 @@ html, body {
 .dot.yellow { background: var(--amber); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2); }
 .topbar-right .status-chip.drive-u-dot-btn,
 .topbar-right .status-chip.theme-toggle-btn,
-.topbar-right .status-chip.monitor-toggle-btn {
+.topbar-right .status-chip.monitor-toggle-btn,
+.topbar-right .status-chip.shutdown-toggle-btn {
   width: 34px;
   min-width: 34px;
   height: 30px;
@@ -208,6 +210,50 @@ body[data-theme="light"] .theme-toggle-btn:hover { background: #cbd5e1; }
 .monitor-toggle-btn.is-on .monitor-switch-track::after { transform: translateX(10px); }
 .monitor-toggle-btn.is-warn .monitor-switch-track { background: var(--amber); }
 .monitor-toggle-btn.is-warn .monitor-switch-track::after { transform: translateX(5px); }
+.shutdown-toggle-btn { color: #64748b; position: relative; }
+.shutdown-toggle-btn svg { width: 15px; height: 15px; display: block; }
+.shutdown-toggle-btn:hover { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
+.shutdown-toggle-btn.is-on { color: #ffffff; background: #dc2626; border-color: #b91c1c; }
+.shutdown-toggle-btn.is-on:hover { background: #b91c1c; color: #ffffff; }
+#modalShutdown .modal,
+#modalShutdown .btn,
+#modalShutdown input,
+#modalShutdown select { border-radius: 8px; }
+.sd-status-box {
+  background: var(--surface-soft); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.sd-status-box.is-on { background: #fef2f2; border-color: #fecaca; }
+.sd-status-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sd-status-pill {
+  font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px;
+  background: #e2e8f0; color: #475569; letter-spacing: 0.4px;
+}
+.sd-status-box.is-on .sd-status-pill { background: #dc2626; color: #ffffff; }
+.sd-status-target { font-size: 12.5px; font-weight: 700; color: var(--text); }
+.sd-status-sub { font-size: 11.5px; color: var(--muted); }
+.sd-mode-note {
+  font-size: 11.5px; line-height: 1.45; padding: 8px 10px; border-radius: 8px;
+  background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59;
+}
+.sd-mode-note.is-web { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.sd-row-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+}
+.sd-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+.sd-switch input { opacity: 0; width: 0; height: 0; }
+.sd-switch-slider {
+  position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; border-radius: 999px; transition: 0.18s;
+}
+.sd-switch-slider::before {
+  content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+  background: #ffffff; border-radius: 50%; transition: 0.18s; box-shadow: 0 1px 2px rgba(0,0,0,0.28);
+}
+.sd-switch input:checked + .sd-switch-slider { background: #dc2626; }
+.sd-switch input:checked + .sd-switch-slider::before { transform: translateX(20px); }
+.sd-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sd-presets { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* LIGHT THEME OVERRIDES FOR DASHBOARD (Default stays Dark) */
 body[data-theme="light"] .dash-overlay {
@@ -844,6 +890,82 @@ table.clean-table thead tr.hdr-titles th.filtered { background: #0d9488; box-sha
 .col-pop-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .col-pop-foot { padding: 8px 10px; display: flex; justify-content: flex-end; gap: 6px; background: #f8fafc; }
 
+.pop-th-sortable {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: background 0.12s, color 0.12s;
+}
+.pop-th-sortable .pop-th-ind {
+  display: inline-block;
+  margin-left: 3px;
+  font-size: 10.5px;
+  opacity: 0.68;
+  vertical-align: middle;
+}
+.pop-th-sortable.sorted .pop-th-ind,
+.pop-th-sortable.filtered .pop-th-ind {
+  opacity: 1;
+}
+table.clean-table thead th.pop-th-sortable:hover,
+#tblOutputHarian thead th.pop-th-sortable:hover {
+  background: #115e59;
+}
+table.clean-table thead th.pop-th-sortable.sorted,
+#tblOutputHarian thead th.pop-th-sortable.sorted {
+  background: #134e4a;
+}
+table.clean-table thead th.pop-th-sortable.filtered,
+#tblOutputHarian thead th.pop-th-sortable.filtered {
+  background: #0d9488;
+  box-shadow: inset 0 -3px 0 #fde047;
+}
+#tblOutputHarian th.oh-sticky-name.pop-th-sortable {
+  white-space: normal;
+}
+#tblOutputHarian thead th.oh-day-th.pop-th-sortable .pop-th-ind {
+  display: none;
+  font-size: 9px;
+  margin-left: 1px;
+}
+#tblOutputHarian thead th.oh-day-th.pop-th-sortable.sorted .pop-th-ind,
+#tblOutputHarian thead th.oh-day-th.pop-th-sortable.filtered .pop-th-ind,
+#tblOutputHarian thead th.oh-day-th.pop-th-sortable:hover .pop-th-ind {
+  display: inline-block;
+}
+.mini-table thead th.pop-th-sortable {
+  background: #f8fafc;
+  color: #334155;
+  font-weight: 700;
+  border-bottom: 2px solid #cbd5e1;
+}
+.mini-table thead th.pop-th-sortable:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+.mini-table thead th.pop-th-sortable.sorted {
+  background: #ccfbf1;
+  color: #115e59;
+}
+.mini-table thead th.pop-th-sortable.filtered {
+  background: #fef3c7;
+  color: #92400e;
+  box-shadow: inset 0 -2px 0 #d97706;
+}
+.pop-reset-inline-btn {
+  border: 1px solid #0f766e;
+  background: #ffffff;
+  color: #0f766e;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pop-reset-inline-btn:hover {
+  background: #f0fdfa;
+}
+
 .modal-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
 .tab-btn {
   padding: 6px 11px; border-radius: 7px; border: 1px solid var(--border);
@@ -1099,8 +1221,9 @@ img.doc-trd-gbj-sig { max-width: 155px; }
   overflow: hidden; position: relative;
 }
 #sigPadCanvas {
-  display: block; width: 100%; height: 190px; touch-action: none; cursor: crosshair; background: #ffffff;
+  display: block; width: 100%; height: 190px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; background: #ffffff;
 }
+#modalSigPad, #modalDocTempEdit { z-index: 1100; }
 .sig-upload-box {
   border: 1.5px dashed #64748b; border-radius: 3px; padding: 14px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
@@ -3870,6 +3993,7 @@ body[data-theme="dark"] .btn-copy-scl.is-copied {
       <div class="topbar-right">
         <button id="btnThemeToggle" class="status-chip theme-toggle-btn" onclick="toggleTheme()" title="Ganti ke Tema Terang" aria-label="Ganti Tema"></button>
         <button id="btnDriveUConnect" class="status-chip drive-u-dot-btn" style="display:none;" onclick="connectDriveUClick()" title="Belum konek Drive U — klik untuk hubungkan"><span id="driveUDot" class="dot red"></span></button>
+        <button id="btnShutdownPopup" class="status-chip shutdown-toggle-btn" onclick="openShutdownModal()" title="Auto Shutdown PC: OFF — klik untuk atur jam mati" aria-label="Auto Shutdown PC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></button>
         <div class="status-chip topbar-filter-chip">
           <span id="lblFilterBulan" ondblclick="openSiteCodeModal()" style="cursor:pointer;" title="Klik 2x untuk pilih Site Drive U (Aktif: TSM)">Bulan:</span>
           <select id="dashBulanSelect" class="topbar-month-select" onchange="changeBulanFilter(this.value)" title="Filter Data Dashboard Berdasarkan Bulan Case">
@@ -4592,7 +4716,6 @@ body[data-theme="dark"] .btn-copy-scl.is-copied {
                   <th style="text-align:right;">Nilai (IDR)</th>
                   <th style="width:94px;">Jatuh Tempo</th>
                   <th style="width:90px;text-align:center;">Umur Lewat</th>
-                  <th style="width:155px;">Status WA</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -5015,6 +5138,71 @@ body[data-theme="dark"] .btn-copy-scl.is-copied {
     </div>
     <div class="modal-body">
       <iframe id="rekapPdfFrame" title="Preview PDF Surat Jalan" src="about:blank"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: AUTO SHUTDOWN PC -->
+<div id="modalShutdown" class="modal-backdrop" onclick="if(event.target===this) closeShutdownModal()">
+  <div class="modal shutdown-modal" style="max-width:440px;">
+    <div class="modal-header">
+      <span>⏻ Pengaturan Auto Shutdown PC</span>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeShutdownModal()">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+      <div id="shutdownStatusBox" class="sd-status-box">
+        <div class="sd-status-top">
+          <span class="sd-status-pill" id="sdStatusPill">OFF</span>
+          <span class="sd-status-target" id="sdStatusTarget">Auto Shutdown tidak aktif</span>
+        </div>
+        <div class="sd-status-sub" id="sdCountdownText">-</div>
+      </div>
+
+      <div id="shutdownModeNote" class="sd-mode-note"></div>
+
+      <div class="sd-row-switch">
+        <div>
+          <div style="font-weight:700;font-size:13px;">Status Auto Shutdown</div>
+          <div style="font-size:11.5px;color:var(--muted);">Aktifkan untuk menjadwalkan PC mati otomatis</div>
+        </div>
+        <label class="sd-switch">
+          <input type="checkbox" id="chkShutdownEnabled" onchange="onShutdownSwitchPreviewChange()" />
+          <span class="sd-switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="sd-grid-2">
+        <div class="field" style="margin:0;">
+          <label for="inpShutdownTime">Jam Mati (HH:MM)</label>
+          <input type="time" id="inpShutdownTime" value="19:00" style="font-size:15px;font-weight:700;" />
+        </div>
+        <div class="field" style="margin:0;">
+          <label for="selShutdownMode">Mode Jadwal</label>
+          <select id="selShutdownMode">
+            <option value="ONCE">Sekali (Hari ini / Besok)</option>
+            <option value="DAILY">Setiap Hari (Jam Sama)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;">PILIH JAM CEPAT</div>
+        <div class="sd-presets">
+          <button type="button" class="btn btn-soft btn-sm" onclick="setShutdownPresetTime('17:00')">17:00</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="setShutdownPresetTime('17:30')">17:30</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="setShutdownPresetTime('18:00')">18:00</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="setShutdownPresetTime('19:00')">19:00</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="setShutdownPresetTime('21:00')">21:00</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--border);">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="btnCancelShutdown" class="btn btn-soft btn-sm" style="color:#dc2626;border-color:#fca5a5;" onclick="cancelShutdownNow()">⛔ Batalkan</button>
+          <button type="button" id="btnDownloadShutdownBat" class="btn btn-soft btn-sm" onclick="downloadShutdownBat()" title="Unduh script .bat Windows untuk jadwal shutdown ini">⬇ Script .bat</button>
+        </div>
+        <button type="button" id="btnSaveShutdown" class="btn btn-primary btn-sm" onclick="saveShutdownConfig()">💾 Simpan Pengaturan</button>
+      </div>
     </div>
   </div>
 </div>
@@ -6390,6 +6578,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     daftar: [],
     logs: [],
     monitoringOn: false,
+    shutdownConfig: { enabled: false, time: "19:00", mode: "ONCE", targetIso: "", targetDisplay: "" },
     waDryRun: true,
     waConfig: null,
     waOutbox: [],
@@ -7389,6 +7578,7 @@ function doPost(e) {
       ["daftar", mem.daftar],
       ["logs", mem.logs],
       ["monitoringOn", mem.monitoringOn],
+      ["shutdownConfig", mem.shutdownConfig || { enabled: false, time: "19:00", mode: "ONCE", targetIso: "", targetDisplay: "" }],
       ["waDryRun", mem.waDryRun],
       ["siteCode", mem.siteCode || "TSM"],
       ["lastFileMtimes", mem.lastFileMtimes || {}],
@@ -7430,6 +7620,7 @@ function doPost(e) {
     mem.daftar = await idbGet("kv", "daftar", []);
     mem.logs = await idbGet("kv", "logs", []);
     mem.monitoringOn = !!(await idbGet("kv", "monitoringOn", false));
+    mem.shutdownConfig = (await idbGet("kv", "shutdownConfig", null)) || { enabled: false, time: "19:00", mode: "ONCE", targetIso: "", targetDisplay: "" };
     mem.waDryRun = (await idbGet("kv", "waDryRun", true)) !== false;
     mem.waConfig = await idbGet("kv", "waConfig", null);
     mem.waOutbox = await idbGet("kv", "waOutbox", []);
@@ -7928,6 +8119,8 @@ function doPost(e) {
       const siteVal = _u(_normSp(pick(row, ["site", "cabang"], 2)));
       const noInv = _normSp(pick(row, ["no. invoice", "no invoice", "invoice"], 6));
       if (!siteVal || !noInv) continue;
+      const metodeBayar = _normSp(pick(row, ["metode bayar", "status pembayaran", "status bayar"], 14));
+      if (metodeBayar && metodeBayar !== "-") continue;
       const namaCust = _normSp(pick(row, ["nama customer", "customer"], 19));
       const namaDirect = _normSp(pick(row, ["nama direct customer", "direct customer"], 21));
       const namaGroup = _normSp(pick(row, ["nama group", "group customer"], 23));
@@ -7955,7 +8148,7 @@ function doPost(e) {
         mata_uang: _normSp(pick(row, ["mata uang"], 12)) || "IDR",
         nilai,
         nilai_display: fmtIdrLocal(nilai),
-        metode_bayar: _normSp(pick(row, ["metode bayar"], 14)),
+        metode_bayar: metodeBayar,
         tgl_jatuh_tempo: _fmtTagihanDateLocal(pick(row, ["tanggal jatuh tempo", "jatuh tempo"], 15)),
         umur_lewat: umur,
         no_fp: _normSp(pick(row, ["no fp"], 17)),
@@ -7975,7 +8168,11 @@ function doPost(e) {
   function getTagihanStateLocal(siteCode = mem.siteCode || "TSM") {
     const site = _u(siteCode || "TSM") || "TSM";
     const raw = Array.isArray(mem.tagihanRawRows) ? mem.tagihanRawRows : [];
-    const rows = raw.filter((r) => _u(r.site) === site).slice().sort((a, b) => (Number(b.umur_lewat || 0) - Number(a.umur_lewat || 0)) || String(a.no_invoice || "").localeCompare(String(b.no_invoice || "")));
+    const rows = raw.filter((r) => {
+      if (_u(r.site) !== site) return false;
+      const mb = _normSp(r.metode_bayar);
+      return mb === "" || mb === "-";
+    }).slice().sort((a, b) => (Number(b.umur_lewat || 0) - Number(a.umur_lewat || 0)) || String(a.no_invoice || "").localeCompare(String(b.no_invoice || "")));
     const waRows = rows.filter((r) => !r.is_excluded);
     const exclRows = rows.filter((r) => r.is_excluded);
     const ovRows = rows.filter((r) => Number(r.umur_lewat || 0) > 0);
@@ -9728,11 +9925,55 @@ function doPost(e) {
     return mem.cashOpname;
   }
 
+  function _normShutdownTimeLocal(val, defVal = "19:00") {
+    const m = String(val || "").trim().match(/^(\d{1,2})[:.](\d{1,2})$/);
+    if (!m) return null;
+    const hh = Number(m[1]), mm = Number(m[2]);
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+    return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  }
+
+  function _getLocalShutdownStatus() {
+    const sc = mem.shutdownConfig || { enabled: false, time: "19:00", mode: "ONCE", targetIso: "", targetDisplay: "" };
+    const now = new Date();
+    let rem = 0;
+    let en = !!sc.enabled;
+    let tIso = String(sc.targetIso || "");
+    let tDisp = String(sc.targetDisplay || "");
+    if (en && tIso) {
+      const tMs = Date.parse(tIso);
+      if (Number.isFinite(tMs)) {
+        rem = Math.max(0, Math.floor((tMs - now.getTime()) / 1000));
+        if (rem <= 0) {
+          en = false;
+          tIso = "";
+          tDisp = "";
+          mem.shutdownConfig = { ...sc, enabled: false, targetIso: "", targetDisplay: "" };
+        }
+      }
+    }
+    return {
+      ok: true,
+      enabled: en,
+      time: _normShutdownTimeLocal(sc.time, "19:00") || "19:00",
+      mode: String(sc.mode || "ONCE").toUpperCase() === "DAILY" ? "DAILY" : "ONCE",
+      target_display: en ? tDisp : "",
+      target_iso: en ? tIso : "",
+      remaining_seconds: en ? rem : 0,
+      server_time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`,
+      is_local_windows: false,
+    };
+  }
+
   async function handleLocalGet(urlStr) {
     if (!mem.initialized) await loadCoreStateFromIdb();
     const u = new URL(urlStr, "http://local.app");
     const p = u.pathname;
     const model = mem._model || computeDerivedModel(mem);
+
+    if (p === "/api/shutdown") {
+      return _getLocalShutdownStatus();
+    }
 
     if (p === "/api/state") {
       return {
@@ -9744,13 +9985,18 @@ function doPost(e) {
         charts: model.charts,
         month_options: model.monthOptions,
         dashboard_shapes: [],
-        monitoring: {
-          enabled: mem.monitoringOn,
-          color: mem.monitoringOn ? "green" : (mem.records.length ? "yellow" : "red"),
-          label: mem.monitoringOn ? "ON" : "OFF",
-          shutdown_on: false,
-          shutdown_target: "19:00",
-        },
+        monitoring: (() => {
+          const sdSt = _getLocalShutdownStatus();
+          return {
+            enabled: mem.monitoringOn,
+            color: mem.monitoringOn ? "green" : (mem.records.length ? "yellow" : "red"),
+            label: mem.monitoringOn ? "ON" : "OFF",
+            shutdown_on: sdSt.enabled,
+            shutdown_target: sdSt.target_display || null,
+            shutdown_time: sdSt.time,
+            shutdown_mode: sdSt.mode,
+          };
+        })(),
         progress: { active: false, pct: 100, message: "" },
         last_calc_ms: 0,
         error_count: 0,
@@ -9983,8 +10229,10 @@ function doPost(e) {
       const groupBy = (reqGrp === "KECAMATAN" || reqGrp === "KEC") ? "KECAMATAN" : "KOTA";
       const rawKota = _u(u.searchParams.get("kota") || "").replace(/\s+/g, " ").trim();
       const rawKec = _u(u.searchParams.get("kecamatan") || u.searchParams.get("kec") || "").replace(/\s+/g, " ").trim();
+      const rawStatus = _u(u.searchParams.get("status") || "").replace(/\s+/g, " ").trim();
       const filterKota = (rawKota === "" || rawKota === "ALL" || rawKota === "SEMUA") ? "" : rawKota;
       const filterKec = (rawKec === "" || rawKec === "ALL" || rawKec === "SEMUA") ? "" : rawKec;
+      const filterStatus = (rawStatus === "" || rawStatus === "ALL" || rawStatus === "SEMUA") ? "" : rawStatus;
       const curSite = _u(mem.siteCode || "TSM") || "TSM";
       const curMonth = fmtMMMYY(new Date()).toUpperCase();
       const normMon = (m) => {
@@ -10024,6 +10272,7 @@ function doPost(e) {
       }
       const kotasSet = new Set();
       const kecsSet = new Set();
+      const statusesSet = new Set();
       const agg = new Map();
       const records = [];
       let totalLoad = 0;
@@ -10036,6 +10285,17 @@ function doPost(e) {
         const bCase = dtC ? fmtMMMYY(dtC).toUpperCase() : "";
         if (bCase) monthsSet.add(bCase);
         if (effMonthResolved !== "ALL" && bCase !== effMonthResolved) continue;
+
+        let workStUp = _u(rec.workStatus || rec.statusScl || rec.statusCase).replace(/\s+/g, " ").trim();
+        if (workStUp === "-" || workStUp === "0") workStUp = "";
+        statusesSet.add(workStUp || "BLANK");
+        if (filterStatus) {
+          if (filterStatus === "BLANK") {
+            if (workStUp !== "") continue;
+          } else if (workStUp !== filterStatus) {
+            continue;
+          }
+        }
 
         let kotaV = _u(rec.kota).replace(/\s+/g, " ").trim();
         let kecV = _u(rec.kec || kecFbByCase.get(_u(rec.caseNo))).replace(/\s+/g, " ").trim();
@@ -10132,6 +10392,15 @@ function doPost(e) {
       });
       const availKotas = sortAreaList(kotasSet);
       const availKecs = sortAreaList(kecsSet);
+      const stPrio = { NEW: 0, PRINTED: 1, WIP: 2, "WIP TECH": 3, "WIP COMP": 4, COMPLETED: 5, INVOICED: 6, CANCELED: 7, BATAL: 8 };
+      const availStatuses = Array.from(statusesSet).sort((a, b) => {
+        if (a === "BLANK" && b !== "BLANK") return 1;
+        if (b === "BLANK" && a !== "BLANK") return -1;
+        const pa = (a in stPrio) ? stPrio[a] : 99;
+        const pb = (b in stPrio) ? stPrio[b] : 99;
+        if (pa !== pb) return pa - pb;
+        return a.localeCompare(b);
+      });
       return {
         ok: true,
         month: effMonthResolved,
@@ -10140,8 +10409,10 @@ function doPost(e) {
         group_by: groupBy,
         kota: filterKota,
         kecamatan: filterKec,
+        status: filterStatus,
         kotas: availKotas,
         kecamatans: availKecs,
+        statuses: availStatuses,
         total_load: totalLoad,
         area_count: items.length,
         blank_count: blankCount,
@@ -11956,6 +12227,43 @@ function doPost(e) {
       return await sendMacroGasLocal(ep);
     }
 
+    if (p === "/api/shutdown") {
+      const sc = mem.shutdownConfig || { enabled: false, time: "19:00", mode: "ONCE", targetIso: "", targetDisplay: "" };
+      const act = String(body.action || "save").toLowerCase();
+      let nextTime = sc.time || "19:00";
+      if (body.time !== undefined && body.time !== null && String(body.time).trim() !== "") {
+        const parsed = _normShutdownTimeLocal(body.time);
+        if (!parsed) return { ok: false, error: "Format jam harus HH:MM (contoh 17:30 atau 19:00)" };
+        nextTime = parsed;
+      }
+      const nextMode = body.mode !== undefined ? (String(body.mode).toUpperCase() === "DAILY" ? "DAILY" : "ONCE") : (sc.mode || "ONCE");
+      const nextEnabled = act === "cancel" ? false : (act === "toggle" ? !sc.enabled : !!body.enabled);
+      let tIso = "";
+      let tDisp = "";
+      if (nextEnabled) {
+        const [hh, mm] = nextTime.split(":").map(Number);
+        const now = new Date();
+        const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+        if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1);
+        tIso = target.toISOString();
+        tDisp = `${fmtDDMMYYYY(target)} ${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:00`;
+      }
+      mem.shutdownConfig = { enabled: nextEnabled, time: nextTime, mode: nextMode, targetIso: tIso, targetDisplay: tDisp };
+      await idbSet("kv", "shutdownConfig", mem.shutdownConfig);
+      addLog("Shutdown", nextEnabled ? `Jadwal auto-shutdown disimpan (Browser): ${tDisp}` : "Auto-shutdown dimatikan (OFF)");
+      const st = _getLocalShutdownStatus();
+      st.monitoring = {
+        enabled: mem.monitoringOn,
+        color: mem.monitoringOn ? "green" : (mem.records.length ? "yellow" : "red"),
+        label: mem.monitoringOn ? "ON" : "OFF",
+        shutdown_on: st.enabled,
+        shutdown_target: st.target_display || null,
+        shutdown_time: st.time,
+        shutdown_mode: st.mode,
+      };
+      return st;
+    }
+
     if (p === "/api/site") {
       const site = _u(body.site_code || "TSM").replace(/[^A-Z0-9_-]/g, "") || "TSM";
       mem.siteCode = site;
@@ -13572,14 +13880,19 @@ function toggleSidebar() {
 }
 
 function openModal(id) {
+  const modalEl = document.getElementById(id);
   if (id === "modalInput") {
     const banner = document.getElementById("driveUErrorBanner");
     if (banner) banner.style.display = "none";
   }
-  document.getElementById(id).classList.add("open");
+  if (modalEl) modalEl.classList.add("open");
   if (id === "modalOutput") switchOutputTab("wa", document.querySelector("#modalOutput .tab-btn"));
 }
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function closeModal(id) {
+  closeColMenu();
+  const modalEl = document.getElementById(id);
+  if (modalEl) modalEl.classList.remove("open");
+}
 
 async function apiGet(url) {
   await ensureAppEngineReady();
@@ -13637,6 +13950,7 @@ async function refreshAppState(force = false) {
   const m = d.monitoring || { color: "red", label: "OFF" };
   const dotCls = m.color === "green" ? "green" : m.color === "yellow" ? "yellow" : "red";
   applyMonitoringToggleUi(m);
+  applyShutdownToggleUi(m);
   if (window.USE_LOCAL_ENGINE && window.LocalEngine) window.LocalEngine.updateDriveUStatusUi();
 
   const ledMon = document.getElementById("lampDotLED");
@@ -14369,7 +14683,7 @@ async function openWaView(pushHist = true, bypassPsw = false) {
   await _runWithLoader("Memuat MENU WA...", () => loadWaView(), pushHist ? 150 : 0);
 }
 
-const _POPUP_BACK_IDS = ["modalRowDetail", "modalSlaBreakdown", "modalSlaDetail", "modalLiburnas", "modalWipCompUpdte", "modalGsheetConfig", "modalPrintConfirm", "modalPswGate", "modalOutputHarian", "modalOutputHarianDetail", "modalOutputEvRules"];
+const _POPUP_BACK_IDS = ["modalRowDetail", "modalSlaBreakdown", "modalSlaDetail", "modalLiburnas", "modalWipCompUpdte", "modalGsheetConfig", "modalPrintConfirm", "modalPswGate", "modalOutputHarian", "modalOutputHarianDetail", "modalOutputEvRules", "modalSigPad", "modalDocTempEdit", "modalRekapPdfView", "modalShutdown"];
 
 function _syncPopupsWithHistoryState(st) {
   const modalId = st && st.modal ? st.modal : null;
@@ -14381,6 +14695,7 @@ function _syncPopupsWithHistoryState(st) {
       || (id === "modalOutputHarian" && modalId === "modalOutputHarianDetail" && el.classList.contains("open"));
     el.classList.toggle("open", keepOpen);
   }
+  closeColMenu();
 }
 
 function openModalWithBack(id) {
@@ -14394,12 +14709,14 @@ function openModalWithBack(id) {
 }
 
 function closeModalWithBack(id) {
+  closeColMenu();
   const el = document.getElementById(id);
-  if (window.location.protocol !== "file:" && history.state && history.state.modal === id) {
-    window.history.back();
-    return;
-  }
   if (el) el.classList.remove("open");
+  try {
+    if (window.location.protocol !== "file:" && history.state && history.state.modal === id) {
+      window.history.back();
+    }
+  } catch {}
 }
 
 function goBack() {
@@ -14629,6 +14946,435 @@ function resetColMenuFilter(col) {
 }
 
 document.addEventListener("click", () => closeColMenu());
+
+const _popupTableStates = new Map();
+const _popupTableEls = new Map();
+
+function _resetModalPopupTableStates(modalId) {
+  if (typeof _popupTableStates === "undefined") return;
+  const mid = String(modalId || "");
+  for (const [k, st] of _popupTableStates.entries()) {
+    if (!mid || (st && st.modalId === mid)) {
+      _popupTableStates.delete(k);
+    }
+  }
+  if (typeof state !== "undefined" && String(state.openMenuCol || "").startsWith(`pop:${mid}:`)) {
+    closeColMenu();
+  }
+}
+
+function _getPopupCellText(td) {
+  if (!td) return "";
+  const inp = td.querySelector("input, select, textarea");
+  if (inp) {
+    if (inp.type === "checkbox") return inp.checked ? "YA" : "TIDAK";
+    return String(inp.value || "").trim();
+  }
+  return String(td.textContent || "").replace(/\s+/g, " ").trim();
+}
+
+function _getPopupCellFilterVal(td) {
+  const v = _getPopupCellText(td);
+  return v ? v : "-";
+}
+
+function _parsePopupDateMs(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return NaN;
+  const mDmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (mDmy) {
+    const dd = Number(mDmy[1]), mm = Number(mDmy[2]), yy = Number(mDmy[3]);
+    const hh = Number(mDmy[4] || 0), mi = Number(mDmy[5] || 0), ss = Number(mDmy[6] || 0);
+    if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+      return Date.UTC(yy, mm - 1, dd, hh, mi, ss);
+    }
+  }
+  const mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (mIso) {
+    const yy = Number(mIso[1]), mm = Number(mIso[2]), dd = Number(mIso[3]);
+    const hh = Number(mIso[4] || 0), mi = Number(mIso[5] || 0), ss = Number(mIso[6] || 0);
+    if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+      return Date.UTC(yy, mm - 1, dd, hh, mi, ss);
+    }
+  }
+  return NaN;
+}
+
+function _parsePopupNum(raw) {
+  const s = String(raw || "").trim();
+  if (!s || s === "-") return NaN;
+  const mDur = s.match(/^(\d+)\s*jam(?:\s+(\d+)\s*mnt)?$/i);
+  if (mDur) return Number(mDur[1]) * 60 + Number(mDur[2] || 0);
+  const mIdThou = s.match(/^(?:Rp\.?\s*)?([+-]?\d{1,3}(?:\.\d{3})+)(?:,(\d+))?(?:\s*(?:hr|hari|%))?$/i);
+  if (mIdThou) {
+    const intPart = mIdThou[1].replace(/\./g, "");
+    return Number(mIdThou[2] ? `${intPart}.${mIdThou[2]}` : intPart);
+  }
+  const mSimple = s.match(/^(?:Rp\.?\s*)?([+-]?\d+(?:[.,]\d+)?)(?:\s*(?:hr|hari|%))?$/i);
+  if (mSimple) {
+    return Number(mSimple[1].replace(",", "."));
+  }
+  return NaN;
+}
+
+function _comparePopupVals(rawA, rawB) {
+  const a = String(rawA ?? "").trim();
+  const b = String(rawB ?? "").trim();
+  if (a === b) return 0;
+  const aEmp = !a || a === "-";
+  const bEmp = !b || b === "-";
+  if (aEmp && !bEmp) return 1;
+  if (!aEmp && bEmp) return -1;
+  const dA = _parsePopupDateMs(a);
+  const dB = _parsePopupDateMs(b);
+  if (Number.isFinite(dA) && Number.isFinite(dB)) {
+    if (dA !== dB) return dA - dB;
+  }
+  const nA = _parsePopupNum(a);
+  const nB = _parsePopupNum(b);
+  if (Number.isFinite(nA) && Number.isFinite(nB)) {
+    if (nA !== nB) return nA - nB;
+  }
+  return a.localeCompare(b, "id", { numeric: true, sensitivity: "base" });
+}
+
+function _getPopupDataRows(tbl) {
+  const tbody = tbl?.tBodies?.[0];
+  if (!tbody) return [];
+  return Array.from(tbody.children).filter((tr) => {
+    if (tr.tagName !== "TR") return false;
+    if (tr.dataset.popNoMsg === "1") return false;
+    if (tr.children.length === 1 && tr.children[0]?.hasAttribute("colspan")) return false;
+    return true;
+  });
+}
+
+function _matchesPopupFilters(tr, colFilters, skipCol = -1) {
+  for (const [fk, fv] of Object.entries(colFilters || {})) {
+    if (Number(fk) === skipCol || !fv) continue;
+    const cellStr = _getPopupCellFilterVal(tr.children[Number(fk)]).toLowerCase();
+    if (Array.isArray(fv)) {
+      if (!fv.some((x) => String(x).trim().toLowerCase() === cellStr)) return false;
+    } else if (typeof fv === "string" && !cellStr.includes(fv.trim().toLowerCase())) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function _syncOutputHarianFootTotals(tbl, dataRows, hasAnyFilter) {
+  if (!tbl || tbl.id !== "tblOutputHarian" || !tbl.tFoot) return;
+  const footTr = tbl.tFoot.querySelector("tr");
+  if (!footTr) return;
+  const cells = Array.from(footTr.children);
+  cells.forEach((td) => {
+    if (td.dataset.popOrigFoot === undefined) {
+      td.dataset.popOrigFoot = td.innerHTML;
+    }
+  });
+  if (!hasAnyFilter) {
+    cells.forEach((td) => {
+      if (td.dataset.popOrigFoot !== undefined) td.innerHTML = td.dataset.popOrigFoot;
+    });
+    return;
+  }
+  const visRows = dataRows.filter((tr) => tr.style.display !== "none");
+  for (let c = 2; c < cells.length; c++) {
+    let sum = 0;
+    for (const tr of visRows) {
+      const val = Number(_getPopupCellText(tr.children[c]).replace(/[^\d-]/g, "") || 0);
+      if (Number.isFinite(val)) sum += val;
+    }
+    const td = cells[c];
+    if (td.querySelector("b")) td.innerHTML = `<b>${sum}</b>`;
+    else td.textContent = String(sum);
+  }
+}
+
+function _applyPopupTableState(tbl, tableKey) {
+  const tbody = tbl?.tBodies?.[0];
+  const st = _popupTableStates.get(tableKey);
+  if (!tbl || !tbody || !st) return;
+
+  const dataRows = _getPopupDataRows(tbl);
+  dataRows.forEach((tr, idx) => {
+    if (tr.dataset.popOrigIdx === undefined) tr.dataset.popOrigIdx = String(idx);
+  });
+
+  let visCount = 0;
+  for (const tr of dataRows) {
+    const pass = _matchesPopupFilters(tr, st.colFilters, -1);
+    tr.style.display = pass ? "" : "none";
+    if (pass) visCount++;
+  }
+
+  const ordered = [...dataRows].sort((a, b) => {
+    if (st.sortCol !== null && st.sortCol !== undefined) {
+      const mul = st.sortDir === "desc" ? -1 : 1;
+      const cmp = _comparePopupVals(
+        _getPopupCellText(a.children[st.sortCol]),
+        _getPopupCellText(b.children[st.sortCol])
+      );
+      if (cmp !== 0) return cmp * mul;
+    }
+    return Number(a.dataset.popOrigIdx || 0) - Number(b.dataset.popOrigIdx || 0);
+  });
+  ordered.forEach((tr) => tbody.appendChild(tr));
+
+  const hdrTr = tbl.tHead?.rows?.[tbl.tHead.rows.length - 1] || tbl.querySelector("thead tr:last-child");
+  const colCnt = hdrTr ? hdrTr.children.length : 1;
+  let noMsgTr = tbody.querySelector("tr[data-pop-no-msg='1']");
+  if (dataRows.length > 0 && visCount === 0) {
+    if (!noMsgTr) {
+      noMsgTr = document.createElement("tr");
+      noMsgTr.dataset.popNoMsg = "1";
+      noMsgTr.innerHTML = `<td colspan="${colCnt}" style="text-align:center;color:var(--muted);padding:16px;">Tidak ada data yang cocok dengan filter</td>`;
+    }
+    tbody.appendChild(noMsgTr);
+  } else if (noMsgTr) {
+    noMsgTr.remove();
+  }
+
+  const filterKeys = Object.keys(st.colFilters || {});
+  const hasFilter = filterKeys.length > 0;
+  const hasAny = hasFilter || (st.sortCol !== null && st.sortCol !== undefined);
+
+  if (hdrTr) {
+    Array.from(hdrTr.children).forEach((th, idx) => {
+      if (!th.classList.contains("pop-th-sortable")) return;
+      const isSorted = st.sortCol === idx;
+      const isFiltered = !!(st.colFilters && st.colFilters[String(idx)]);
+      th.classList.toggle("sorted", isSorted);
+      th.classList.toggle("filtered", isFiltered);
+      const ind = th.querySelector(".pop-th-ind");
+      if (ind) {
+        const sortSym = isSorted ? (st.sortDir === "asc" ? " ▲" : " ▼") : "";
+        const filtSym = isFiltered ? " ⏷" : "";
+        const dropSym = (!sortSym && !filtSym) ? " ▾" : "";
+        ind.textContent = `${sortSym}${filtSym}${dropSym}`;
+      }
+    });
+  }
+
+  _syncOutputHarianFootTotals(tbl, dataRows, hasFilter);
+
+  const sec = tbl.closest(".sla-break-sec");
+  if (sec) {
+    const hdr = sec.querySelector(".sla-break-hdr");
+    if (hdr) {
+      let resetBtn = hdr.querySelector(".pop-reset-inline-btn");
+      if (hasAny) {
+        if (!resetBtn) {
+          resetBtn = document.createElement("button");
+          resetBtn.type = "button";
+          resetBtn.className = "pop-reset-inline-btn no-print";
+          hdr.appendChild(resetBtn);
+        }
+        resetBtn.textContent = hasFilter ? `↺ Reset Filter (${visCount}/${dataRows.length})` : "↺ Reset Urutan";
+        resetBtn.onclick = () => resetPopupTableAllFilters(tableKey);
+      } else if (resetBtn) {
+        resetBtn.remove();
+      }
+    }
+  }
+}
+
+function _attachPopupTable(tbl, modalId, explicitKey = "") {
+  if (!tbl || tbl.classList.contains("co-denom-tbl") || tbl.classList.contains("co-rep-tbl")) return;
+  const hdrTr = tbl.tHead?.rows?.[tbl.tHead.rows.length - 1] || tbl.querySelector("thead tr:last-child");
+  const tbody = tbl.tBodies?.[0];
+  if (!hdrTr || !tbody) return;
+
+  const tableKey = String(explicitKey || tbl.dataset.popTblKey || tbl.id || `${modalId}:tbl`).trim();
+  tbl.dataset.popTblKey = tableKey;
+  _popupTableEls.set(tableKey, tbl);
+  if (!_popupTableStates.has(tableKey)) {
+    _popupTableStates.set(tableKey, { modalId: String(modalId || ""), sortCol: null, sortDir: "asc", colFilters: {} });
+  } else {
+    _popupTableStates.get(tableKey).modalId = String(modalId || "");
+  }
+
+  Array.from(hdrTr.children).forEach((th, colIdx) => {
+    if (th.tagName !== "TH") return;
+    if (th.dataset.popNoFilter === "1" || th.querySelector("input[type='checkbox']")) return;
+    let label = th.dataset.popLabel;
+    if (label === undefined) {
+      const clone = th.cloneNode(true);
+      clone.querySelectorAll(".pop-th-ind, .no-print").forEach((n) => n.remove());
+      label = String(clone.textContent || "").replace(/[▾▲▼⏷]/g, "").replace(/\s+/g, " ").trim();
+      th.dataset.popLabel = label;
+    }
+    if (!label || /^(AKSI|HAPUS)$/i.test(label)) return;
+
+    th.classList.add("pop-th-sortable");
+    th.title = `Klik untuk Urutkan & Filter ${label}`;
+    let ind = th.querySelector(".pop-th-ind");
+    if (!ind) {
+      ind = document.createElement("span");
+      ind.className = "pop-th-ind no-print";
+      ind.setAttribute("aria-hidden", "true");
+      ind.textContent = " ▾";
+      th.appendChild(ind);
+    }
+    th.onclick = (ev) => openPopupTableColMenu(tableKey, colIdx, ev);
+  });
+
+  _applyPopupTableState(tbl, tableKey);
+}
+
+function _attachModalPopupTables(modalOrId) {
+  const modalEl = typeof modalOrId === "string" ? document.getElementById(modalOrId) : modalOrId;
+  if (!modalEl) return;
+  const mid = modalEl.id || "modal";
+  Array.from(modalEl.querySelectorAll("table")).forEach((tbl, idx) => {
+    const key = tbl.dataset.popTblKey || (tbl.id ? tbl.id : `${mid}:tbl${idx}`);
+    _attachPopupTable(tbl, mid, key);
+  });
+}
+
+function openPopupTableColMenu(tableKey, colIdx, ev) {
+  if (ev) ev.stopPropagation();
+  const tbl = _popupTableEls.get(tableKey) || document.querySelector(`table[data-pop-tbl-key="${tableKey}"]`);
+  if (!tbl) return;
+  if (!_popupTableStates.has(tableKey)) {
+    const mId = tbl.closest(".modal-backdrop")?.id || "";
+    _popupTableStates.set(tableKey, { modalId: mId, sortCol: null, sortDir: "asc", colFilters: {} });
+  }
+  const st = _popupTableStates.get(tableKey);
+  const pop = document.getElementById("colMenuPopover");
+  if (!pop) return;
+
+  const popKey = `pop:${st.modalId || ""}:${tableKey}:${colIdx}`;
+  if (state.openMenuCol === popKey && pop.style.display === "block") {
+    closeColMenu();
+    return;
+  }
+  pop.classList.remove("pdf-picker-popover");
+  state.openMenuCol = popKey;
+
+  const hdrTr = tbl.tHead?.rows?.[tbl.tHead.rows.length - 1] || tbl.querySelector("thead tr:last-child");
+  const th = hdrTr?.children?.[colIdx];
+  const label = th?.dataset?.popLabel || String(th?.textContent || `Kolom ${colIdx + 1}`).trim();
+
+  const dataRows = _getPopupDataRows(tbl);
+  const baseRows = dataRows.filter((tr) => _matchesPopupFilters(tr, st.colFilters, colIdx));
+  const opts = Array.from(new Set(baseRows.map((tr) => _getPopupCellFilterVal(tr.children[colIdx])))).sort(_comparePopupVals);
+
+  const curFilter = st.colFilters[String(colIdx)];
+  const selectedSet = Array.isArray(curFilter) ? new Set(curFilter.map((v) => String(v).trim().toLowerCase())) : null;
+  const curText = typeof curFilter === "string" ? curFilter : "";
+  const isAsc = st.sortCol === colIdx && st.sortDir === "asc";
+  const isDesc = st.sortCol === colIdx && st.sortDir === "desc";
+  const hasAny = st.sortCol !== null || Object.keys(st.colFilters || {}).length > 0;
+
+  const listHtml = opts.length
+    ? opts.map((o) => {
+        const checked = !selectedSet || selectedSet.has(String(o).trim().toLowerCase());
+        return `<label class="col-pop-item" data-opt-val="${escapeHtml(String(o).toLowerCase())}"><input type="checkbox" class="col-pop-chk" value="${escapeHtml(o)}" ${checked ? "checked" : ""} /><span>${escapeHtml(o)}</span></label>`;
+      }).join("")
+    : `<div style="font-size:11.5px;color:var(--muted);padding:6px;">Tidak ada pilihan</div>`;
+
+  const safeKey = _escJsStr(tableKey);
+  pop.innerHTML = `
+    <div class="col-pop-hdr">
+      <span>${escapeHtml(label)}</span>
+      <button type="button" class="icon-btn" style="color:#fff;width:22px;height:22px;font-size:13px;" onclick="closeColMenu()">✕</button>
+    </div>
+    <div class="col-pop-section">
+      <button type="button" class="col-pop-sort-btn ${isAsc ? "active" : ""}" onclick="applyPopupTableSort('${safeKey}', ${colIdx}, 'asc')">↑ Urutkan A → Z / Terkecil</button>
+      <button type="button" class="col-pop-sort-btn ${isDesc ? "active" : ""}" onclick="applyPopupTableSort('${safeKey}', ${colIdx}, 'desc')">↓ Urutkan Z → A / Terbesar</button>
+      ${st.sortCol === colIdx ? `<button type="button" class="col-pop-sort-btn" onclick="applyPopupTableSort('${safeKey}', ${colIdx}, null)">↺ Hapus Urutan</button>` : ""}
+    </div>
+    <div class="col-pop-section">
+      <input id="colPopSearch" class="col-pop-search" type="text" value="${escapeHtml(curText)}" placeholder="Cari atau ketik filter..." oninput="filterColMenuList(this.value)" />
+      <div class="col-pop-links">
+        <button type="button" class="col-pop-link" onclick="toggleColMenuAll(true)">Pilih Semua</button>
+        <button type="button" class="col-pop-link" onclick="toggleColMenuAll(false)">Kosongkan</button>
+      </div>
+      <div id="colPopList" class="col-pop-list">${listHtml}</div>
+    </div>
+    <div class="col-pop-foot">
+      ${hasAny ? `<button type="button" class="btn btn-sm" onclick="resetPopupTableAllFilters('${safeKey}')" style="margin-right:auto;">Reset Semua</button>` : ""}
+      <button type="button" class="btn btn-sm" onclick="resetPopupTableColFilter('${safeKey}', ${colIdx})">Reset Kolom</button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="applyPopupTableFilter('${safeKey}', ${colIdx})">Terapkan</button>
+    </div>
+  `;
+
+  pop.style.display = "block";
+  const anchorEl = (ev && ev.currentTarget) || th;
+  if (anchorEl) {
+    const thRect = anchorEl.getBoundingClientRect();
+    const popW = 252;
+    const left = Math.max(10, Math.min(thRect.left, window.innerWidth - popW - 12));
+    const top = Math.min(thRect.bottom + 4, window.innerHeight - 360);
+    pop.style.left = left + "px";
+    pop.style.top = Math.max(10, top) + "px";
+  }
+}
+
+function applyPopupTableSort(tableKey, colIdx, dir) {
+  const st = _popupTableStates.get(tableKey);
+  const tbl = _popupTableEls.get(tableKey);
+  if (!st || !tbl) return;
+  if (!dir) {
+    st.sortCol = null;
+    st.sortDir = "asc";
+  } else {
+    st.sortCol = Number(colIdx);
+    st.sortDir = dir === "desc" ? "desc" : "asc";
+  }
+  closeColMenu();
+  _applyPopupTableState(tbl, tableKey);
+}
+
+function applyPopupTableFilter(tableKey, colIdx) {
+  const st = _popupTableStates.get(tableKey);
+  const tbl = _popupTableEls.get(tableKey);
+  if (!st || !tbl) return;
+  const qVal = (document.getElementById("colPopSearch")?.value || "").trim();
+  const allChks = Array.from(document.querySelectorAll("#colPopList .col-pop-chk"));
+  const checkedVals = allChks.filter((c) => c.checked).map((c) => c.value);
+  if (allChks.length && checkedVals.length < allChks.length) {
+    st.colFilters[String(colIdx)] = checkedVals.length ? checkedVals : ["__NO_MATCH__"];
+  } else if (qVal) {
+    st.colFilters[String(colIdx)] = qVal;
+  } else {
+    delete st.colFilters[String(colIdx)];
+  }
+  closeColMenu();
+  _applyPopupTableState(tbl, tableKey);
+}
+
+function resetPopupTableColFilter(tableKey, colIdx) {
+  const st = _popupTableStates.get(tableKey);
+  const tbl = _popupTableEls.get(tableKey);
+  if (!st || !tbl) return;
+  delete st.colFilters[String(colIdx)];
+  if (st.sortCol === Number(colIdx)) {
+    st.sortCol = null;
+    st.sortDir = "asc";
+  }
+  closeColMenu();
+  _applyPopupTableState(tbl, tableKey);
+}
+
+function resetPopupTableAllFilters(tableKey) {
+  const st = _popupTableStates.get(tableKey);
+  const tbl = _popupTableEls.get(tableKey);
+  if (!st || !tbl) return;
+  st.sortCol = null;
+  st.sortDir = "asc";
+  st.colFilters = {};
+  closeColMenu();
+  _applyPopupTableState(tbl, tableKey);
+}
+
+window._attachModalPopupTables = _attachModalPopupTables;
+window.openPopupTableColMenu = openPopupTableColMenu;
+window.applyPopupTableSort = applyPopupTableSort;
+window.applyPopupTableFilter = applyPopupTableFilter;
+window.resetPopupTableColFilter = resetPopupTableColFilter;
+window.resetPopupTableAllFilters = resetPopupTableAllFilters;
 
 function formatBadge(val) {
   const s = String(val || "").trim();
@@ -15952,6 +16698,7 @@ state.selectedKar = null; // { kategori, row }
 state.selectedAbsen = {}; // { sheet: row }
 
 async function openKwitansiModal() {
+  _resetModalPopupTableStates("modalKwitansi");
   openModal("modalKwitansi");
   state.selectedKwRow = null;
   renderKwitansi(await apiGet("/api/forms/kwitansi"));
@@ -15966,6 +16713,7 @@ function renderKwitansi(res) {
       return `<tr class="uf-sel-row ${selCls}" onclick="kwSelectRow('${enc}')"><td>${it.row}</td><td>${escapeHtml(it.jenis)}</td><td>${escapeHtml(it.uraian)}</td><td style="text-align:right;">${Number(it.biaya || 0).toLocaleString("id-ID")}</td></tr>`;
     })
     .join("");
+  _attachModalPopupTables("modalKwitansi");
 }
 function kwSelectRow(enc) {
   const it = JSON.parse(decodeURIComponent(enc));
@@ -16056,9 +16804,12 @@ async function loadOutputTeknisi(doRefresh) {
   }
   const res = await apiGet("/api/forms/output_teknisi");
   state.outputTeknisiRows = res.rows || [];
-  document.getElementById("tblOutputTeknisi").innerHTML = state.outputTeknisiRows
-    .map((r, i) => `<tr>${r.map((c) => i === 0 ? `<th>${escapeHtml(c)}</th>` : `<td>${escapeHtml(c)}</td>`).join("")}</tr>`)
-    .join("");
+  const otRows = state.outputTeknisiRows || [];
+  const otHead = otRows[0] || [];
+  const otBody = otRows.slice(1);
+  document.getElementById("tblOutputTeknisi").innerHTML = otHead.length
+    ? `<thead><tr>${otHead.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead><tbody>${otBody.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody>`
+    : "<tbody></tbody>";
 
   // Ringkasan per teknisi (Frame1 ListBox2)
   const hdr = state.outputTeknisiRows[0] || [];
@@ -16068,8 +16819,10 @@ async function loadOutputTeknisi(doRefresh) {
     return { name, filled };
   }).filter((x) => x && x.name);
   document.getElementById("tblOutputSummary").innerHTML =
-    "<tr><th>Teknisi</th><th>Total Hari Terisi</th></tr>" +
-    counts.map((c) => `<tr><td>${escapeHtml(c.name)}</td><td><b>${c.filled}</b></td></tr>`).join("");
+    "<thead><tr><th>Teknisi</th><th>Total Hari Terisi</th></tr></thead><tbody>" +
+    counts.map((c) => `<tr><td>${escapeHtml(c.name)}</td><td><b>${c.filled}</b></td></tr>`).join("") +
+    "</tbody>";
+  _attachModalPopupTables("modalOutput");
 }
 
 function copyOutputTeknisi(mode = "all") {
@@ -16129,6 +16882,7 @@ function _renderCopySclHtml(sclVal, innerHtmlOverride = null) {
 }
 
 async function openDaftarModal() {
+  _resetModalPopupTableStates("modalDaftar");
   openModal("modalDaftar");
   state.selectedDaftarRow = null;
   await loadDaftar();
@@ -16148,6 +16902,7 @@ function renderDaftarRows() {
       return `<tr class="uf-sel-row ${sel}" onclick="selectDaftarRow('${enc}',this)"><td>${escapeHtml(it.nama)}</td><td>${escapeHtml(it.keterangan)}</td><td>${escapeHtml(it.kategori)}</td></tr>`;
     })
     .join("");
+  _attachModalPopupTables("modalDaftar");
 }
 function selectDaftarRow(enc, tr) {
   const it = JSON.parse(decodeURIComponent(enc));
@@ -16203,6 +16958,7 @@ async function openAuditModal(bypassPsw = false) {
     _requireMenuPassword("AUDIT", () => openAuditModal(true));
     return;
   }
+  _resetModalPopupTableStates("modalAudit");
   openModal("modalAudit");
   const d = await apiGet("/api/audit");
   document.getElementById("healthSummaryText").textContent = `${d.calc_errors.length} error · ${d.repair_log.length} rumus disempurnakan`;
@@ -16210,6 +16966,7 @@ async function openAuditModal(bypassPsw = false) {
     .slice(0, 40)
     .map((l) => `<tr><td>${escapeHtml(l.time)}</td><td>${escapeHtml(l.source)}</td><td>${escapeHtml(l.message)}</td></tr>`)
     .join("");
+  _attachModalPopupTables("modalAudit");
   document.getElementById("cfgPathsGrid").innerHTML = Object.entries(d.config.paths || {})
     .map(([k, v]) => `<div class="form-field"><label>${k}</label><input data-cfg-key="${k}" type="text" value="${escapeHtml(v)}" /></div>`)
     .join("");
@@ -16833,12 +17590,20 @@ async function uploadGlobalHodsSig(inp) {
   }
 }
 
+async function _refreshActiveSigView() {
+  if (state.activeView === "CASH_OPNAME") {
+    renderCashOpnameView();
+  } else if (state.activeView === "SURAT") {
+    await loadSuratData({ skipPrepare: true });
+  }
+}
+
 async function setGlobalHodsSigMode(modeVal) {
   const m = String(modeVal || "").trim().toUpperCase() === "NONE" ? "NONE" : "";
   _saveGlobalHodsPatch({ sigMode: m });
   await apiPost("/api/cell", { sheet: "TRADE IN", row: 12, col: 9, value: m }).catch(() => null);
   showToast(m === "NONE" ? "TTD HoDS dikosongkan" : "TTD HoDS ditampilkan");
-  await loadSuratData({ skipPrepare: true });
+  await _refreshActiveSigView();
 }
 
 async function resetGlobalHodsSig() {
@@ -16851,7 +17616,7 @@ async function resetGlobalHodsSig() {
   }
   await apiPost("/api/cell", { sheet: "TRADE IN", row: 12, col: 9, value: "" }).catch(() => null);
   showToast("TTD HoDS kembali ke default");
-  await loadSuratData({ skipPrepare: true });
+  await _refreshActiveSigView();
 }
 
 function renderDocOfficeHeadHtml(variant = "standard") {
@@ -16920,11 +17685,7 @@ async function _applySavedSigDataUrl(sigKey, dataUrl) {
     _saveCustomSig(sigKey, dataUrl);
     showToast("TTD disimpan di lokal browser");
   }
-  if (state.activeView === "CASH_OPNAME") {
-    renderCashOpnameView();
-  } else {
-    await loadSuratData({ skipPrepare: true });
-  }
+  await _refreshActiveSigView();
 }
 
 function _trimCanvasSignatureToDataUrl(srcCanvas) {
@@ -17084,15 +17845,17 @@ function openSigPadModal(sigKey = "GLOBAL_HODS", label = "Tanda Tangan") {
     const r = canvas.getBoundingClientRect();
     const scaleX = canvas.width / Math.max(1, r.width);
     const scaleY = canvas.height / Math.max(1, r.height);
-    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
-    const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    const t = ev.touches && ev.touches[0] ? ev.touches[0] : (ev.changedTouches && ev.changedTouches[0] ? ev.changedTouches[0] : null);
+    const clientX = t ? t.clientX : ev.clientX;
+    const clientY = t ? t.clientY : ev.clientY;
     return {
       x: (clientX - r.left) * scaleX,
       y: (clientY - r.top) * scaleY,
     };
   };
   const startStroke = (ev) => {
-    if (ev.button !== undefined && ev.button !== 0) return;
+    if (ev.button !== undefined && ev.button !== 0 && ev.button !== -1) return;
+    if (ev.cancelable) ev.preventDefault();
     drawing = true;
     hasDrawn = true;
     lastPt = getPt(ev);
@@ -17103,6 +17866,7 @@ function openSigPadModal(sigKey = "GLOBAL_HODS", label = "Tanda Tangan") {
   };
   const moveStroke = (ev) => {
     if (!drawing || !lastPt) return;
+    if (ev.cancelable) ev.preventDefault();
     const pt = getPt(ev);
     ctx.strokeStyle = colorSel.value || "#0f172a";
     ctx.lineWidth = Number(widthSel.value) || 3.6;
@@ -17119,10 +17883,25 @@ function openSigPadModal(sigKey = "GLOBAL_HODS", label = "Tanda Tangan") {
     lastPt = null;
   };
 
-  canvas.onpointerdown = (ev) => { try { canvas.setPointerCapture(ev.pointerId); } catch (_) {} startStroke(ev); };
-  canvas.onpointermove = moveStroke;
-  canvas.onpointerup = endStroke;
-  canvas.onpointercancel = endStroke;
+  if (window.PointerEvent) {
+    canvas.onpointerdown = (ev) => { try { canvas.setPointerCapture(ev.pointerId); } catch (_) {} startStroke(ev); };
+    canvas.onpointermove = moveStroke;
+    canvas.onpointerup = endStroke;
+    canvas.onpointercancel = endStroke;
+    canvas.onmousedown = null;
+    canvas.onmousemove = null;
+    canvas.onmouseup = null;
+    canvas.ontouchstart = null;
+    canvas.ontouchmove = null;
+    canvas.ontouchend = null;
+  } else {
+    canvas.onmousedown = startStroke;
+    canvas.onmousemove = moveStroke;
+    canvas.onmouseup = endStroke;
+    canvas.ontouchstart = startStroke;
+    canvas.ontouchmove = moveStroke;
+    canvas.ontouchend = endStroke;
+  }
 
   tabCanvasBtn.onclick = () => switchTab("canvas");
   tabUploadBtn.onclick = () => switchTab("upload");
@@ -17145,22 +17924,10 @@ function openSigPadModal(sigKey = "GLOBAL_HODS", label = "Tanda Tangan") {
     }
   };
 
+  let backdropPressSelf = false;
   const cleanup = () => {
-    canvas.onpointerdown = null;
-    canvas.onpointermove = null;
-    canvas.onpointerup = null;
-    canvas.onpointercancel = null;
-    tabCanvasBtn.onclick = null;
-    tabUploadBtn.onclick = null;
-    clearBtn.onclick = null;
-    pickBtn.onclick = null;
-    fileInp.onchange = null;
-    emptyBtn.onclick = null;
-    defaultBtn.onclick = null;
-    cancelBtn.onclick = null;
-    closeBtn.onclick = null;
-    saveBtn.onclick = null;
-    backdrop.onclick = null;
+    drawing = false;
+    lastPt = null;
     closeModalWithBack("modalSigPad");
   };
 
@@ -17170,7 +17937,7 @@ function openSigPadModal(sigKey = "GLOBAL_HODS", label = "Tanda Tangan") {
     else {
       _saveCustomSig(sigKey, "");
       showToast("TTD dikosongkan");
-      await loadSuratData({ skipPrepare: true });
+      await _refreshActiveSigView();
     }
   };
   defaultBtn.onclick = async () => {
@@ -17179,7 +17946,8 @@ function openSigPadModal(sigKey = "GLOBAL_HODS", label = "Tanda Tangan") {
   };
   cancelBtn.onclick = cleanup;
   closeBtn.onclick = cleanup;
-  backdrop.onclick = (ev) => { if (ev.target === backdrop) cleanup(); };
+  backdrop.onmousedown = (ev) => { backdropPressSelf = (ev.target === backdrop); };
+  backdrop.onclick = (ev) => { if (backdropPressSelf && ev.target === backdrop) cleanup(); backdropPressSelf = false; };
   saveBtn.onclick = async () => {
     if (activeTab === "canvas") {
       const trimmed = hasDrawn ? _trimCanvasSignatureToDataUrl(canvas) : "";
@@ -19489,6 +20257,7 @@ async function openSlaBreakdownPopup(params) {
   const monLbl = d.month && d.month !== "ALL" ? d.month : "Semua Bulan";
   state.sla.breakData = { title: `${params.title} (${monLbl})`, rows: d.rows || [], summary: d.summary || {}, kind: d.kind || meta.kind };
   state.sla.breakTab = "ALL";
+  _resetModalPopupTableStates("modalSlaBreakdown");
   document.getElementById("slaBreakTitle").textContent = state.sla.breakData.title;
   renderSlaBreakdownPopup();
   openModalWithBack("modalSlaBreakdown");
@@ -19536,6 +20305,7 @@ async function openChartRecordsPopup(params) {
     kind: kind === "teknisi" ? "TEKNISI" : (kind === "kategori" ? "KATEGORI" : (kind === "layanan" ? "LAYANAN" : "DAILY")),
   };
   state.sla.breakTab = params.tab || "ALL";
+  _resetModalPopupTableStates("modalSlaBreakdown");
   document.getElementById("slaBreakTitle").textContent = state.sla.breakData.title;
   renderSlaBreakdownPopup();
   openModalWithBack("modalSlaBreakdown");
@@ -19559,11 +20329,14 @@ function renderSlaBreakdownPopup() {
 
   if (isChartPop) {
     const isRp = bd.kind === "REKAP_PENDING";
-    const isKat = bd.kind === "KATEGORI" || bd.kind === "LAYANAN" || bd.kind === "SEBARAN";
+    const isSebaran = bd.kind === "SEBARAN";
+    const isKat = bd.kind === "KATEGORI" || bd.kind === "LAYANAN" || isSebaran;
     const buckets = isRp ? ["PRINTED", "WIP", "WIP TECH", "WIP COMP", "NEW"] : (isKat ? ["SELESAI", "PENDING"] : (bd.kind === "TEKNISI" ? ["AC", "IN", "OUT", "EV"] : ["MASUK", "FINISH"]));
     const bucketLabels = { ALL: "Semua", SELESAI: "Selesai", PENDING: "Pending", AC: "AC", IN: "IN", OUT: "OUT", EV: "EV", MASUK: "Masuk", FINISH: "Finish", PRINTED: "Printed", WIP: "WIP", "WIP TECH": "WIP Tech", "WIP COMP": "WIP Comp", NEW: "New" };
     const counts = Object.fromEntries(buckets.map((b) => [b, rows.filter((r) => r.bucket === b).length]));
     const visible = tab === "ALL" ? rows : rows.filter((r) => r.bucket === tab);
+    const extraTh = isSebaran ? `<th>Alamat</th><th>Wilayah</th>` : "";
+    const colSpanCnt = isSebaran ? 14 : 12;
     document.getElementById("slaBreakBody").innerHTML = `
       <div class="sla-break-tabs">
         <button class="tab-btn ${tab === "ALL" ? "active" : ""}" onclick="setSlaBreakTab('ALL')">Semua (${rows.length})</button>
@@ -19575,12 +20348,15 @@ function renderSlaBreakdownPopup() {
           <span style="font-size:11px;font-weight:600;">Klik baris untuk detail lengkap</span>
         </div>
         <div class="sla-break-table-wrap">
-          <table class="clean-table">
+          <table class="clean-table" data-pop-tbl-key="slaBreak:chart">
             <thead><tr class="hdr-titles">
-              <th>No</th><th>${isKat ? "Kondisi" : "Kategori"}</th><th>No Case</th><th>No SCL</th><th>Tgl Case</th><th>${isRp ? "Tgl Jadwal / Usia" : "Tgl Finish"}</th><th>Layanan</th><th>Status</th><th>Teknisi</th><th>Pemilik</th><th>Type</th><th>No Seri</th>
+              <th>No</th><th>${isKat ? "Kondisi" : "Kategori"}</th><th>No Case</th><th>No SCL</th><th>Tgl Case</th><th>${isRp ? "Tgl Jadwal / Usia" : "Tgl Finish"}</th><th>Layanan</th><th>Status</th><th>Teknisi</th><th>Pemilik</th>${extraTh}<th>Type</th><th>No Seri</th>
             </tr></thead>
             <tbody>
-              ${visible.length ? visible.map((rec, i) => `
+              ${visible.length ? visible.map((rec, i) => {
+                const wilTxt = [rec.kecamatan, rec.kota].filter((v) => v && v !== "-").join(", ") || "-";
+                const extraTd = isSebaran ? `<td style="max-width:260px;white-space:normal;">${escapeHtml(rec.alamat || "-")}</td><td>${escapeHtml(wilTxt)}</td>` : "";
+                return `
                 <tr style="cursor:pointer;" onclick="openSlaDetailRecord(${rows.indexOf(rec)})">
                   <td class="col-no">${i + 1}</td>
                   <td>${_chartBucketBadge(rec.bucket)}</td>
@@ -19592,15 +20368,18 @@ function renderSlaBreakdownPopup() {
                   <td>${escapeHtml(rec.work_status || rec.scl_status)}</td>
                   <td>${escapeHtml(rec.teknisi)}</td>
                   <td>${escapeHtml(rec.pemilik)}</td>
+                  ${extraTd}
                   <td>${escapeHtml(rec.type_produk)}</td>
                   <td>${escapeHtml(rec.seri)}</td>
                 </tr>
-              `).join("") : `<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:14px;">Tidak ada data</td></tr>`}
+              `;
+              }).join("") : `<tr><td colspan="${colSpanCnt}" style="text-align:center;color:var(--muted);padding:14px;">Tidak ada data</td></tr>`}
             </tbody>
           </table>
         </div>
       </div>
     `;
+    _attachModalPopupTables("modalSlaBreakdown");
     return;
   }
 
@@ -19617,7 +20396,7 @@ function renderSlaBreakdownPopup() {
         <span style="font-size:11px;font-weight:600;">Klik baris untuk detail lengkap</span>
       </div>
       <div class="sla-break-table-wrap">
-        <table class="clean-table">
+        <table class="clean-table" data-pop-tbl-key="slaBreak:${kind}">
           <thead><tr class="hdr-titles">
             <th>No</th><th>No Case</th><th>Tgl Case</th><th>${meta.endColHdr}</th><th>${meta.srcColHdr}</th><th>${meta.layColHdr}</th><th>Target</th><th>Durasi</th><th>Status</th><th>Teknisi</th><th>Pemilik</th>
           </tr></thead>
@@ -19652,6 +20431,7 @@ function renderSlaBreakdownPopup() {
     </div>
     ${tab === "ALL" ? makeTable(notMet, "OVER") + makeTable(met, "MET") : (tab === "OVER" ? makeTable(notMet, "OVER") : makeTable(met, "MET"))}
   `;
+  _attachModalPopupTables("modalSlaBreakdown");
 }
 
 function openSlaDetailRecord(breakIdx) {
@@ -19731,6 +20511,7 @@ function _renderLiburnasItems(items) {
         </tr>
       `).join("")
     : `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:12px;">Belum ada tanggal merah tersimpan</td></tr>`;
+  _attachModalPopupTables("modalLiburnas");
 }
 
 function _ensureLiburnasGsheetBar() {
@@ -19777,6 +20558,7 @@ function _updateLibGsheetStatus(res) {
 }
 
 async function openLiburnasModal() {
+  _resetModalPopupTableStates("modalLiburnas");
   openModalWithBack("modalLiburnas");
   const oldBar = document.getElementById("libGsheetBar");
   if (oldBar) oldBar.remove();
@@ -21477,6 +22259,7 @@ async function openOutputHarianModal() {
   const body = document.getElementById("outputHarianBody");
   if (!modal || !body) return;
   outputInsentifState.dailyFocus = null;
+  _resetModalPopupTableStates("modalOutputHarian");
   body.innerHTML = `<div style="text-align:center;padding:30px;color:var(--muted);">Memuat data Finish / Complete Harian...</div>`;
   if (!modal.classList.contains("open")) {
     openModalWithBack("modalOutputHarian");
@@ -21517,6 +22300,7 @@ async function onToggleOutputIncludeBatal(checked) {
 
 function selectOutputHarianCell(techName, dayNum, mode = "DAY") {
   outputInsentifState.dailyFocus = { techName: String(techName || ""), dayNum: Number(dayNum || 0), mode };
+  _resetModalPopupTableStates("modalOutputHarianDetail");
   openOutputHarianDetailPopup();
 }
 
@@ -21546,7 +22330,7 @@ function openOutputHarianDetailPopup() {
   }
   body.innerHTML = `
     <div class="out-harian-detail-wrap">
-      <table class="clean-table" style="font-size:11.5px;">
+      <table class="clean-table" data-pop-tbl-key="tblOutputHarianDetail" style="font-size:11.5px;">
         <thead><tr class="hdr-titles"><th>No</th><th>No Case</th><th>No SCL</th><th>Tgl Complete</th><th>Pemilik</th><th>Type</th><th>Status</th></tr></thead>
         <tbody>
           ${recs.length ? recs.map((rc, i) => `
@@ -21564,6 +22348,7 @@ function openOutputHarianDetailPopup() {
       </table>
     </div>
   `;
+  _attachModalPopupTables("modalOutputHarianDetail");
   if (!modal.classList.contains("open")) {
     openModalWithBack("modalOutputHarianDetail");
   }
@@ -21661,6 +22446,7 @@ function renderOutputHarianModal() {
       </table>
     </div>
   `;
+  _attachModalPopupTables("modalOutputHarian");
   const detModal = document.getElementById("modalOutputHarianDetail");
   if (detModal && detModal.classList.contains("open") && outputInsentifState.dailyFocus) {
     openOutputHarianDetailPopup();
@@ -22071,6 +22857,7 @@ function openRekapPendingDetail(techName = "ALL", tab = "ALL") {
     kind: "REKAP_PENDING",
   };
   state.sla.breakTab = tab || "ALL";
+  _resetModalPopupTableStates("modalSlaBreakdown");
   document.getElementById("slaBreakTitle").textContent = state.sla.breakData.title;
   renderSlaBreakdownPopup();
   openModalWithBack("modalSlaBreakdown");
@@ -23133,6 +23920,7 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
   const footFlags = [];
   const rowYellowFlags = [];
   tbl.querySelectorAll("tbody tr, tfoot tr").forEach((tr) => {
+    if (tr.style.display === "none" || tr.dataset.popNoMsg === "1") return;
     const tds = Array.from(tr.children);
     if (tds.length === 1 && tds[0].colSpan > 1) return;
     const isFoot = !!(tr.parentElement && tr.parentElement.tagName === "TFOOT");
@@ -23440,8 +24228,10 @@ const sebaranLoadState = {
   group_by: "KOTA",
   kota: "",
   kecamatan: "",
+  status: "",
   kotas: [],
   kecamatans: [],
+  statuses: [],
   search: "",
   total_load: 0,
   area_count: 0,
@@ -23954,6 +24744,10 @@ function _ensureSebaranLoadViewDom() {
               <select id="sebaranMonthSel" class="select-sm" onchange="onSebaranMonthChange()" title="Filter bulan sebaran load (default bulan berjalan)"></select>
             </div>
             <div class="bar-group" style="gap:6px;">
+              <span style="font-size:12px;font-weight:700;color:var(--muted);">Status:</span>
+              <select id="sebaranStatusSel" class="select-sm" style="max-width:160px;" onchange="onSebaranStatusChange()" title="Filter status case (Default Semua)"></select>
+            </div>
+            <div class="bar-group" style="gap:6px;">
               <span style="font-size:12px;font-weight:700;color:var(--muted);">Kota:</span>
               <select id="sebaranKotaSel" class="select-sm" style="max-width:170px;" onchange="onSebaranKotaChange()" title="Filter wilayah Kota / Kabupaten"></select>
             </div>
@@ -24185,13 +24979,15 @@ function openSebaranAreaRecords(areaKey) {
   const recs = (sebaranLoadState.records || []).filter((r) => r.area_key === areaKey);
   const monLbl = sebaranLoadState.month === "ALL" ? "Semua Bulan" : (sebaranLoadState.month || sebaranLoadState.current_month || "-");
   const areaLbl = it ? it.name : (areaKey || "Area");
+  const stLbl = sebaranLoadState.status ? ` • Status: ${sebaranLoadState.status === "BLANK" ? "Tanpa Status" : sebaranLoadState.status}` : "";
   state.sla.breakData = {
-    title: `Sebaran ${sebaranLoadState.group_by === "KECAMATAN" ? "Kecamatan" : "Kota"}: ${areaLbl} (${monLbl})`,
+    title: `Sebaran ${sebaranLoadState.group_by === "KECAMATAN" ? "Kecamatan" : "Kota"}: ${areaLbl}${stLbl} (${monLbl})`,
     rows: recs,
     summary: {},
     kind: "SEBARAN",
   };
   state.sla.breakTab = "ALL";
+  _resetModalPopupTableStates("modalSlaBreakdown");
   document.getElementById("slaBreakTitle").textContent = state.sla.breakData.title;
   renderSlaBreakdownPopup();
   openModalWithBack("modalSlaBreakdown");
@@ -24544,6 +25340,18 @@ function renderSebaranLoadView() {
     monSel.value = activeM;
   }
 
+  const statusSel = document.getElementById("sebaranStatusSel");
+  if (statusSel) {
+    const stOpts = ['<option value="">Semua Status</option>'];
+    for (const s of (sebaranLoadState.statuses || [])) {
+      const lbl = s === "BLANK" ? "Tanpa Status" : s;
+      stOpts.push(`<option value="${escapeHtml(s)}">${escapeHtml(lbl)}</option>`);
+    }
+    statusSel.innerHTML = stOpts.join("");
+    const wantSt = sebaranLoadState.status || "";
+    statusSel.value = Array.from(statusSel.options).some((o) => o.value === wantSt) ? wantSt : "";
+  }
+
   const kotaSel = document.getElementById("sebaranKotaSel");
   if (kotaSel) {
     const kotaOpts = ['<option value="">Semua Kota / Kab.</option>'];
@@ -24569,6 +25377,7 @@ function renderSebaranLoadView() {
   }
 
   const areaFilterParts = [];
+  if (sebaranLoadState.status) areaFilterParts.push(`Status: ${sebaranLoadState.status === "BLANK" ? "Tanpa Status" : sebaranLoadState.status}`);
   if (sebaranLoadState.kota) areaFilterParts.push(sebaranLoadState.kota === "BLANK" ? "Tanpa Kota" : sebaranLoadState.kota);
   if (sebaranLoadState.kecamatan) areaFilterParts.push(sebaranLoadState.kecamatan === "BLANK" ? "Tanpa Kec." : sebaranLoadState.kecamatan);
   const areaFilterSuffix = areaFilterParts.length ? ` • ${areaFilterParts.join(" / ")}` : "";
@@ -24613,6 +25422,7 @@ function openSebaranAllFilteredRecords() {
   const recs = sebaranLoadState.records || [];
   const monLbl = sebaranLoadState.month === "ALL" ? "Semua Bulan" : (sebaranLoadState.month || sebaranLoadState.current_month || "-");
   const parts = [];
+  if (sebaranLoadState.status) parts.push(`Status: ${sebaranLoadState.status === "BLANK" ? "Tanpa Status" : sebaranLoadState.status}`);
   if (sebaranLoadState.kota) parts.push(sebaranLoadState.kota === "BLANK" ? "Tanpa Kota" : sebaranLoadState.kota);
   if (sebaranLoadState.kecamatan) parts.push(sebaranLoadState.kecamatan === "BLANK" ? "Tanpa Kec." : sebaranLoadState.kecamatan);
   const scopeLbl = parts.length ? parts.join(" / ") : "Semua Wilayah";
@@ -24623,17 +25433,19 @@ function openSebaranAllFilteredRecords() {
     kind: "SEBARAN",
   };
   state.sla.breakTab = "ALL";
+  _resetModalPopupTableStates("modalSlaBreakdown");
   document.getElementById("slaBreakTitle").textContent = state.sla.breakData.title;
   renderSlaBreakdownPopup();
   openModalWithBack("modalSlaBreakdown");
 }
 
-async function loadSebaranLoadData(monthOverride = null, groupOverride = null, kotaOverride = null, kecOverride = null) {
+async function loadSebaranLoadData(monthOverride = null, groupOverride = null, kotaOverride = null, kecOverride = null, statusOverride = null) {
   const m = monthOverride !== null ? monthOverride : (sebaranLoadState.month || "CURRENT");
   const g = groupOverride !== null ? groupOverride : (sebaranLoadState.group_by || "KOTA");
   const k = kotaOverride !== null ? kotaOverride : (sebaranLoadState.kota || "");
   const kc = kecOverride !== null ? kecOverride : (sebaranLoadState.kecamatan || "");
-  const res = await apiGet(`/api/sebaran_load?month=${encodeURIComponent(m)}&group_by=${encodeURIComponent(g)}&kota=${encodeURIComponent(k)}&kecamatan=${encodeURIComponent(kc)}`);
+  const st = statusOverride !== null ? statusOverride : (sebaranLoadState.status || "");
+  const res = await apiGet(`/api/sebaran_load?month=${encodeURIComponent(m)}&group_by=${encodeURIComponent(g)}&kota=${encodeURIComponent(k)}&kecamatan=${encodeURIComponent(kc)}&status=${encodeURIComponent(st)}`);
   if (res && res.ok) {
     sebaranLoadState.month = res.month || res.current_month || "ALL";
     sebaranLoadState.current_month = res.current_month || "";
@@ -24641,8 +25453,10 @@ async function loadSebaranLoadData(monthOverride = null, groupOverride = null, k
     sebaranLoadState.group_by = res.group_by || "KOTA";
     sebaranLoadState.kota = res.kota || "";
     sebaranLoadState.kecamatan = res.kecamatan || "";
+    sebaranLoadState.status = res.status || "";
     sebaranLoadState.kotas = res.kotas || [];
     sebaranLoadState.kecamatans = res.kecamatans || [];
+    sebaranLoadState.statuses = res.statuses || [];
     sebaranLoadState.total_load = res.total_load || 0;
     sebaranLoadState.area_count = res.area_count || 0;
     sebaranLoadState.blank_count = res.blank_count || 0;
@@ -24657,13 +25471,19 @@ async function loadSebaranLoadData(monthOverride = null, groupOverride = null, k
 function onSebaranGroupChange() {
   const sel = document.getElementById("sebaranGroupSel");
   sebaranLoadState.group_by = sel ? (sel.value || "KOTA") : "KOTA";
-  loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by, sebaranLoadState.kota, sebaranLoadState.kecamatan);
+  return loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by, sebaranLoadState.kota, sebaranLoadState.kecamatan, sebaranLoadState.status);
 }
 
 function onSebaranMonthChange() {
   const sel = document.getElementById("sebaranMonthSel");
   sebaranLoadState.month = sel ? (sel.value || "CURRENT") : "CURRENT";
-  loadSebaranLoadData(sebaranLoadState.month, sebaranLoadState.group_by || "KOTA", sebaranLoadState.kota, sebaranLoadState.kecamatan);
+  return loadSebaranLoadData(sebaranLoadState.month, sebaranLoadState.group_by || "KOTA", sebaranLoadState.kota, sebaranLoadState.kecamatan, sebaranLoadState.status);
+}
+
+function onSebaranStatusChange() {
+  const sel = document.getElementById("sebaranStatusSel");
+  sebaranLoadState.status = sel ? (sel.value || "") : "";
+  return loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by || "KOTA", sebaranLoadState.kota, sebaranLoadState.kecamatan, sebaranLoadState.status);
 }
 
 function onSebaranKotaChange() {
@@ -24671,7 +25491,7 @@ function onSebaranKotaChange() {
   sebaranLoadState.kota = sel ? (sel.value || "") : "";
   sebaranLoadState.kecamatan = "";
   sebaranLoadState.group_by = sebaranLoadState.kota ? "KECAMATAN" : "KOTA";
-  loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by, sebaranLoadState.kota, "");
+  return loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by, sebaranLoadState.kota, "", sebaranLoadState.status);
 }
 
 function onSebaranKecChange() {
@@ -24680,7 +25500,7 @@ function onSebaranKecChange() {
   if (sebaranLoadState.kecamatan || sebaranLoadState.kota) {
     sebaranLoadState.group_by = "KECAMATAN";
   }
-  loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by || "KOTA", sebaranLoadState.kota, sebaranLoadState.kecamatan);
+  return loadSebaranLoadData(sebaranLoadState.month || "CURRENT", sebaranLoadState.group_by || "KOTA", sebaranLoadState.kota, sebaranLoadState.kecamatan, sebaranLoadState.status);
 }
 
 function resetSebaranLoadFilter() {
@@ -24688,9 +25508,12 @@ function resetSebaranLoadFilter() {
   sebaranLoadState.month = sebaranLoadState.current_month || "CURRENT";
   sebaranLoadState.kota = "";
   sebaranLoadState.kecamatan = "";
+  sebaranLoadState.status = "";
+  const stSel = document.getElementById("sebaranStatusSel");
+  if (stSel) stSel.value = "";
   const inp = document.getElementById("sebaranSearchInp");
   if (inp) inp.value = "";
-  loadSebaranLoadData(sebaranLoadState.month, "KOTA", "", "");
+  return loadSebaranLoadData(sebaranLoadState.month, "KOTA", "", "", "");
 }
 
 async function openSebaranLoadView(pushHist = true) {
@@ -24898,7 +25721,6 @@ const TAGIHAN_COLS = [
   { key: "nilai", label: "Nilai (IDR)", type: "num", align: "right" },
   { key: "tgl_jatuh_tempo", label: "Jatuh Tempo", type: "date" },
   { key: "umur_lewat", label: "Umur Lewat", type: "num", align: "center" },
-  { key: "status_wa", label: "Status WA", type: "str" },
 ];
 
 const tagihanState = {
@@ -24915,7 +25737,6 @@ const tagihanState = {
 function _getTagihanColRaw(r, key) {
   if (!r) return "";
   if (key === "teknisi") return r.nama_teknisi || "-";
-  if (key === "status_wa") return r.is_excluded ? `Skip WA (${r.excluded_reason || "Principal"})` : "Kirim WA";
   if (key === "nilai") return Number(r.nilai || 0) || 0;
   if (key === "umur_lewat") return Number(r.umur_lewat || 0) || 0;
   return r[key] ?? "";
@@ -25184,7 +26005,7 @@ function renderTagihanInvoiceView() {
   const tbody = tbl?.querySelector("tbody");
   if (!tbody) return;
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:18px;">Tidak ada data ReceivableBalances untuk site <b>${escapeHtml(tagihanState.site_code || "TSM")}</b>. Aktifkan saklar Monitoring ON, klik <b>Update Data</b>, atau <b>Upload CSV/XLSX</b>.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px;">Tidak ada data ReceivableBalances (status pembayaran kosong) untuk site <b>${escapeHtml(tagihanState.site_code || "TSM")}</b>. Aktifkan saklar Monitoring ON, klik <b>Update Data</b>, atau <b>Upload CSV/XLSX</b>.</td></tr>`;
     return;
   }
   tbody.innerHTML = filtered.map((r, idx) => {
@@ -25192,9 +26013,6 @@ function renderTagihanInvoiceView() {
     const umurBadge = umur > 0
       ? `<span class="badge err">+${umur} hr</span>`
       : (umur === 0 ? `<span class="badge warn">0 hr</span>` : `<span class="badge neutral">${umur} hr</span>`);
-    const waBadge = r.is_excluded
-      ? `<span class="badge warn" title="Dikecualikan dari WA Tagihan">${escapeHtml(`Skip WA (${r.excluded_reason || "Principal"})`)}</span>`
-      : `<span class="badge ok">Kirim WA</span>`;
     const custSub = (r.nama_customer && r.customer_tampil && r.nama_customer !== r.customer_tampil)
       ? `<div style="font-size:10.5px;color:var(--muted);">${escapeHtml(r.nama_customer)}</div>`
       : "";
@@ -25210,7 +26028,6 @@ function renderTagihanInvoiceView() {
         <td style="text-align:right;font-weight:700;">Rp ${escapeHtml(r.nilai_display || "0")}</td>
         <td>${escapeHtml(r.tgl_jatuh_tempo || "-")}</td>
         <td style="text-align:center;">${umurBadge}</td>
-        <td>${waBadge}</td>
       </tr>
     `;
   }).join("");
@@ -25265,6 +26082,275 @@ async function uploadTagihanFile(inp) {
   } finally {
     if (inp) inp.value = "";
   }
+}
+
+let _shutdownState = {
+  enabled: false,
+  time: "19:00",
+  mode: "ONCE",
+  target_display: "",
+  target_iso: "",
+  remaining_seconds: 0,
+  is_local_windows: false,
+  local_agent_reachable: false,
+};
+let _shutdownTimer = null;
+
+function applyShutdownToggleUi(m) {
+  const isOn = !!(m && m.shutdown_on);
+  const targetDisp = m?.shutdown_target || "";
+  const timeVal = m?.shutdown_time || _shutdownState.time || "19:00";
+  _shutdownState.enabled = isOn;
+  _shutdownState.time = timeVal;
+  if (targetDisp) _shutdownState.target_display = targetDisp;
+  else if (!isOn) _shutdownState.target_display = "";
+  const btn = document.getElementById("btnShutdownPopup");
+  if (btn) {
+    btn.classList.toggle("is-on", isOn);
+    btn.title = isOn
+      ? `Auto Shutdown PC: ON (${targetDisp || timeVal}) — klik untuk atur / batalkan`
+      : `Auto Shutdown PC: OFF (Jam tersimpan: ${timeVal}) — klik untuk atur`;
+    btn.setAttribute("aria-label", isOn ? `Auto Shutdown ON ${timeVal}` : "Auto Shutdown OFF");
+  }
+}
+
+function _formatDurationHms(sec) {
+  const s = Math.max(0, Math.floor(Number(sec || 0)));
+  const hh = Math.floor(s / 3600);
+  const mm = Math.floor((s % 3600) / 60);
+  const ss = s % 60;
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+}
+
+function _syncShutdownModalUi() {
+  const box = document.getElementById("shutdownStatusBox");
+  const pill = document.getElementById("sdStatusPill");
+  const tgt = document.getElementById("sdStatusTarget");
+  const cntEl = document.getElementById("sdCountdownText");
+  const noteEl = document.getElementById("shutdownModeNote");
+  const chk = document.getElementById("chkShutdownEnabled");
+  const inp = document.getElementById("inpShutdownTime");
+  const sel = document.getElementById("selShutdownMode");
+  const st = _shutdownState;
+  if (chk && !chk.dataset.dirty) chk.checked = !!st.enabled;
+  if (inp && !inp.dataset.dirty) inp.value = st.time || "19:00";
+  if (sel && !sel.dataset.dirty) sel.value = st.mode === "DAILY" ? "DAILY" : "ONCE";
+
+  if (box) box.classList.toggle("is-on", !!st.enabled);
+  if (pill) pill.textContent = st.enabled ? "ON" : "OFF";
+  if (tgt) {
+    tgt.textContent = st.enabled
+      ? `Dijadwalkan mati pukul ${st.time || "19:00"}${st.target_display ? ` (${st.target_display})` : ""}`
+      : "Auto Shutdown tidak aktif";
+  }
+  if (cntEl) {
+    if (st.enabled && st.target_iso) {
+      const tMs = Date.parse(st.target_iso);
+      const rem = Number.isFinite(tMs) ? Math.max(0, Math.floor((tMs - Date.now()) / 1000)) : Number(st.remaining_seconds || 0);
+      cntEl.textContent = `Sisa waktu: ${_formatDurationHms(rem)} • Mode: ${st.mode === "DAILY" ? "Setiap Hari" : "Sekali"}`;
+    } else if (st.enabled) {
+      cntEl.textContent = `Sisa waktu: ${_formatDurationHms(st.remaining_seconds || 0)}`;
+    } else {
+      cntEl.textContent = `Jam terakhir diatur: ${st.time || "19:00"}`;
+    }
+  }
+  if (noteEl) {
+    const canRealWin = !window.USE_LOCAL_ENGINE || !!st.local_agent_reachable;
+    noteEl.classList.toggle("is-web", !canRealWin);
+    noteEl.innerHTML = canRealWin
+      ? "🟢 <b>Server Lokal Windows Aktif</b> — saat ON, perintah <code>shutdown</code> Windows langsung dijadwalkan di PC ini."
+      : "🟡 <b>Mode Browser Web</b> — browser tidak bisa mematikan Windows secara langsung tanpa Server Lokal. Anda bisa simpan jadwal di sini lalu klik <b>⬇ Script .bat</b> atau jalankan <b>START_MONITORING.bat</b>.";
+  }
+}
+
+async function _probeLocalShutdownAgent() {
+  if (!window.USE_LOCAL_ENGINE) return true;
+  if (window.__SIMULATE_POLYTRON_SITES__ || window.__SIMULATE_STATIC_WEB_HOST__ || window.__DISABLE_LOCAL_SHUTDOWN_PROBE__) {
+    return false;
+  }
+  try {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const tmr = ctrl ? setTimeout(() => ctrl.abort(), 550) : null;
+    const r = await fetch("http://127.0.0.1:5050/api/shutdown", { signal: ctrl ? ctrl.signal : undefined });
+    if (tmr) clearTimeout(tmr);
+    return !!(r && r.ok);
+  } catch {
+    return false;
+  }
+}
+
+async function _shutdownFetch(method = "GET", body = null) {
+  if (!window.USE_LOCAL_ENGINE) {
+    return method === "POST" ? await apiPost("/api/shutdown", body || {}) : await apiGet("/api/shutdown");
+  }
+  if (_shutdownState.local_agent_reachable) {
+    try {
+      const r = await fetch("http://127.0.0.1:5050/api/shutdown", {
+        method,
+        headers: method === "POST" ? { "Content-Type": "application/json" } : undefined,
+        body: method === "POST" ? JSON.stringify(body || {}) : undefined,
+      });
+      if (r && r.ok) return await r.json();
+    } catch {}
+  }
+  return method === "POST" ? await apiPost("/api/shutdown", body || {}) : await apiGet("/api/shutdown");
+}
+
+function onShutdownSwitchPreviewChange() {
+  const chk = document.getElementById("chkShutdownEnabled");
+  if (chk) chk.dataset.dirty = "1";
+}
+
+function setShutdownPresetTime(hhmm) {
+  const inp = document.getElementById("inpShutdownTime");
+  if (inp) {
+    inp.value = hhmm;
+    inp.dataset.dirty = "1";
+  }
+}
+
+async function openShutdownModal() {
+  const chk = document.getElementById("chkShutdownEnabled");
+  const inp = document.getElementById("inpShutdownTime");
+  const sel = document.getElementById("selShutdownMode");
+  if (chk) delete chk.dataset.dirty;
+  if (inp) delete inp.dataset.dirty;
+  if (sel) delete sel.dataset.dirty;
+
+  _shutdownState.local_agent_reachable = await _probeLocalShutdownAgent();
+  try {
+    const res = await _shutdownFetch("GET");
+    if (res && res.ok) {
+      _shutdownState = {
+        ..._shutdownState,
+        enabled: !!res.enabled,
+        time: res.time || "19:00",
+        mode: res.mode === "DAILY" ? "DAILY" : "ONCE",
+        target_display: res.target_display || "",
+        target_iso: res.target_iso || "",
+        remaining_seconds: Number(res.remaining_seconds || 0),
+        is_local_windows: !!res.is_local_windows,
+      };
+      applyShutdownToggleUi({
+        shutdown_on: _shutdownState.enabled,
+        shutdown_target: _shutdownState.target_display,
+        shutdown_time: _shutdownState.time,
+      });
+    }
+  } catch {}
+  _syncShutdownModalUi();
+  openModalWithBack("modalShutdown");
+  if (_shutdownTimer) clearInterval(_shutdownTimer);
+  _shutdownTimer = setInterval(() => {
+    const modalEl = document.getElementById("modalShutdown");
+    if (!modalEl || !modalEl.classList.contains("open")) {
+      clearInterval(_shutdownTimer);
+      _shutdownTimer = null;
+      return;
+    }
+    _syncShutdownModalUi();
+  }, 1000);
+}
+
+function closeShutdownModal() {
+  if (_shutdownTimer) {
+    clearInterval(_shutdownTimer);
+    _shutdownTimer = null;
+  }
+  closeModalWithBack("modalShutdown");
+}
+
+async function saveShutdownConfig() {
+  const chk = document.getElementById("chkShutdownEnabled");
+  const inp = document.getElementById("inpShutdownTime");
+  const sel = document.getElementById("selShutdownMode");
+  const enabled = !!(chk && chk.checked);
+  const timeVal = String(inp?.value || "19:00").trim();
+  const modeVal = sel?.value === "DAILY" ? "DAILY" : "ONCE";
+  if (!/^\d{2}:\d{2}$/.test(timeVal)) {
+    showToast("Format jam harus HH:MM (contoh 17:30)");
+    return;
+  }
+  try {
+    const res = await _shutdownFetch("POST", { action: "save", enabled, time: timeVal, mode: modeVal });
+    if (!res || !res.ok) {
+      showToast(res?.error || "Gagal menyimpan jadwal shutdown");
+      return;
+    }
+    if (chk) delete chk.dataset.dirty;
+    if (inp) delete inp.dataset.dirty;
+    if (sel) delete sel.dataset.dirty;
+    _shutdownState = {
+      ..._shutdownState,
+      enabled: !!res.enabled,
+      time: res.time || timeVal,
+      mode: res.mode === "DAILY" ? "DAILY" : "ONCE",
+      target_display: res.target_display || "",
+      target_iso: res.target_iso || "",
+      remaining_seconds: Number(res.remaining_seconds || 0),
+    };
+    applyShutdownToggleUi(res.monitoring || {
+      shutdown_on: _shutdownState.enabled,
+      shutdown_target: _shutdownState.target_display,
+      shutdown_time: _shutdownState.time,
+    });
+    _syncShutdownModalUi();
+    showToast(_shutdownState.enabled
+      ? `Auto Shutdown ON pukul ${_shutdownState.time}`
+      : "Auto Shutdown dimatikan (OFF)");
+  } catch (err) {
+    showToast(`Gagal mengatur shutdown: ${err?.message || err}`);
+  }
+}
+
+async function cancelShutdownNow() {
+  try {
+    const res = await _shutdownFetch("POST", { action: "cancel" });
+    const chk = document.getElementById("chkShutdownEnabled");
+    if (chk) {
+      chk.checked = false;
+      delete chk.dataset.dirty;
+    }
+    _shutdownState.enabled = false;
+    _shutdownState.target_display = "";
+    _shutdownState.target_iso = "";
+    _shutdownState.remaining_seconds = 0;
+    applyShutdownToggleUi(res?.monitoring || { shutdown_on: false, shutdown_target: null, shutdown_time: _shutdownState.time });
+    _syncShutdownModalUi();
+    showToast("Jadwal Auto Shutdown dibatalkan (OFF)");
+  } catch (err) {
+    showToast(`Gagal membatalkan shutdown: ${err?.message || err}`);
+  }
+}
+
+function downloadShutdownBat() {
+  const inp = document.getElementById("inpShutdownTime");
+  const timeVal = /^\d{2}:\d{2}$/.test(String(inp?.value || "")) ? inp.value : (_shutdownState.time || "19:00");
+  const [hh, mm] = timeVal.split(":").map(Number);
+  const now = new Date();
+  const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+  if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1);
+  const delaySec = Math.max(15, Math.floor((target.getTime() - now.getTime()) / 1000));
+  const batLines = [
+    "@echo off",
+    `echo Menjadwalkan Windows Auto Shutdown pukul ${timeVal} (${delaySec} detik lagi)...`,
+    "shutdown /a >nul 2>&1",
+    `shutdown /s /f /t ${delaySec} /c "Monitoring Pending TSM: Auto Shutdown pukul ${timeVal}"`,
+    "if %errorlevel%==0 (",
+    `  echo BERHASIL: PC akan mati otomatis pukul ${timeVal}.`,
+    ") else (",
+    "  echo Gagal menjadwalkan shutdown.",
+    ")",
+    "pause",
+  ].join("\r\n");
+  const blob = new Blob([batLines], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `auto_shutdown_${timeVal.replace(":", "")}.bat`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  showToast(`Script auto_shutdown_${timeVal.replace(":", "")}.bat diunduh`);
 }
 
 async function openWaPreviewTagihan() {
