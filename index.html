@@ -3945,6 +3945,180 @@ body[data-theme="dark"] .btn-copy-scl:hover {
 body[data-theme="dark"] .btn-copy-scl.is-copied {
   background: rgba(34, 197, 94, 0.25); border-color: #4ade80; color: #bbf7d0;
 }
+
+/* GLOBAL SEARCH BAR & POPUP */
+.topbar-search-wrap {
+  flex: 1 1 260px;
+  max-width: 380px;
+  min-width: 180px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 4px 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  transition: border-color 0.14s, box-shadow 0.14s;
+}
+.topbar-search-wrap:focus-within,
+.topbar-search-wrap.is-searching {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.18);
+  background: var(--surface);
+}
+.topbar-search-wrap.is-searching {
+  position: relative;
+  z-index: 1060;
+}
+.topbar-search-ico {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.topbar-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  color: var(--text);
+  font-size: 12px;
+  height: 100%;
+  padding: 0;
+}
+.topbar-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+.topbar-search-clear {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.topbar-search-clear:hover {
+  background: rgba(148, 163, 184, 0.22);
+  color: var(--text);
+}
+.topbar-search-btn {
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 6px;
+  height: 22px;
+  padding: 0 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.topbar-search-btn:hover {
+  background: var(--accent-hover);
+}
+body[data-theme="dark"] .topbar-search-wrap {
+  background: #334155;
+  border-color: #475569;
+}
+body[data-theme="dark"] .topbar-search-wrap:focus-within,
+body[data-theme="dark"] .topbar-search-wrap.is-searching {
+  background: #1e293b;
+  border-color: #14b8a6;
+}
+body[data-theme="dark"] .topbar-search-input {
+  color: #f8fafc;
+}
+body[data-theme="dark"] .topbar-search-input::placeholder {
+  color: #94a3b8;
+}
+.gs-modal-backdrop {
+  padding-top: 46px;
+  align-items: flex-start;
+}
+.gs-modal {
+  max-width: 1180px;
+  width: 96vw;
+  max-height: calc(100vh - 64px);
+  border-radius: 8px;
+}
+.gs-hint-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.gs-table-wrap {
+  max-height: calc(100vh - 185px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+#tblGlobalSearch tbody tr.gs-res-row {
+  cursor: pointer;
+}
+#tblGlobalSearch tbody tr.gs-res-row:hover td {
+  background: rgba(15, 118, 110, 0.08);
+}
+.gs-menu-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.gs-menu-pill:hover {
+  background: var(--accent-hover);
+}
+.gs-menu-pill-alt {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+.gs-menu-pill-alt:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@keyframes gsRowHitFlash {
+  0% { background: #fef08a; }
+  70% { background: #fef9c3; }
+  100% { background: transparent; }
+}
+#dataTable tbody tr.row-search-hit td {
+  background: #fef9c3;
+  animation: gsRowHitFlash 2.8s ease forwards;
+}
+#dataTable tbody tr.row-search-hit td:first-child {
+  box-shadow: inset 3px 0 0 #0f766e;
+}
+@media (max-width: 980px) {
+  .topbar { flex-wrap: wrap; }
+  .topbar-search-wrap { order: 3; flex: 1 1 100%; max-width: none; }
+}
 @media (max-width: 980px) {
   .sb-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sb-grid { grid-template-columns: 1fr; }
@@ -3988,6 +4162,14 @@ body[data-theme="dark"] .btn-copy-scl.is-copied {
           <div id="pageTitle" class="page-title">DASHBOARD</div>
           <div id="pageSub" class="page-sub">Ringkasan status pending TSM</div>
         </div>
+      </div>
+
+      <div id="topbarGlobalSearchWrap" class="topbar-search-wrap" title="Cari semua kata kunci (No Case, No SCL, Nama, HP, Alamat, Seri, Teknisi, Invoice)">
+        <svg class="topbar-search-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="globalSearchInput" type="search" class="topbar-search-input" placeholder="Cari No Case / SCL / Nama / HP / Seri..." autocomplete="off"
+          oninput="onGlobalSearchInput(event)" onkeydown="onGlobalSearchKey(event)" />
+        <button type="button" id="btnGlobalSearchClear" class="topbar-search-clear" style="display:none;" onclick="clearGlobalSearch()" title="Bersihkan pencarian">✕</button>
+        <button type="button" id="btnGlobalSearchGo" class="topbar-search-btn" onclick="triggerGlobalSearchNow()" title="Cari di semua menu">Cari</button>
       </div>
 
       <div class="topbar-right">
@@ -5204,6 +5386,23 @@ body[data-theme="dark"] .btn-copy-scl.is-copied {
         <button type="button" id="btnSaveShutdown" class="btn btn-primary btn-sm" onclick="saveShutdownConfig()">💾 Simpan Pengaturan</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- MODAL: GLOBAL SEARCH HASIL PENCARIAN -->
+<div id="modalGlobalSearch" class="modal-backdrop gs-modal-backdrop" onclick="if(event.target===this) closeModalWithBack('modalGlobalSearch')">
+  <div class="modal modal-lg gs-modal">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalGlobalSearch')">← Kembali</button>
+        <span id="globalSearchTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔍 Hasil Pencarian</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="globalSearchCountBadge" class="badge info">0 ditemukan</span>
+        <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalGlobalSearch')">✕</button>
+      </div>
+    </div>
+    <div id="globalSearchBody" class="modal-body" style="padding:10px 14px 14px;"></div>
   </div>
 </div>
 
@@ -8167,12 +8366,24 @@ function doPost(e) {
 
   function getTagihanStateLocal(siteCode = mem.siteCode || "TSM") {
     const site = _u(siteCode || "TSM") || "TSM";
+    const sclToCase = {};
+    const _regCase = (scl, cs) => {
+      const k = _u(scl);
+      const v = _s(cs).replace(/^'+/, "");
+      if (k && v && !sclToCase[k]) sclToCase[k] = v;
+    };
+    for (const r of (mem.records || [])) _regCase(r?.sclNo, r?.caseNo);
+    const mdl = mem._model || (Array.isArray(mem.records) && mem.records.length ? computeDerivedModel(mem) : null);
+    for (const m of (mdl?.masterRows || [])) _regCase(m?.rec?.sclNo, m?.rec?.caseNo);
     const raw = Array.isArray(mem.tagihanRawRows) ? mem.tagihanRawRows : [];
     const rows = raw.filter((r) => {
       if (_u(r.site) !== site) return false;
       const mb = _normSp(r.metode_bayar);
       return mb === "" || mb === "-";
-    }).slice().sort((a, b) => (Number(b.umur_lewat || 0) - Number(a.umur_lewat || 0)) || String(a.no_invoice || "").localeCompare(String(b.no_invoice || "")));
+    }).map((r) => ({
+      ...r,
+      no_case: _s(r.no_case) || sclToCase[_u(r.no_scl)] || "",
+    })).sort((a, b) => (Number(b.umur_lewat || 0) - Number(a.umur_lewat || 0)) || String(a.no_invoice || "").localeCompare(String(b.no_invoice || "")));
     const waRows = rows.filter((r) => !r.is_excluded);
     const exclRows = rows.filter((r) => r.is_excluded);
     const ovRows = rows.filter((r) => Number(r.umur_lewat || 0) > 0);
@@ -8386,6 +8597,13 @@ function doPost(e) {
       const hasTechCol = colSpecs.some((s) => /TEKNISI/i.test(String(s.l || "").trim()));
       if (!hasTechCol && hasPrintAnchor && !["MASTER", "MASTER ASR10", "PENDINGNEW"].includes(sh)) {
         colSpecs = [...colSpecs, { c: 9007, l: "TEKNISI", ssOnly: true, val: (x) => _s(x?.rec?.teknisi || x?.tech) }];
+      }
+      const isCaseSpec = (s) => /^(?:NO\.?|NOMOR)\s*(?:CASE|PENDAF?ATARAN|PENDAFTARAN)$/i.test(String(s && s.l || "").trim());
+      const caseSpecIdx = colSpecs.findIndex(isCaseSpec);
+      if (caseSpecIdx > 0) {
+        colSpecs = [colSpecs[caseSpecIdx], ...colSpecs.slice(0, caseSpecIdx), ...colSpecs.slice(caseSpecIdx + 1)];
+      } else if (caseSpecIdx < 0) {
+        colSpecs = [{ c: 9008, l: "NO CASE", val: (x) => _s(x?.rec?.caseNo || x?.noReg || x?.caseNo) }, ...colSpecs];
       }
       const columns = [];
       for (const spec of colSpecs) columns.push({ col: spec.c, label: spec.l, ...(spec.printOnly ? { print_only: true } : {}), ...(spec.ssOnly ? { ss_only: true } : {}) });
@@ -10006,6 +10224,185 @@ function doPost(e) {
         tagihan_wa_count: getTagihanStateLocal(mem.siteCode || "TSM").summary?.wa_count || 0,
         logs: mem.logs.slice(0, 30),
       };
+    }
+
+    if (p === "/api/global_search") {
+      const rawQ = _s(u.searchParams.get("q") || "").trim();
+      const limit = Math.min(150, Math.max(10, Number(u.searchParams.get("limit")) || 80));
+      const tokens = rawQ.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return { ok: true, query: rawQ, total: 0, results: [] };
+
+      const qLow = rawQ.toLowerCase();
+      const results = [];
+      const seenActive = new Set();
+
+      const scoreOf = (it, bonus) => {
+        const nc = String(it.no_case || "").toLowerCase();
+        const ns = String(it.no_scl || "").toLowerCase();
+        const ni = String(it.no_invoice || "").toLowerCase();
+        if (nc === qLow || ns === qLow || (ni && ni === qLow)) return 1000 + bonus;
+        if ((nc && nc.includes(qLow)) || (ns && ns.includes(qLow)) || (ni && ni.includes(qLow))) return 500 + bonus;
+        return 100 + bonus;
+      };
+
+      const pickMasterMenus = (x) => {
+        const menus = [];
+        const add = (m) => { if (m && !menus.includes(m)) menus.push(m); };
+        if (x.arUp === "WIP COMP") add("WIP COMP");
+        if (x.cUp === "WIP NR") add("WIP NR");
+        if (x.cUp === "FBB NR") add("FBB NR");
+        if (x.cUp === "PANEL PECAH") add("WIP ACC PANEL");
+        if (x.cUp === "WIP TRADE IN") add("WIP TRADE IN");
+        if (x.arUp === "PRINTED") add("PRINTED");
+        if (x.arUp === "WIP TECH") add("WIP TECH");
+        if (x.arUp === "WIP") add("WIP");
+        if (x.arUp === "SAVED") add("SAVED");
+        if (x.bUp === "KL>1") add("KL >2");
+        if (x.bUp === "KL HARI INI") add("KL HARI INI");
+        if (["CREATE SCL", "BELUM INVOICED", "FBB TOKO", "FBB KL", "FBB CALL", "FBB LK"].includes(x.cUp)) add(x.cUp);
+        if (x.bUp === "KIRIM HARI INI") add("KIRIM HARI INI");
+        if (x.bUp === "KIRIM BESOK") add("KIRIM BESOK");
+        if (x.bUp === "KIRIM LUSA") add("KIRIM LUSA");
+        if (x.bUp === "KIRIM HARI BERIKUTNYA") add("NEXT DAY");
+        if (x.bUp === "DI ATAS 3 HARI") add(">3 HARI");
+        if (x.pUp === "HANDED OVER") add("HANDED OVER");
+        if (x.auUp === "FBB") add("FBB");
+        if (x.auUp === "PENDING PROSES") add("PENDING PROSES");
+        if (x.auUp === "TTD") add("TTD");
+        return menus;
+      };
+
+      for (const x of (model.masterRows || [])) {
+        const menus = pickMasterMenus(x);
+        if (!menus.length) continue;
+        const r = x.rec || {};
+        const sclUp = _u(r.sclNo);
+        const caseUp = _u(r.caseNo);
+        const ur = (mem.wipCompUpdte && sclUp) ? (mem.wipCompUpdte[sclUp] || {}) : {};
+        const uNote = _s(ur.updte);
+        const st = _s(x.C || r.workStatus || menus[0]);
+        const hp = _s(x.hpPipe || joinPhones(r.hp, r.telp));
+        const hay = `${menus.join(" ")} ${r.caseNo} ${r.sclNo} ${x.tglDisp} ${r.nama} ${r.penerima} ${hp} ${r.alamat} ${r.kel} ${r.kec} ${r.kota} ${x.typ} ${r.seri} ${r.keluhan} ${r.scRemarks} ${r.resolution} ${st} ${r.teknisi} ${r.partWipAll} ${r.noRsv} ${uNote}`.toLowerCase();
+        if (!tokens.every((t) => hay.includes(t))) continue;
+        if (caseUp) seenActive.add(caseUp);
+        if (sclUp) seenActive.add(sclUp);
+        const it = {
+          menu: menus[0],
+          menu_label: menus[0],
+          alt_menus: menus.slice(1),
+          no_case: _s(r.caseNo) || "-",
+          no_scl: _s(r.sclNo) || "-",
+          no_invoice: "",
+          tgl_case: _s(x.tglDisp) || "-",
+          status: st || menus[0],
+          pemilik: _s(r.nama) || "-",
+          hp: hp || "-",
+          type_produk: _s(x.typ) || "-",
+          seri: _s(r.seri) || "-",
+          teknisi: _s(r.teknisi) || "-",
+          keluhan: (uNote || _s(r.keluhan || r.scRemarks || r.kota) || "-").slice(0, 120),
+          jump_query: _s(r.caseNo || r.sclNo || r.nama || r.seri),
+          _score: 0,
+        };
+        it._score = scoreOf(it, 200);
+        results.push(it);
+      }
+
+      for (const x of (model.caseNewRows || [])) {
+        const r = x.rec || {};
+        const primary = x.bucket && ["TELAT", "TUNGGU JADWAL", "BELUM DI JADWALKAN"].includes(x.bucket) ? x.bucket : "CASE NEW";
+        const alt = primary !== "CASE NEW" ? ["CASE NEW"] : [];
+        const hp = joinPhones(r.hp, r.telp);
+        const tek = _s(x.techPenugasan || r.petugas || r.teknisi);
+        const hay = `${primary} CASE NEW ${r.caseNo} ${x.tglDisp} ${x.tglJadwal} ${tek} ${x.typ} ${r.seri} ${r.nama} ${r.penerima} ${r.alamat} ${r.kel} ${r.kec} ${r.kota} ${hp} ${r.keluhan || r.keluhanKet}`.toLowerCase();
+        if (!tokens.every((t) => hay.includes(t))) continue;
+        const caseUp = _u(r.caseNo);
+        if (caseUp) seenActive.add(caseUp);
+        const it = {
+          menu: primary,
+          menu_label: primary,
+          alt_menus: alt,
+          no_case: _s(r.caseNo) || "-",
+          no_scl: _s(r.sclNo) || "-",
+          no_invoice: "",
+          tgl_case: _s(x.tglDisp) || "-",
+          status: primary,
+          pemilik: _s(r.nama) || "-",
+          hp: hp || "-",
+          type_produk: _s(x.typ) || "-",
+          seri: _s(r.seri) || "-",
+          teknisi: tek || "-",
+          keluhan: (_s(r.keluhan || r.keluhanKet || r.kota) || "-").slice(0, 120),
+          jump_query: _s(r.caseNo || r.nama || r.seri),
+          _score: 0,
+        };
+        it._score = scoreOf(it, 200);
+        results.push(it);
+      }
+
+      const tagRows = getTagihanStateLocal(mem.siteCode || "TSM").rows || [];
+      for (const tr of tagRows) {
+        const tCase = _s(tr.no_case);
+        const tScl = _s(tr.no_scl);
+        const tInv = _s(tr.no_invoice);
+        const tCust = _s(tr.customer_tampil || tr.nama_customer);
+        const hay = `TAGIHAN INVOICE ${tCase} ${tInv} ${tScl} ${tCust} ${tr.nama_customer || ""} ${tr.nama_teknisi || ""} ${tr.jenis_layanan || ""} ${tr.tgl_invoice || ""} ${tr.nilai_display || ""}`.toLowerCase();
+        if (!tokens.every((t) => hay.includes(t))) continue;
+        const it = {
+          menu: "TAGIHAN",
+          menu_label: "TAGIHAN INVOICE",
+          alt_menus: [],
+          no_case: tCase || "-",
+          no_scl: tScl || "-",
+          no_invoice: tInv,
+          tgl_case: _s(tr.tgl_invoice) || "-",
+          status: tr.nilai_display ? `Rp ${tr.nilai_display}` : "TAGIHAN",
+          pemilik: tCust || "-",
+          hp: "-",
+          type_produk: tInv || "-",
+          seri: _s(tr.jenis_layanan) || "-",
+          teknisi: _s(tr.nama_teknisi) || "-",
+          keluhan: `Invoice ${tInv} • Jatuh Tempo ${tr.tgl_jatuh_tempo || "-"}`,
+          jump_query: tInv || tCase || tScl,
+          _score: 0,
+        };
+        it._score = scoreOf(it, 120);
+        results.push(it);
+      }
+
+      for (const r of (mem.records || [])) {
+        const caseUp = _u(r.caseNo);
+        const sclUp = _u(r.sclNo);
+        if ((caseUp && seenActive.has(caseUp)) || (sclUp && seenActive.has(sclUp))) continue;
+        const hp = joinPhones(r.hp, r.telp);
+        const st = _s(r.workStatus || r.statusScl || r.statusCase || "DONE");
+        const hay = `MASTER ASR10 ${r.caseNo} ${r.sclNo} ${r.tglCaseStr} ${r.nama} ${r.penerima} ${r.kec} ${r.kota} ${hp} ${st} ${r.typ || r.partDemand} ${r.seri} ${r.layanan} ${r.teknisi} ${r.resolution} ${r.scRemarks} ${r.partWipAll} ${r.noRsv}`.toLowerCase();
+        if (!tokens.every((t) => hay.includes(t))) continue;
+        const it = {
+          menu: "MASTER ASR10",
+          menu_label: "MASTER ASR10",
+          alt_menus: [],
+          no_case: _s(r.caseNo) || "-",
+          no_scl: _s(r.sclNo) || "-",
+          no_invoice: "",
+          tgl_case: _s(r.tglCaseStr) || "-",
+          status: st,
+          pemilik: _s(r.nama || r.penerima) || "-",
+          hp: hp || "-",
+          type_produk: _s(r.typ || r.partDemand) || "-",
+          seri: _s(r.seri) || "-",
+          teknisi: _s(r.teknisi) || "-",
+          keluhan: (_s(r.resolution || r.scRemarks || r.kota) || "-").slice(0, 120),
+          jump_query: _s(r.caseNo || r.sclNo || r.nama || r.seri),
+          _score: 0,
+        };
+        it._score = scoreOf(it, 40);
+        results.push(it);
+      }
+
+      results.sort((a, b) => (b._score - a._score) || String(a.menu_label).localeCompare(String(b.menu_label)) || String(a.no_case).localeCompare(String(b.no_case)));
+      const total = results.length;
+      return { ok: true, query: rawQ, total, results: results.slice(0, limit).map(({ _score, ...rest }) => rest) };
     }
 
     if (p.startsWith("/api/table/")) {
@@ -14526,7 +14923,7 @@ async function _runWithLoader(msg, taskFn, minMs = 200) {
   }
 }
 
-async function openTable(tableName, pushHist = true) {
+async function openTable(tableName, pushHist = true, opts = {}) {
   if (pushHist) _pushHistory({ view: "TABLE", table: tableName }, true);
   state.activeView = "TABLE";
   state.activeTable = tableName;
@@ -14536,7 +14933,10 @@ async function openTable(tableName, pushHist = true) {
   state.sortCol = null;
   state.sortDir = "asc";
   state.colFilters = {};
-  document.getElementById("tableSearch").value = "";
+  state.pendingSearchHit = (opts && (opts.highlightCase || opts.highlightScl))
+    ? { caseNo: String(opts.highlightCase || "").trim().toUpperCase(), sclNo: String(opts.highlightScl || "").trim().toUpperCase() }
+    : null;
+  document.getElementById("tableSearch").value = (opts && typeof opts.initialQuery === "string") ? opts.initialQuery : "";
   const cnTechSel = document.getElementById("caseNewTechFilter");
   if (cnTechSel) {
     cnTechSel.value = "";
@@ -14549,7 +14949,7 @@ async function openTable(tableName, pushHist = true) {
     if (tableName === "WIP COMP" && pushHist) {
       await _autoPullWipCompBeforeTable();
     }
-    await loadTableData();
+    await loadTableData({ resetScroll: true });
   }, pushHist ? 200 : 0);
 }
 
@@ -14683,7 +15083,13 @@ async function openWaView(pushHist = true, bypassPsw = false) {
   await _runWithLoader("Memuat MENU WA...", () => loadWaView(), pushHist ? 150 : 0);
 }
 
-const _POPUP_BACK_IDS = ["modalRowDetail", "modalSlaBreakdown", "modalSlaDetail", "modalLiburnas", "modalWipCompUpdte", "modalGsheetConfig", "modalPrintConfirm", "modalPswGate", "modalOutputHarian", "modalOutputHarianDetail", "modalOutputEvRules", "modalSigPad", "modalDocTempEdit", "modalRekapPdfView", "modalShutdown"];
+const _POPUP_BACK_IDS = ["modalRowDetail", "modalSlaBreakdown", "modalSlaDetail", "modalLiburnas", "modalWipCompUpdte", "modalGsheetConfig", "modalPrintConfirm", "modalPswGate", "modalOutputHarian", "modalOutputHarianDetail", "modalOutputEvRules", "modalSigPad", "modalDocTempEdit", "modalRekapPdfView", "modalShutdown", "modalGlobalSearch"];
+
+function _syncGlobalSearchHighlight() {
+  const m = document.getElementById("modalGlobalSearch");
+  const w = document.getElementById("topbarGlobalSearchWrap");
+  if (w) w.classList.toggle("is-searching", !!(m && m.classList.contains("open")));
+}
 
 function _syncPopupsWithHistoryState(st) {
   const modalId = st && st.modal ? st.modal : null;
@@ -14695,11 +15101,13 @@ function _syncPopupsWithHistoryState(st) {
       || (id === "modalOutputHarian" && modalId === "modalOutputHarianDetail" && el.classList.contains("open"));
     el.classList.toggle("open", keepOpen);
   }
+  _syncGlobalSearchHighlight();
   closeColMenu();
 }
 
 function openModalWithBack(id) {
   openModal(id);
+  _syncGlobalSearchHighlight();
   try {
     if (window.location.protocol !== "file:") {
       const hash = state.activeView === "DASHBOARD" ? "#dashboard" : `#${encodeURIComponent(state.activeView + ":" + state.activeTable)}`;
@@ -14712,6 +15120,7 @@ function closeModalWithBack(id) {
   closeColMenu();
   const el = document.getElementById(id);
   if (el) el.classList.remove("open");
+  _syncGlobalSearchHighlight();
   try {
     if (window.location.protocol !== "file:" && history.state && history.state.modal === id) {
       window.history.back();
@@ -15997,13 +16406,7 @@ async function loadTableData(opts = {}) {
   const tbl = document.getElementById("dataTable");
   tbl.classList.toggle("wip-update-col-hl", !!state.wipUpdateColHighlighted);
   let html = "<thead><tr class='hdr-titles'><th class='col-no' style='width:52px;text-align:center;cursor:default;'>No</th>";
-  if (hasPdfCol) {
-    html += `<th class="col-pdf print-col-hide" title="PDF Surat Jalan / Dokumen">PDF</th>`;
-  }
-  if (hasMapCol && !mapAfterKota) {
-    html += `<th class="col-map print-col-hide" title="Buka Lokasi di Google Maps">MAP</th>`;
-  }
-  for (const col of d.columns) {
+  d.columns.forEach((col, colIdx) => {
     const isSorted = state.sortCol === col.col;
     const isFiltered = !!state.colFilters[String(col.col)];
     const keepCls = col.ss_only ? "print-col-hide col-ss-only" : (col.print_only ? "print-col-only" : (printKeepCols.has(String(col.col)) ? "" : "print-col-hide"));
@@ -16024,10 +16427,16 @@ async function loadTableData(opts = {}) {
       ? `<label class="tbl-chk-label hdr-chk-label no-print" onclick="event.stopPropagation()" title="Pilih / batalkan semua ceklis"><input type="checkbox" class="hdr-select-all-chk" data-col="${col.col}" data-indet="${!allCbChecked && someCbChecked ? "1" : "0"}" ${allCbChecked ? "checked" : ""} onclick="event.stopPropagation()" onchange="toggleAllTableCheckboxes('${d.name.replace(/'/g, "\\'")}',${col.col},this)" /></label>`
       : "";
     html += `<th class="${cls}" onclick="openColMenu(${col.col}, event)"${dblAttr} title="Klik untuk Urutkan &amp; Filter">${hdrChkHtml}${escapeHtml(col.label)}<span class="no-print" style="opacity:${(sortSym || filtSym) ? 1 : 0.65};font-size:11px;">${sortSym}${filtSym}${dropSym}</span></th>`;
+    if (hasPdfCol && colIdx === 0) {
+      html += `<th class="col-pdf print-col-hide" title="PDF Surat Jalan / Dokumen">PDF</th>`;
+    }
+    if (hasMapCol && !mapAfterKota && colIdx === 0) {
+      html += `<th class="col-map print-col-hide" title="Buka Lokasi di Google Maps">MAP</th>`;
+    }
     if (mapAfterKota && String(col.col) === mapColIdxMap.kota) {
       html += `<th class="col-map print-col-hide" title="Buka Lokasi di Google Maps">MAP</th>`;
     }
-  }
+  });
   html += "</tr></thead><tbody>";
 
   if (!d.rows.length) {
@@ -16035,22 +16444,10 @@ async function loadTableData(opts = {}) {
   } else {
     d.rows.forEach((rObj, idx) => {
       html += `<tr style="cursor:pointer;" ondblclick="openRowDetailModal(${idx})" title="Klik 2x pada baris untuk melihat detail"><td class="col-no">${startNo + idx + 1}</td>`;
-      if (hasPdfCol) {
-        const typVal = pdfColIdxMap.type ? (rObj.cells[pdfColIdxMap.type]?.display || "") : "";
-        const serVal = pdfColIdxMap.seri ? (rObj.cells[pdfColIdxMap.seri]?.display || "") : "";
-        const sretVal = pdfColIdxMap.seriKembali ? (rObj.cells[pdfColIdxMap.seriKembali]?.display || "") : "";
-        const sclVal = pdfColIdxMap.scl ? (rObj.cells[pdfColIdxMap.scl]?.display || "") : "";
-        const matches = _findRekapPdfsForRow(typVal, serVal, sretVal, sclVal);
-        state.rekapPdf.tableMatches[idx] = matches;
-        html += `<td class="col-pdf print-col-hide" style="text-align:center;" ondblclick="event.stopPropagation()">${_renderPdfEyeCellHtml(idx, matches)}</td>`;
-      }
       const mapAlamatVal = hasMapCol && mapColIdxMap.alamat ? (rObj.cells[mapColIdxMap.alamat]?.display || "") : "";
       const mapKotaVal = hasMapCol && mapColIdxMap.kota ? (rObj.cells[mapColIdxMap.kota]?.display || "") : "";
       const mapTdHtml = hasMapCol ? `<td class="col-map print-col-hide" style="text-align:center;" onclick="event.stopPropagation()" ondblclick="event.stopPropagation()">${_renderMapPinCellHtml(mapAlamatVal, mapKotaVal)}</td>` : "";
-      if (hasMapCol && !mapAfterKota) {
-        html += mapTdHtml;
-      }
-      for (const col of d.columns) {
+      d.columns.forEach((col, colIdx) => {
         const cell = rObj.cells[String(col.col)] || { raw: "", display: "", formula: "" };
         const disp = cell.display || "";
         const colLbl = col.label.toUpperCase();
@@ -16085,10 +16482,22 @@ async function loadTableData(opts = {}) {
         } else {
           html += `<td class="${tdPrintCls}" title="${escapeHtml(disp)}">${content}</td>`;
         }
+        if (hasPdfCol && colIdx === 0) {
+          const typVal = pdfColIdxMap.type ? (rObj.cells[pdfColIdxMap.type]?.display || "") : "";
+          const serVal = pdfColIdxMap.seri ? (rObj.cells[pdfColIdxMap.seri]?.display || "") : "";
+          const sretVal = pdfColIdxMap.seriKembali ? (rObj.cells[pdfColIdxMap.seriKembali]?.display || "") : "";
+          const sclVal = pdfColIdxMap.scl ? (rObj.cells[pdfColIdxMap.scl]?.display || "") : "";
+          const matches = _findRekapPdfsForRow(typVal, serVal, sretVal, sclVal);
+          state.rekapPdf.tableMatches[idx] = matches;
+          html += `<td class="col-pdf print-col-hide" style="text-align:center;" ondblclick="event.stopPropagation()">${_renderPdfEyeCellHtml(idx, matches)}</td>`;
+        }
+        if (hasMapCol && !mapAfterKota && colIdx === 0) {
+          html += mapTdHtml;
+        }
         if (mapAfterKota && String(col.col) === mapColIdxMap.kota) {
           html += mapTdHtml;
         }
-      }
+      });
       html += "</tr>";
     });
   }
@@ -16098,7 +16507,25 @@ async function loadTableData(opts = {}) {
     el.indeterminate = el.dataset.indet === "1";
   });
   _decorateTablePaintMarkers(tbl, d.name || "TABLE");
-  if (opts && opts.resetScroll) {
+  if (state.pendingSearchHit && d.rows.length) {
+    const hitCase = state.pendingSearchHit.caseNo;
+    const hitScl = state.pendingSearchHit.sclNo;
+    let firstHitTr = null;
+    const trs = tbl.querySelectorAll("tbody tr");
+    d.rows.forEach((rObj, idx) => {
+      const rowTxt = Object.values(rObj.cells || {}).map((c) => String(c.display || "").trim().toUpperCase());
+      const okCase = hitCase && hitCase !== "-" && rowTxt.some((v) => v === hitCase || v.includes(hitCase));
+      const okScl = hitScl && hitScl !== "-" && rowTxt.some((v) => v === hitScl || v.includes(hitScl));
+      if ((okCase || okScl) && trs[idx]) {
+        trs[idx].classList.add("row-search-hit");
+        if (!firstHitTr) firstHitTr = trs[idx];
+      }
+    });
+    state.pendingSearchHit = null;
+    if (firstHitTr) {
+      try { firstHitTr.scrollIntoView({ block: "center", behavior: "smooth" }); } catch {}
+    }
+  } else if (opts && opts.resetScroll) {
     const sc = document.querySelector("#tableView .table-scroll");
     if (sc) sc.scrollTop = 0;
   }
@@ -20350,7 +20777,7 @@ function renderSlaBreakdownPopup() {
         <div class="sla-break-table-wrap">
           <table class="clean-table" data-pop-tbl-key="slaBreak:chart">
             <thead><tr class="hdr-titles">
-              <th>No</th><th>${isKat ? "Kondisi" : "Kategori"}</th><th>No Case</th><th>No SCL</th><th>Tgl Case</th><th>${isRp ? "Tgl Jadwal / Usia" : "Tgl Finish"}</th><th>Layanan</th><th>Status</th><th>Teknisi</th><th>Pemilik</th>${extraTh}<th>Type</th><th>No Seri</th>
+              <th>No</th><th>No Case</th><th>${isKat ? "Kondisi" : "Kategori"}</th><th>No SCL</th><th>Tgl Case</th><th>${isRp ? "Tgl Jadwal / Usia" : "Tgl Finish"}</th><th>Layanan</th><th>Status</th><th>Teknisi</th><th>Pemilik</th>${extraTh}<th>Type</th><th>No Seri</th>
             </tr></thead>
             <tbody>
               ${visible.length ? visible.map((rec, i) => {
@@ -20359,8 +20786,8 @@ function renderSlaBreakdownPopup() {
                 return `
                 <tr style="cursor:pointer;" onclick="openSlaDetailRecord(${rows.indexOf(rec)})">
                   <td class="col-no">${i + 1}</td>
-                  <td>${_chartBucketBadge(rec.bucket)}</td>
                   <td><b>${escapeHtml(rec.no_case)}</b></td>
+                  <td>${_chartBucketBadge(rec.bucket)}</td>
                   <td>${_renderCopySclHtml(rec.no_scl)}</td>
                   <td>${escapeHtml(rec.tgl_case)}</td>
                   <td>${escapeHtml(isRp ? `${rec.tgl_jadwal && rec.tgl_jadwal !== "-" ? rec.tgl_jadwal + " • " : ""}${rec.usia ?? 0} hr` : rec.tgl_selesai)}</td>
@@ -25712,6 +26139,7 @@ function _installUniversalRowPaintObserver() {
 // TAGIHAN INVOICE (ReceivableBalances Drive U per Site Login)
 // =====================================================================
 const TAGIHAN_COLS = [
+  { key: "no_case", label: "No. Case", type: "str" },
   { key: "no_invoice", label: "No. Invoice", type: "str" },
   { key: "tgl_invoice", label: "Tgl Inv", type: "date" },
   { key: "no_scl", label: "No. SCL / SO", type: "str" },
@@ -25771,7 +26199,7 @@ function _getTagihanBaseFilteredRows() {
     if (mode === "DUE_SOON" && Number(r.umur_lewat || 0) > 0) return false;
     if (fTech !== "ALL" && (r.teknisi_key || r.nama_teknisi) !== fTech) return false;
     if (q) {
-      const hay = `${r.no_invoice} ${r.no_scl} ${r.customer_tampil} ${r.nama_customer} ${r.nama_direct_customer} ${r.nama_teknisi} ${r.jenis_layanan}`.toLowerCase();
+      const hay = `${r.no_case} ${r.no_invoice} ${r.no_scl} ${r.customer_tampil} ${r.nama_customer} ${r.nama_direct_customer} ${r.nama_teknisi} ${r.jenis_layanan}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -26005,7 +26433,7 @@ function renderTagihanInvoiceView() {
   const tbody = tbl?.querySelector("tbody");
   if (!tbody) return;
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px;">Tidak ada data ReceivableBalances (status pembayaran kosong) untuk site <b>${escapeHtml(tagihanState.site_code || "TSM")}</b>. Aktifkan saklar Monitoring ON, klik <b>Update Data</b>, atau <b>Upload CSV/XLSX</b>.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${TAGIHAN_COLS.length + 1}" style="text-align:center;color:var(--muted);padding:18px;">Tidak ada data ReceivableBalances (status pembayaran kosong) untuk site <b>${escapeHtml(tagihanState.site_code || "TSM")}</b>. Aktifkan saklar Monitoring ON, klik <b>Update Data</b>, atau <b>Upload CSV/XLSX</b>.</td></tr>`;
     return;
   }
   tbody.innerHTML = filtered.map((r, idx) => {
@@ -26019,6 +26447,7 @@ function renderTagihanInvoiceView() {
     return `
       <tr data-paint-key="${escapeHtml(r.no_invoice)}">
         <td class="col-no">${idx + 1}</td>
+        <td>${escapeHtml(r.no_case || "-")}</td>
         <td><b>${escapeHtml(r.no_invoice)}</b></td>
         <td>${escapeHtml(r.tgl_invoice || "-")}</td>
         <td>${escapeHtml(r.no_scl || "-")}</td>
@@ -26360,6 +26789,201 @@ async function openWaPreviewTagihan() {
   }
   await openWaView(true, true);
   await previewAutoWa(true, ["tagihan_invoice"]);
+}
+
+let _globalSearchTimer = null;
+let _globalSearchSeq = 0;
+let _globalSearchResults = [];
+
+function _updateGlobalSearchClearBtn() {
+  const inp = document.getElementById("globalSearchInput");
+  const clr = document.getElementById("btnGlobalSearchClear");
+  if (clr) clr.style.display = (inp && inp.value.trim()) ? "inline-flex" : "none";
+}
+
+function onGlobalSearchInput() {
+  _updateGlobalSearchClearBtn();
+  clearTimeout(_globalSearchTimer);
+  const inp = document.getElementById("globalSearchInput");
+  const q = (inp ? inp.value : "").trim();
+  if (!q) {
+    const m = document.getElementById("modalGlobalSearch");
+    if (m && m.classList.contains("open")) closeModalWithBack("modalGlobalSearch");
+    return;
+  }
+  if (q.length < 2) return;
+  _globalSearchTimer = setTimeout(() => {
+    runGlobalSearch(q);
+  }, 220);
+}
+
+function onGlobalSearchKey(ev) {
+  if (!ev) return;
+  if (ev.key === "Enter") {
+    ev.preventDefault();
+    clearTimeout(_globalSearchTimer);
+    triggerGlobalSearchNow();
+  } else if (ev.key === "Escape") {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const m = document.getElementById("modalGlobalSearch");
+    if (m && m.classList.contains("open")) {
+      closeModalWithBack("modalGlobalSearch");
+    } else {
+      clearGlobalSearch();
+    }
+  }
+}
+
+function clearGlobalSearch() {
+  clearTimeout(_globalSearchTimer);
+  const inp = document.getElementById("globalSearchInput");
+  if (inp) inp.value = "";
+  _updateGlobalSearchClearBtn();
+  _globalSearchResults = [];
+  const m = document.getElementById("modalGlobalSearch");
+  if (m && m.classList.contains("open")) closeModalWithBack("modalGlobalSearch");
+}
+
+function triggerGlobalSearchNow() {
+  clearTimeout(_globalSearchTimer);
+  const inp = document.getElementById("globalSearchInput");
+  const q = (inp ? inp.value : "").trim();
+  if (!q) {
+    showToast("Ketik kata kunci pencarian (No Case / SCL / Nama / HP / Seri)");
+    if (inp) inp.focus();
+    return;
+  }
+  runGlobalSearch(q);
+}
+
+function renderGlobalSearchResults(queryText, totalMatched) {
+  const titleEl = document.getElementById("globalSearchTitle");
+  const cntBadge = document.getElementById("globalSearchCountBadge");
+  const bodyEl = document.getElementById("globalSearchBody");
+  if (titleEl) titleEl.textContent = `🔍 Hasil Pencarian: "${queryText}"`;
+  if (cntBadge) {
+    const shown = _globalSearchResults.length;
+    cntBadge.textContent = totalMatched > shown
+      ? `${shown} dari ${totalMatched} ditemukan`
+      : `${totalMatched} ditemukan`;
+  }
+  if (!bodyEl) return;
+
+  if (!_globalSearchResults.length) {
+    bodyEl.innerHTML = `
+      <div style="text-align:center;padding:34px 16px;color:var(--muted);">
+        <div style="font-size:26px;margin-bottom:6px;">🔎</div>
+        <div style="font-weight:700;font-size:14px;color:var(--text);">Data tidak ditemukan</div>
+        <div style="font-size:12px;margin-top:4px;">Tidak ada data yang cocok dengan kata kunci <b>"${escapeHtml(queryText)}"</b> di semua menu monitoring, tagihan, maupun arsip ASR10.</div>
+      </div>
+    `;
+    return;
+  }
+
+  bodyEl.innerHTML = `
+    <div class="gs-hint-bar">
+      <span>Klik baris hasil pencarian atau tombol menu untuk langsung menuju menu case tersebut</span>
+      <span>Tips: ketik beberapa kata sekaligus (misal nama + type) untuk menyaring lebih spesifik</span>
+    </div>
+    <div class="gs-table-wrap">
+      <table class="clean-table" id="tblGlobalSearch" data-pop-tbl-key="globalSearch" style="font-size:12px;">
+        <thead>
+          <tr class="hdr-titles">
+            <th class="col-no" style="width:44px;text-align:center;">No</th>
+            <th>No Case</th>
+            <th>Menu</th>
+            <th>No SCL</th>
+            <th>Tgl Case</th>
+            <th>Status</th>
+            <th>Pemilik</th>
+            <th>No HP</th>
+            <th>Type</th>
+            <th>No Seri</th>
+            <th>Teknisi</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${_globalSearchResults.map((it, idx) => {
+            const alts = Array.isArray(it.alt_menus) ? it.alt_menus : [];
+            const altHtml = alts.slice(0, 2).map((am) => `<button type="button" class="gs-menu-pill-alt" onclick="event.stopPropagation();jumpToGlobalSearchResult(${idx},'${_escJsStr(am)}')" title="Buka juga di menu ${escapeHtml(am)}">${escapeHtml(am)}</button>`).join("");
+            const sclHtml = (it.no_scl && it.no_scl !== "-") ? _renderCopySclHtml(it.no_scl) : "-";
+            return `
+              <tr class="gs-res-row" onclick="jumpToGlobalSearchResult(${idx})" title="Klik untuk langsung menuju menu ${escapeHtml(it.menu_label || it.menu)}">
+                <td class="col-no">${idx + 1}</td>
+                <td><b>${escapeHtml(it.no_case || "-")}</b></td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="gs-menu-pill" onclick="event.stopPropagation();jumpToGlobalSearchResult(${idx})">${escapeHtml(it.menu_label || it.menu)} ↗</button>${altHtml}
+                </td>
+                <td>${sclHtml}</td>
+                <td>${escapeHtml(it.tgl_case || "-")}</td>
+                <td>${escapeHtml(it.status || "-")}</td>
+                <td>${escapeHtml(it.pemilik || "-")}</td>
+                <td>${escapeHtml(it.hp || "-")}</td>
+                <td>${escapeHtml(it.type_produk || "-")}</td>
+                <td>${escapeHtml(it.seri || "-")}</td>
+                <td>${escapeHtml(it.teknisi || "-")}</td>
+                <td style="max-width:240px;white-space:normal;">${escapeHtml(it.keluhan || "-")}</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+  _attachModalPopupTables("modalGlobalSearch");
+}
+
+async function runGlobalSearch(q) {
+  const seq = ++_globalSearchSeq;
+  const queryText = String(q || "").trim();
+  if (!queryText) return;
+  let res;
+  try {
+    res = await apiGet(`/api/global_search?q=${encodeURIComponent(queryText)}&limit=80`);
+  } catch (err) {
+    if (seq !== _globalSearchSeq) return;
+    showToast("Gagal mencari data");
+    return;
+  }
+  if (seq !== _globalSearchSeq) return;
+  _globalSearchResults = Array.isArray(res?.results) ? res.results : [];
+  _resetModalPopupTableStates("modalGlobalSearch");
+  renderGlobalSearchResults(queryText, Number(res?.total ?? _globalSearchResults.length));
+  const modalEl = document.getElementById("modalGlobalSearch");
+  const wasOpen = !!(modalEl && modalEl.classList.contains("open"));
+  if (!wasOpen) {
+    openModalWithBack("modalGlobalSearch");
+  } else {
+    _syncGlobalSearchHighlight();
+  }
+}
+
+async function jumpToGlobalSearchResult(idx, overrideMenu = "") {
+  const item = _globalSearchResults[idx];
+  if (!item) return;
+  const targetMenu = String(overrideMenu || item.menu || "CASE NEW").trim();
+  const pickVal = (v) => {
+    const s = String(v || "").trim();
+    return (!s || s === "-") ? "" : s;
+  };
+  const jumpQuery = pickVal(item.jump_query) || pickVal(item.no_case) || pickVal(item.no_scl) || pickVal(item.no_invoice) || pickVal(item.pemilik);
+  closeModalWithBack("modalGlobalSearch");
+  if (targetMenu === "TAGIHAN" || targetMenu === "TAGIHAN INVOICE") {
+    await openTagihanInvoiceView(true);
+    const ts = document.getElementById("tagihanSearch");
+    if (ts) {
+      ts.value = jumpQuery;
+      renderTagihanInvoiceView();
+    }
+    return;
+  }
+  await openTable(targetMenu, true, {
+    initialQuery: jumpQuery,
+    highlightCase: pickVal(item.no_case),
+    highlightScl: pickVal(item.no_scl),
+  });
 }
 
 document.body.dataset.view = state.activeView || "DASHBOARD";
