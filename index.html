@@ -4067,53 +4067,33 @@ body[data-theme="dark"] .topbar-search-input::placeholder {
   cursor: pointer;
 }
 #tblGlobalSearch tbody tr.gs-res-row:hover td {
-  background: rgba(15, 118, 110, 0.08);
+  background: rgba(22, 163, 74, 0.12);
 }
-.gs-menu-pill {
-  display: inline-flex;
-  align-items: center;
+.gs-menu-tag {
+  display: inline-block;
   padding: 2px 8px;
   border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
   font-size: 11px;
   font-weight: 700;
-  border: none;
-  cursor: pointer;
   white-space: nowrap;
 }
-.gs-menu-pill:hover {
-  background: var(--accent-hover);
+body[data-theme="dark"] .gs-menu-tag {
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
 }
-.gs-menu-pill-alt {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--surface-soft);
-  color: var(--muted);
-  border: 1px solid var(--border);
-  font-size: 10px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-left: 4px;
-  white-space: nowrap;
+table tbody tr.row-search-hit,
+table tbody tr.row-search-hit > td {
+  background: #bbf7d0 !important;
+  color: #064e3b !important;
 }
-.gs-menu-pill-alt:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+table tbody tr.row-search-hit:hover > td {
+  background: #86efac !important;
+  color: #064e3b !important;
 }
-@keyframes gsRowHitFlash {
-  0% { background: #fef08a; }
-  70% { background: #fef9c3; }
-  100% { background: transparent; }
-}
-#dataTable tbody tr.row-search-hit td {
-  background: #fef9c3;
-  animation: gsRowHitFlash 2.8s ease forwards;
-}
-#dataTable tbody tr.row-search-hit td:first-child {
-  box-shadow: inset 3px 0 0 #0f766e;
+table tbody tr.row-search-hit > td:first-child {
+  box-shadow: inset 3px 0 0 #16a34a;
 }
 @media (max-width: 980px) {
   .topbar { flex-wrap: wrap; }
@@ -4175,7 +4155,6 @@ body[data-theme="dark"] .topbar-search-input::placeholder {
       <div class="topbar-right">
         <button id="btnThemeToggle" class="status-chip theme-toggle-btn" onclick="toggleTheme()" title="Ganti ke Tema Terang" aria-label="Ganti Tema"></button>
         <button id="btnDriveUConnect" class="status-chip drive-u-dot-btn" style="display:none;" onclick="connectDriveUClick()" title="Belum konek Drive U — klik untuk hubungkan"><span id="driveUDot" class="dot red"></span></button>
-        <button id="btnShutdownPopup" class="status-chip shutdown-toggle-btn" onclick="openShutdownModal()" title="Auto Shutdown PC: OFF — klik untuk atur jam mati" aria-label="Auto Shutdown PC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></button>
         <div class="status-chip topbar-filter-chip">
           <span id="lblFilterBulan" ondblclick="openSiteCodeModal()" style="cursor:pointer;" title="Klik 2x untuk pilih Site Drive U (Aktif: TSM)">Bulan:</span>
           <select id="dashBulanSelect" class="topbar-month-select" onchange="changeBulanFilter(this.value)" title="Filter Data Dashboard Berdasarkan Bulan Case">
@@ -26321,12 +26300,28 @@ function resetAllTagihanFilters() {
   renderTagihanInvoiceView();
 }
 
-async function openTagihanInvoiceView(pushHist = true) {
+async function openTagihanInvoiceView(pushHist = true, opts = {}) {
   if (pushHist) _pushHistory({ view: "TAGIHAN", table: "TAGIHAN" }, true);
   state.activeView = "TAGIHAN";
   state.activeTable = "TAGIHAN";
   document.body.dataset.view = "TAGIHAN";
   setPrintOrientation(true);
+  state.pendingSearchHit = (opts && (opts.highlightCase || opts.highlightScl || opts.highlightInv))
+    ? {
+        caseNo: String(opts.highlightCase || "").trim().toUpperCase(),
+        sclNo: String(opts.highlightScl || "").trim().toUpperCase(),
+        invNo: String(opts.highlightInv || "").trim().toUpperCase(),
+      }
+    : null;
+  if (opts && typeof opts.initialQuery === "string") {
+    const ts = document.getElementById("tagihanSearch");
+    const tm = document.getElementById("tagihanFilterMode");
+    const tt = document.getElementById("tagihanFilterTech");
+    if (ts) ts.value = opts.initialQuery;
+    if (tm) tm.value = "ALL";
+    if (tt) tt.value = "ALL";
+    tagihanState.colFilters = {};
+  }
   document.getElementById("pageTitle").textContent = "TAGIHAN INVOICE";
   document.getElementById("pageSub").textContent = `ReceivableBalances Drive U • Site Login: ${state.siteCode || "TSM"}`;
   _hideAllMainViews();
@@ -26461,6 +26456,25 @@ function renderTagihanInvoiceView() {
     `;
   }).join("");
   _decorateTablePaintMarkers(tbl, "TAGIHAN");
+  if (state.pendingSearchHit && filtered.length) {
+    const hitCase = state.pendingSearchHit.caseNo;
+    const hitScl = state.pendingSearchHit.sclNo;
+    const hitInv = state.pendingSearchHit.invNo;
+    let firstHit = null;
+    const trs = tbody.querySelectorAll("tr");
+    filtered.forEach((r, idx) => {
+      const okInv = hitInv && String(r.no_invoice || "").trim().toUpperCase() === hitInv;
+      const okCase = hitCase && hitCase !== "-" && String(r.no_case || "").trim().toUpperCase() === hitCase;
+      const okScl = hitScl && hitScl !== "-" && String(r.no_scl || "").trim().toUpperCase() === hitScl;
+      if ((okInv || okCase || okScl) && trs[idx]) {
+        trs[idx].classList.add("row-search-hit");
+        if (!firstHit) firstHit = trs[idx];
+      }
+    });
+    if (firstHit) {
+      try { firstHit.scrollIntoView({ block: "center", behavior: "smooth" }); } catch {}
+    }
+  }
 }
 
 async function syncTagihanDriveU() {
@@ -26883,7 +26897,7 @@ function renderGlobalSearchResults(queryText, totalMatched) {
 
   bodyEl.innerHTML = `
     <div class="gs-hint-bar">
-      <span>Klik baris hasil pencarian atau tombol menu untuk langsung menuju menu case tersebut</span>
+      <span>Klik di bagian mana saja pada baris hasil pencarian untuk langsung menuju menu case tersebut</span>
       <span>Tips: ketik beberapa kata sekaligus (misal nama + type) untuk menyaring lebih spesifik</span>
     </div>
     <div class="gs-table-wrap">
@@ -26906,17 +26920,12 @@ function renderGlobalSearchResults(queryText, totalMatched) {
         </thead>
         <tbody>
           ${_globalSearchResults.map((it, idx) => {
-            const alts = Array.isArray(it.alt_menus) ? it.alt_menus : [];
-            const altHtml = alts.slice(0, 2).map((am) => `<button type="button" class="gs-menu-pill-alt" onclick="event.stopPropagation();jumpToGlobalSearchResult(${idx},'${_escJsStr(am)}')" title="Buka juga di menu ${escapeHtml(am)}">${escapeHtml(am)}</button>`).join("");
-            const sclHtml = (it.no_scl && it.no_scl !== "-") ? _renderCopySclHtml(it.no_scl) : "-";
             return `
-              <tr class="gs-res-row" onclick="jumpToGlobalSearchResult(${idx})" title="Klik untuk langsung menuju menu ${escapeHtml(it.menu_label || it.menu)}">
+              <tr class="gs-res-row" onclick="jumpToGlobalSearchResult(${idx})" title="Klik baris ini untuk langsung menuju menu ${escapeHtml(it.menu_label || it.menu)}">
                 <td class="col-no">${idx + 1}</td>
                 <td><b>${escapeHtml(it.no_case || "-")}</b></td>
-                <td style="white-space:nowrap;">
-                  <button type="button" class="gs-menu-pill" onclick="event.stopPropagation();jumpToGlobalSearchResult(${idx})">${escapeHtml(it.menu_label || it.menu)} ↗</button>${altHtml}
-                </td>
-                <td>${sclHtml}</td>
+                <td style="white-space:nowrap;"><span class="gs-menu-tag">${escapeHtml(it.menu_label || it.menu)}</span></td>
+                <td>${escapeHtml(it.no_scl || "-")}</td>
                 <td>${escapeHtml(it.tgl_case || "-")}</td>
                 <td>${escapeHtml(it.status || "-")}</td>
                 <td>${escapeHtml(it.pemilik || "-")}</td>
@@ -26971,12 +26980,12 @@ async function jumpToGlobalSearchResult(idx, overrideMenu = "") {
   const jumpQuery = pickVal(item.jump_query) || pickVal(item.no_case) || pickVal(item.no_scl) || pickVal(item.no_invoice) || pickVal(item.pemilik);
   closeModalWithBack("modalGlobalSearch");
   if (targetMenu === "TAGIHAN" || targetMenu === "TAGIHAN INVOICE") {
-    await openTagihanInvoiceView(true);
-    const ts = document.getElementById("tagihanSearch");
-    if (ts) {
-      ts.value = jumpQuery;
-      renderTagihanInvoiceView();
-    }
+    await openTagihanInvoiceView(true, {
+      initialQuery: jumpQuery,
+      highlightCase: pickVal(item.no_case),
+      highlightScl: pickVal(item.no_scl),
+      highlightInv: pickVal(item.no_invoice),
+    });
     return;
   }
   await openTable(targetMenu, true, {
