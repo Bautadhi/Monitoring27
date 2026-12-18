@@ -92,6 +92,22 @@ html, body {
 .nav-section-toggle:hover { color: #f3f4f6; }
 .nav-list { display: flex; flex-direction: column; gap: 2px; }
 .nav-list.collapsed { display: none; }
+.nav-parent.is-parent-active {
+  background: rgba(20, 184, 166, 0.16);
+  color: #f9fafb;
+  font-weight: 600;
+}
+.nav-caret { font-size: 11px; opacity: 0.85; }
+.nav-sublist {
+  margin-left: 12px;
+  padding-left: 8px;
+  margin-top: 2px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+.nav-subitem {
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
 
 .nav-item {
   width: 100%; background: transparent; border: none; color: #d1d5db;
@@ -2041,7 +2057,7 @@ table tbody tr.row-hl-yellow:hover > td {
     overflow: visible !important; position: static !important; background: #fff !important;
     border: none !important; box-shadow: none !important;
   }
-  #dashboardView, #tableView, #suratView, #slaView, #waView, #absensiView, #outputView, #rekapPendingView, #cashOpnameView, #tagihanView { display: none !important; }
+  #dashboardView, #tableView, #suratView, #slaView, #waView, #absensiView, #outputView, #rekapPendingView, #sebaranLoadView, #rusakBerulangView, #cashOpnameView, #tagihanView { display: none !important; }
   body[data-view="DASHBOARD"] #dashboardView,
   body[data-view="TABLE"] #tableView,
   body[data-view="SURAT"] #suratView,
@@ -2050,6 +2066,8 @@ table tbody tr.row-hl-yellow:hover > td {
   body[data-view="ABSENSI"] #absensiView,
   body[data-view="OUTPUT"] #outputView,
   body[data-view="REKAP_PENDING"] #rekapPendingView,
+  body[data-view="SEBARAN_LOAD"] #sebaranLoadView,
+  body[data-view="RUSAK_BERULANG"] #rusakBerulangView,
   body[data-view="CASH_OPNAME"] #cashOpnameView,
   body[data-view="TAGIHAN"] #tagihanView {
     display: block !important; width: 100% !important; height: auto !important;
@@ -2101,7 +2119,8 @@ table tbody tr.row-hl-yellow:hover > td {
   body[data-view="SLA"] .sla-card,
   body[data-view="OUTPUT"] .out-card,
   body[data-view="ABSENSI"] .abs-card,
-  body[data-view="REKAP_PENDING"] .rp-card {
+  body[data-view="REKAP_PENDING"] .rp-card,
+  body[data-view="RUSAK_BERULANG"] .rb-table-card {
     border: none !important; border-radius: 0 !important; box-shadow: none !important;
     margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important;
     height: auto !important; overflow: visible !important;
@@ -2111,7 +2130,10 @@ table tbody tr.row-hl-yellow:hover > td {
   body[data-view="OUTPUT"] .out-scroll,
   body[data-view="OUTPUT"] .out-table-wrap,
   body[data-view="ABSENSI"] .abs-scroll,
-  body[data-view="REKAP_PENDING"] .rp-scroll {
+  body[data-view="REKAP_PENDING"] .rp-scroll,
+  body[data-view="RUSAK_BERULANG"] .rb-view,
+  body[data-view="RUSAK_BERULANG"] .rb-scroll,
+  body[data-view="RUSAK_BERULANG"] .rb-table-wrap {
     overflow: visible !important; max-height: none !important; height: auto !important;
     margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important;
     box-sizing: border-box !important;
@@ -4095,6 +4117,252 @@ table tbody tr.row-search-hit:hover > td {
 table tbody tr.row-search-hit > td:first-child {
   box-shadow: inset 3px 0 0 #16a34a;
 }
+
+/* RUSAK BERULANG VIEW & DETAIL POPUP */
+.rb-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  height: calc(100vh - 40px - 4mm);
+  min-height: 0;
+  overflow: hidden;
+}
+.rb-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 4px 16px 0;
+}
+.rb-scroll > * {
+  flex-shrink: 0;
+}
+.rb-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.rb-kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+.rb-kpi-card .k {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.rb-kpi-card .v {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+}
+.rb-kpi-card .s {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.rb-table-card {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+.rb-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+.rb-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.rb-modal-body > * {
+  flex-shrink: 0;
+}
+.rb-detail-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+#tblRusakBerulangDetail th,
+#tblRusakBerulangDetail td {
+  padding: 7px 10px;
+}
+@media (max-width: 900px) {
+  .rb-view { height: calc(100vh - 78px); }
+}
+#tblRusakBerulang tbody tr.rb-row {
+  cursor: pointer;
+}
+#tblRusakBerulang tbody tr.rb-row:hover td {
+  background: rgba(15, 118, 110, 0.08);
+}
+.rb-cnt-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+.rb-cnt-badge.tier-3 {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+.rb-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+.rb-meta-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.rb-meta-box .k {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.rb-meta-box .v {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 2px;
+  word-break: break-word;
+}
+.rb-chain-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+.rb-chain-node {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 11px;
+}
+.rb-chain-node b {
+  color: var(--accent);
+  font-size: 11.5px;
+}
+.rb-chain-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.rb-occ-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 8px;
+}
+.rb-occ-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.rb-occ-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.rb-occ-ke {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.rb-occ-age {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92400e;
+}
+.rb-occ-age.is-first {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+.rb-parts-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+.rb-part-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+.rb-part-empty {
+  font-size: 11px;
+  color: var(--muted);
+  font-style: italic;
+}
+body[data-theme="dark"] .rb-occ-card,
+body[data-theme="dark"] .rb-kpi-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+body[data-theme="dark"] .rb-meta-box,
+body[data-theme="dark"] .rb-chain-wrap,
+body[data-theme="dark"] .rb-chain-node {
+  background: #0f172a;
+  border-color: #334155;
+}
+@media (max-width: 900px) {
+  .rb-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 980px) {
   .topbar { flex-wrap: wrap; }
   .topbar-search-wrap { order: 3; flex: 1 1 100%; max-width: none; }
@@ -5385,6 +5653,20 @@ table tbody tr.row-search-hit > td:first-child {
   </div>
 </div>
 
+<!-- MODAL: DETAIL RUSAK BERULANG -->
+<div id="modalRusakBerulang" class="modal-backdrop" onclick="if(event.target===this) closeModalWithBack('modalRusakBerulang')">
+  <div class="modal modal-lg rb-detail-modal" style="max-width:1180px;width:96vw;max-height:92vh;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button class="btn btn-soft btn-sm" onclick="closeModalWithBack('modalRusakBerulang')">← Kembali</button>
+        <span id="rbModalTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔁 Detail Riwayat Rusak Berulang</span>
+      </div>
+      <button class="icon-btn" style="color:var(--text)" onclick="closeModalWithBack('modalRusakBerulang')">✕</button>
+    </div>
+    <div id="rbModalBody" class="modal-body rb-modal-body"></div>
+  </div>
+</div>
+
 <!-- MODAL: PROGRESS -->
 <div id="modalProgress" class="modal-backdrop">
   <div class="modal" style="max-width:400px;">
@@ -5850,6 +6132,20 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     const headers = parseCsvSingleLine(firstLine, delim);
     const seriColIdx = detectSeriHeaderIdx(headers);
     const petugasColIdx = detectPetugasHeaderIdx(headers);
+    const hLowAll = headers.map((h) => _s(h).toLowerCase().replace(/\s+/g, " "));
+    const findHdrIdx = (cands, fb) => {
+      for (const c of cands) {
+        const i = hLowAll.indexOf(c);
+        if (i >= 0) return i;
+      }
+      return fb;
+    };
+    const partColIdxs = {
+      vpIdx: findHdrIdx(["value part item cost"], 46),
+      catIdx: findHdrIdx(["category barang"], 48),
+      diagIdx: findHdrIdx(["diagram number"], 49),
+      qtyIdx: findHdrIdx(["qty used"], 50),
+    };
 
     // Fast pre-scan: only parse full CSV fields for lines containing the site token
     const rows = [];
@@ -5890,7 +6186,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
         rows.push(row);
       }
     }
-    return { headers, rows, seriColIdx, petugasColIdx };
+    return { headers, rows, seriColIdx, petugasColIdx, partColIdxs };
   }
 
   // --------------------------------------------------------------------------
@@ -5916,8 +6212,9 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     return out.join(" / ");
   }
 
-  function normalizeRawRecord(rawRow, srcKind, seriColIdx = 29, petugasColIdx = 5) {
+  function normalizeRawRecord(rawRow, srcKind, seriColIdx = 29, petugasColIdx = 5, partColIdxs = null) {
     const g = (idx) => _s(rawRow[idx]);
+    const pIdxs = partColIdxs || { vpIdx: 46, catIdx: 48, diagIdx: 49, qtyIdx: 50 };
     const cleanSeri = (v) => _s(v).replace(/^\|?'+/, "").trim();
     const sPrimary = cleanSeri(g(seriColIdx));
     const sFallback = seriColIdx !== 29 ? cleanSeri(g(29)) : "";
@@ -5968,6 +6265,10 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
       tglBeresStr: g(65),
       seriReturn: g(67).replace(/^\|?'+/, ""),
       partWip: g(73),
+      vpCode: g(pIdxs.vpIdx).replace(/^'+/, ""),
+      vpCat: g(pIdxs.catIdx),
+      vpDiag: g(pIdxs.diagIdx),
+      vpQty: g(pIdxs.qtyIdx),
     };
   }
 
@@ -6035,21 +6336,27 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     };
 
     const unpack = (arg) => Array.isArray(arg)
-      ? { rows: arg, seriIdx: 29, petugasIdx: 5 }
+      ? { rows: arg, seriIdx: 29, petugasIdx: 5, partColIdxs: null }
       : {
           rows: (arg && Array.isArray(arg.rows)) ? arg.rows : [],
           seriIdx: (arg && Number.isInteger(arg.seriColIdx)) ? arg.seriColIdx : 29,
           petugasIdx: (arg && Number.isInteger(arg.petugasColIdx)) ? arg.petugasColIdx : 5,
+          partColIdxs: (arg && arg.partColIdxs) ? arg.partColIdxs : null,
         };
     const pU = unpack(pendingIn);
     const bU = unpack(beresIn);
     const aU = unpack(archiveIn);
 
     const allInputs = [];
-    for (const r of bU.rows) allInputs.push(normalizeRawRecord(r, "BERES", bU.seriIdx, bU.petugasIdx));
-    for (const r of pU.rows) allInputs.push(normalizeRawRecord(r, "PENDING", pU.seriIdx, pU.petugasIdx));
-    for (const r of aU.rows) allInputs.push(normalizeRawRecord(r, "ARCHIVE", aU.seriIdx, aU.petugasIdx));
+    for (const r of bU.rows) allInputs.push(normalizeRawRecord(r, "BERES", bU.seriIdx, bU.petugasIdx, bU.partColIdxs));
+    for (const r of pU.rows) allInputs.push(normalizeRawRecord(r, "PENDING", pU.seriIdx, pU.petugasIdx, pU.partColIdxs));
+    for (const r of aU.rows) allInputs.push(normalizeRawRecord(r, "ARCHIVE", aU.seriIdx, aU.petugasIdx, aU.partColIdxs));
 
+    const byCaseParts = new Map();
+    const isZzPart = (c) => {
+      const u = _u(c);
+      return !u || u === "-" || u === "0" || u.startsWith("ZZ");
+    };
     for (const rec of allInputs) {
       const ck = rec.caseNo.toUpperCase();
       const sk = rec.sclNo.toUpperCase();
@@ -6057,6 +6364,14 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
       addToken(byCasePart, ck, rec.partWip);
       addToken(bySclBukti, sk, rec.noBukti);
       addToken(bySclPart, sk, rec.partWip);
+      if (ck && !isZzPart(rec.vpCode)) {
+        let pList = byCaseParts.get(ck);
+        if (!pList) { pList = []; byCaseParts.set(ck, pList); }
+        const pKey = `${_u(rec.vpCode)}|${_u(rec.vpDiag)}`;
+        if (!pList.some((x) => `${_u(x.code)}|${_u(x.diagram)}` === pKey)) {
+          pList.push({ code: rec.vpCode, diagram: rec.vpDiag || "", qty: rec.vpQty || "" });
+        }
+      }
       if (ck && rec.seri && rec.seri !== "-" && !byCaseSeri.has(ck)) {
         byCaseSeri.set(ck, rec.seri);
       }
@@ -6085,6 +6400,11 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
       const pwList = (byCasePart.get(ck) || []).concat(bySclPart.get(sk) || []);
       rec.noRsv = Array.from(new Set(rsvList)).join(", ");
       rec.partWipAll = Array.from(new Set(pwList)).join(", ");
+      rec.partsUsed = byCaseParts.get(ck) || [];
+      delete rec.vpCode;
+      delete rec.vpCat;
+      delete rec.vpDiag;
+      delete rec.vpQty;
       dedup.push(rec);
     }
     return dedup;
@@ -10836,6 +11156,176 @@ function doPost(e) {
       return getTagihanStateLocal(mem.siteCode || "TSM");
     }
 
+    if (p === "/api/rusak_berulang") {
+      const rawMon = _u(u.searchParams.get("month") || "ALL");
+      const reqMonth = (!rawMon || rawMon === "ALL" || rawMon === "SEMUA") ? "ALL" : (normMon(rawMon) || rawMon);
+      const minCount = Math.max(2, Number(u.searchParams.get("min_count") || 2) || 2);
+      const excludeCanceled = ["1", "true", "yes", "ya"].includes(String(u.searchParams.get("exclude_canceled") || "").toLowerCase());
+      const curSite = _u(mem.siteCode || "TSM") || "TSM";
+
+      const isBadSeri = (s) => {
+        const up = _u(s).replace(/^'+/, "");
+        return !up || ["-", "0", "NONE", "NULL", "NA", "N/A", "TIDAK ADA"].includes(up) || up.startsWith("ZZ");
+      };
+      const isZzCode = (c) => {
+        const up = _u(c).replace(/^'+/, "");
+        return !up || up === "-" || up === "0" || up.startsWith("ZZ");
+      };
+      const fmtPart = (pItem) => {
+        const code = _s(pItem.code);
+        const diag = _s(pItem.diagram);
+        const qty = _s(pItem.qty);
+        if (diag && qty) return `${code} (${diag} x${qty})`;
+        if (diag) return `${code} (${diag})`;
+        if (qty) return `${code} (x${qty})`;
+        return code;
+      };
+
+      const bySeri = new Map();
+      const monthsSet = new Set();
+
+      for (const rec of (mem.records || [])) {
+        if (!rec || !rec.caseNo) continue;
+        if (!rowMatchesSiteLocal(rec, curSite)) continue;
+        const seriKey = _u(rec.seri).replace(/^'+/, "");
+        if (isBadSeri(seriKey)) continue;
+        const isCanc = isCanceledRow(rec);
+        if (excludeCanceled && isCanc) continue;
+
+        const dtC = parseDateObj(rec.tglCaseStr);
+        const bCase = dtC ? fmtMMMYY(dtC).toUpperCase() : "";
+        if (bCase) monthsSet.add(bCase);
+        const dtFin = parseDateObj(rec.tglSerahStr) || parseDateObj(rec.tglCompleteStr) || parseDateObj(rec.tglBeresStr) || parseDateObj(rec.tglInvStr);
+
+        let parts = Array.isArray(rec.partsUsed) ? rec.partsUsed.filter((x) => x && !isZzCode(x.code)) : [];
+        if (!parts.length) {
+          const pwStr = _s(rec.partWipAll || rec.partWip);
+          if (pwStr) {
+            const seenP = new Set();
+            for (const tok of pwStr.split(",").map((t) => t.trim()).filter(Boolean)) {
+              if (!isZzCode(tok) && !seenP.has(_u(tok))) {
+                seenP.add(_u(tok));
+                parts.push({ code: tok, diagram: "WIP PART", qty: "" });
+              }
+            }
+          }
+        }
+
+        const caseNoClean = _s(rec.caseNo).replace(/^'+/, "");
+        const caseUp = _u(caseNoClean);
+        if (!bySeri.has(seriKey)) bySeri.set(seriKey, new Map());
+        const hp = joinPhones(rec.hp, rec.telp);
+        const typ = _s(rec.partDemand || rec.extDemand || rec.typ);
+        bySeri.get(seriKey).set(caseUp, {
+          no_case: caseNoClean,
+          no_scl: _s(rec.sclNo) || "-",
+          tgl_case: dtC ? fmtDDMMYYYY(dtC) : (_s(rec.tglCaseStr) || "-"),
+          tgl_case_iso: dtC ? fmtISODate(dtC) : "",
+          _dt_case: dtC,
+          bulan_case: bCase || "-",
+          tgl_selesai: dtFin ? fmtDDMMYYYY(dtFin) : "-",
+          type_produk: typ || "-",
+          kategori: typ ? (classifyProductCategory(typ) || "-") : "-",
+          pemilik: _s(rec.nama) || "-",
+          kota: _s(rec.kota) || "-",
+          hp: hp || "-",
+          keluhan: _s(rec.keluhan || rec.keluhanKet || rec.ket) || "-",
+          resolusi: _s(rec.resolution) || "-",
+          teknisi: normTech(rec.teknisi),
+          layanan: _s(rec.layanan) || "-",
+          status: _s(rec.workStatus || rec.statusScl || rec.statusCase) || "-",
+          is_canceled: isCanc,
+          parts,
+        });
+      }
+
+      const outRows = [];
+      const gapSamples = [];
+      for (const [seriKey, casesMap] of bySeri.entries()) {
+        if (casesMap.size < minCount) continue;
+        const occList = Array.from(casesMap.values()).sort((a, b) => {
+          const ua = a._dt_case ? _utcDay(a._dt_case) : 0;
+          const ub = b._dt_case ? _utcDay(b._dt_case) : 0;
+          return (ua - ub) || String(a.no_case).localeCompare(String(b.no_case));
+        });
+        if (reqMonth !== "ALL" && !occList.some((o) => o.bulan_case === reqMonth)) continue;
+
+        const firstDt = occList[0]._dt_case;
+        let prevDt = firstDt;
+        const chainSegs = [];
+        const partsSumSegs = [];
+        const occOut = occList.map((occ, idxO) => {
+          const ke = idxO + 1;
+          const curDt = occ._dt_case;
+          let gapPrev = 0, ageFirst = 0, usiaLbl = "Rusak Ke-1 (Awal)";
+          if (ke > 1) {
+            gapPrev = (curDt && prevDt) ? (_utcDay(curDt) - _utcDay(prevDt)) : 0;
+            ageFirst = (curDt && firstDt) ? (_utcDay(curDt) - _utcDay(firstDt)) : 0;
+            gapSamples.push(Math.max(0, gapPrev));
+            chainSegs.push(`Ke-${ke - 1}→Ke-${ke}: ${gapPrev} hr`);
+            usiaLbl = `+${gapPrev} hr dari Ke-${ke - 1}` + (ke > 2 ? ` (Total ${ageFirst} hr)` : "");
+          }
+          if (curDt) prevDt = curDt;
+          const pItems = occ.parts || [];
+          const partsTxt = pItems.length ? pItems.map(fmtPart).join(", ") : "-";
+          if (pItems.length) {
+            partsSumSegs.push(`Ke-${ke}: ` + pItems.map((p) => `${p.code}${p.diagram ? ` (${p.diagram})` : ""}`).join(", "));
+          }
+          const { _dt_case, ...rest } = occ;
+          return { ...rest, ke, gap_prev_days: gapPrev, age_from_first_days: ageFirst, usia_label: usiaLbl, parts_text: partsTxt };
+        });
+
+        const lastOcc = occOut[occOut.length - 1];
+        const firstOcc = occOut[0];
+        const totalSpan = lastOcc.age_from_first_days;
+        let usiaChain = chainSegs.join(" • ");
+        if (occOut.length > 2) usiaChain += ` (Total ${totalSpan} hr)`;
+        outRows.push({
+          no_case_latest: lastOcc.no_case,
+          no_case_list: occOut.map((o) => o.no_case),
+          no_cases_display: occOut.map((o) => o.no_case).join(" • "),
+          no_seri: seriKey,
+          type_produk: lastOcc.type_produk !== "-" ? lastOcc.type_produk : firstOcc.type_produk,
+          kategori: lastOcc.kategori !== "-" ? lastOcc.kategori : firstOcc.kategori,
+          pemilik: lastOcc.pemilik !== "-" ? lastOcc.pemilik : firstOcc.pemilik,
+          kota: lastOcc.kota !== "-" ? lastOcc.kota : firstOcc.kota,
+          hp: lastOcc.hp !== "-" ? lastOcc.hp : firstOcc.hp,
+          repeat_count: occOut.length,
+          first_tgl: firstOcc.tgl_case,
+          last_tgl: lastOcc.tgl_case,
+          last_tgl_iso: lastOcc.tgl_case_iso,
+          last_bulan: lastOcc.bulan_case,
+          total_span_days: totalSpan,
+          usia_chain_text: usiaChain || "-",
+          parts_summary: partsSumSegs.length ? partsSumSegs.join(" | ") : "-",
+          has_parts: partsSumSegs.length > 0,
+          last_teknisi: lastOcc.teknisi,
+          last_status: lastOcc.status,
+          occurrences: occOut,
+        });
+      }
+
+      outRows.sort((a, b) => String(b.last_tgl_iso || "").localeCompare(String(a.last_tgl_iso || "")) || (b.repeat_count - a.repeat_count) || String(a.no_seri).localeCompare(String(b.no_seri)));
+      const availMonths = Array.from(monthsSet).sort((a, b) => monthSortKey(b) - monthSortKey(a));
+      const avgGap = gapSamples.length ? Math.round((gapSamples.reduce((a, b) => a + b, 0) / gapSamples.length) * 10) / 10 : 0;
+      return {
+        ok: true,
+        site_code: curSite,
+        month: reqMonth,
+        min_count: minCount,
+        exclude_canceled: excludeCanceled,
+        available_months: availMonths,
+        summary: {
+          total_serial: outRows.length,
+          total_cases: outRows.reduce((a, r) => a + r.repeat_count, 0),
+          repeat_3plus: outRows.filter((r) => r.repeat_count >= 3).length,
+          avg_gap_days: avgGap,
+          with_parts_serial: outRows.filter((r) => r.has_parts).length,
+        },
+        rows: outRows,
+      };
+    }
+
     if (p === "/api/rekap_pending") {
       const reqMonth = _u(u.searchParams.get("month") || "ALL") || "ALL";
       const curSite = _u(mem.siteCode || "TSM") || "TSM";
@@ -14210,6 +14700,7 @@ const state = {
   outputTeknisiRows: [],
   moreOpen: false,
   masterOpen: false,
+  lainOpen: false,
   formEditMode: false,
   waPreviewMessages: [],
   rekapPdf: {
@@ -14382,6 +14873,9 @@ function renderSidebar() {
     return `<button class="nav-item ${active ? "active" : ""}" onclick="openTable('${it.name.replace(/'/g, "\\'")}')"><span>${escapeHtml(it.label)}</span>${badge}</button>`;
   };
 
+  const lainActive = state.activeView === "WA" || state.activeView === "ABSENSI";
+  const isLainOpen = !!(state.lainOpen || lainActive);
+
   nav.innerHTML = `
     <div>
       <div class="nav-list">
@@ -14406,21 +14900,32 @@ function renderSidebar() {
         <button class="nav-item ${state.activeView === "SEBARAN_LOAD" ? "active" : ""}" onclick="openSebaranLoadView()">
           <span>SEBARAN LOAD</span>
         </button>
+        <button class="nav-item ${state.activeView === "RUSAK_BERULANG" ? "active" : ""}" onclick="openRusakBerulangView()">
+          <span>RUSAK BERULANG</span>
+        </button>
         <button class="nav-item ${state.activeView === "CASH_OPNAME" ? "active" : ""}" onclick="openCashOpnameView()">
           <span>CASH OPNAME</span>
         </button>
         <button class="nav-item ${state.activeView === "TAGIHAN" ? "active" : ""}" onclick="openTagihanInvoiceView()">
           <span>TAGIHAN INVOICE</span>${(state.data?.tagihan_wa_count || 0) > 0 ? `<span class="nav-count has-val">${state.data.tagihan_wa_count}</span>` : ""}
         </button>
-        <button class="nav-item ${state.activeView === "WA" ? "active" : ""}" onclick="openWaView()">
-          <span>MENU WA</span>
-        </button>
-        <button class="nav-item" onclick="openLiburnasModal()">
-          <span>HARI LIBUR</span>
-        </button>
-        <button class="nav-item ${state.activeView === "ABSENSI" ? "active" : ""}" onclick="openAbsensiView()">
-          <span>ABSENSI / CUTI</span>
-        </button>
+        <div>
+          <button type="button" class="nav-item nav-parent ${lainActive ? "is-parent-active" : ""}" onclick="state.lainOpen=!state.lainOpen; renderSidebar()">
+            <span>LAIN-LAIN</span>
+            <span class="nav-caret">${isLainOpen ? "▾" : "▸"}</span>
+          </button>
+          <div class="nav-list nav-sublist ${isLainOpen ? "" : "collapsed"}">
+            <button class="nav-item nav-subitem ${state.activeView === "WA" ? "active" : ""}" onclick="openWaView()">
+              <span>MENU WA</span>
+            </button>
+            <button class="nav-item nav-subitem ${state.activeView === "ABSENSI" ? "active" : ""}" onclick="openAbsensiView()">
+              <span>ABSENSI</span>
+            </button>
+            <button class="nav-item nav-subitem" onclick="openLiburnasModal()">
+              <span>HARI LIBUR</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -14865,7 +15370,7 @@ async function saveSiteCodeSetting() {
 }
 
 function _hideAllMainViews() {
-  for (const id of ["dashboardView", "tableView", "suratView", "slaView", "waView", "absensiView", "outputView", "rekapPendingView", "sebaranLoadView", "cashOpnameView", "tagihanView"]) {
+  for (const id of ["dashboardView", "tableView", "suratView", "slaView", "waView", "absensiView", "outputView", "rekapPendingView", "sebaranLoadView", "rusakBerulangView", "cashOpnameView", "tagihanView"]) {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   }
@@ -15053,6 +15558,7 @@ async function openWaView(pushHist = true, bypassPsw = false) {
     _requireMenuPassword("WA", () => openWaView(pushHist, true));
     return;
   }
+  state.lainOpen = true;
   if (pushHist) _pushHistory({ view: "WA", table: "WA" }, true);
   state.activeView = "WA";
   state.activeTable = "WA";
@@ -15067,7 +15573,7 @@ async function openWaView(pushHist = true, bypassPsw = false) {
   await _runWithLoader("Memuat MENU WA...", () => loadWaView(), pushHist ? 150 : 0);
 }
 
-const _POPUP_BACK_IDS = ["modalRowDetail", "modalSlaBreakdown", "modalSlaDetail", "modalLiburnas", "modalWipCompUpdte", "modalGsheetConfig", "modalPrintConfirm", "modalPswGate", "modalOutputHarian", "modalOutputHarianDetail", "modalOutputEvRules", "modalSigPad", "modalDocTempEdit", "modalRekapPdfView", "modalShutdown", "modalGlobalSearch"];
+const _POPUP_BACK_IDS = ["modalRowDetail", "modalSlaBreakdown", "modalSlaDetail", "modalLiburnas", "modalWipCompUpdte", "modalGsheetConfig", "modalPrintConfirm", "modalPswGate", "modalOutputHarian", "modalOutputHarianDetail", "modalOutputEvRules", "modalSigPad", "modalDocTempEdit", "modalRekapPdfView", "modalShutdown", "modalGlobalSearch", "modalRusakBerulang"];
 
 function _syncGlobalSearchHighlight() {
   const m = document.getElementById("modalGlobalSearch");
@@ -15132,6 +15638,7 @@ function goBack() {
     if (prev.view === "OUTPUT") { openOutputInsentifView(false); return; }
     if (prev.view === "REKAP_PENDING") { openRekapPendingView(false); return; }
     if (prev.view === "SEBARAN_LOAD") { openSebaranLoadView(false); return; }
+    if (prev.view === "RUSAK_BERULANG") { openRusakBerulangView(false); return; }
     if (prev.view === "CASH_OPNAME") { openCashOpnameView(false); return; }
     if (prev.view === "TAGIHAN") { openTagihanInvoiceView(false); return; }
     switchToDashboard(false);
@@ -15159,6 +15666,7 @@ window.addEventListener("popstate", (ev) => {
   if (st.view === "OUTPUT") { openOutputInsentifView(false); return; }
   if (st.view === "REKAP_PENDING") { openRekapPendingView(false); return; }
   if (st.view === "SEBARAN_LOAD") { openSebaranLoadView(false); return; }
+  if (st.view === "RUSAK_BERULANG") { openRusakBerulangView(false); return; }
   if (st.view === "CASH_OPNAME") { openCashOpnameView(false); return; }
   if (st.view === "TAGIHAN") { openTagihanInvoiceView(false); return; }
   switchToDashboard(false);
@@ -22120,6 +22628,7 @@ async function openAbsensiView(pushHist = true, bypassPsw = false) {
     return;
   }
   _ensureAbsensiViewDom();
+  state.lainOpen = true;
   if (pushHist) _pushHistory({ view: "ABSENSI", table: "ABSENSI" }, true);
   state.activeView = "ABSENSI";
   state.activeTable = "ABSENSI";
@@ -24537,11 +25046,12 @@ async function captureViewScreenshotToClipboard(btnEl) {
   const isTag = state.activeView === "TAGIHAN";
   const isRp = state.activeView === "REKAP_PENDING";
   const isOut = state.activeView === "OUTPUT";
+  const isRb = state.activeView === "RUSAK_BERULANG";
   const tbl = isSla
     ? document.getElementById("slaDetailTable")
     : (isTag
       ? document.getElementById("tblTagihanInvoice")
-      : (isRp ? document.getElementById("tblRekapPending") : (isOut ? document.getElementById("tblOutputInsentif") : document.getElementById("dataTable"))));
+      : (isRp ? document.getElementById("tblRekapPending") : (isOut ? document.getElementById("tblOutputInsentif") : (isRb ? document.getElementById("tblRusakBerulang") : document.getElementById("dataTable")))));
   if (!tbl) return;
   const activeTech = state.activeView === "TABLE" ? _getActiveCaseNewTechLabel() : "";
   const titleText = isSla
@@ -24552,7 +25062,9 @@ async function captureViewScreenshotToClipboard(btnEl) {
         ? `REKAP PENDING (${state.siteCode || "TSM"})`
         : (isOut
           ? `OUTPUT DAN INSENTIF (${state.siteCode || "TSM"})`
-          : `${state.activeTable || "DATA"} (${state.siteCode || "TSM"})${activeTech ? ` • Teknisi: ${activeTech}` : ""}`)));
+          : (isRb
+            ? `RUSAK BERULANG (${state.siteCode || "TSM"})`
+            : `${state.activeTable || "DATA"} (${state.siteCode || "TSM"})${activeTech ? ` • Teknisi: ${activeTech}` : ""}`))));
   const built = _buildTableSnapshotCanvas(tbl, titleText);
   const res = await _copyCanvasPngToClipboard(built.canvas);
   window.__lastCapturedSnap = {
@@ -27000,6 +27512,329 @@ async function jumpToGlobalSearchResult(idx, overrideMenu = "") {
     highlightCase: pickVal(item.no_case),
     highlightScl: pickVal(item.no_scl),
   });
+}
+
+// =====================================================================
+// RUSAK BERULANG (No Seri > 1 & No Case Beda + Part Non-ZZ + Usia)
+// =====================================================================
+const rusakBerulangState = {
+  month: "ALL",
+  min_count: 2,
+  exclude_canceled: false,
+  available_months: [],
+  summary: {},
+  rows: [],
+  filteredRows: [],
+};
+
+function _ensureRusakBerulangViewDom() {
+  let el = document.getElementById("rusakBerulangView");
+  if (el) return el;
+  const content = document.querySelector(".content");
+  if (!content) return null;
+  el = document.createElement("section");
+  el.id = "rusakBerulangView";
+  el.className = "rb-view";
+  el.style.display = "none";
+  el.innerHTML = `
+    <div class="table-bar no-print" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;flex-shrink:0;">
+      <div class="bar-group">
+        <button type="button" class="btn btn-soft btn-sm" onclick="goBack()">← Kembali</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="switchToDashboard()">DASHBOARD</button>
+        <label for="rbMonthSel" style="font-size:12px;font-weight:700;color:var(--muted);">Bulan:</label>
+        <select id="rbMonthSel" class="select-sm" onchange="onRusakBerulangFilterChange()">
+          <option value="ALL">Semua Bulan</option>
+        </select>
+        <label for="rbMinCountSel" style="font-size:12px;font-weight:700;color:var(--muted);">Min Rusak:</label>
+        <select id="rbMinCountSel" class="select-sm" onchange="onRusakBerulangFilterChange()">
+          <option value="2">≥ 2x (Semua Berulang)</option>
+          <option value="3">≥ 3x</option>
+        </select>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="rbExcludeCanceledChk" onchange="onRusakBerulangFilterChange()" />
+          <span>Kecualikan Batal/Canceled</span>
+        </label>
+        <input id="rbSearchInp" class="search-input" type="search" placeholder="Cari No Seri / No Case / Pemilik / Part..." oninput="renderRusakBerulangView()" style="min-width:210px;" />
+        <button type="button" id="rbResetBtn" class="btn btn-sm" style="display:none;" onclick="resetRusakBerulangFilter()">Reset Filter</button>
+      </div>
+      <div class="bar-group">
+        <button type="button" class="btn btn-soft btn-sm" onclick="loadRusakBerulangData()">↻ Refresh</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="captureViewScreenshotToClipboard(this)" title="Salin gambar tabel ke clipboard">📷 Kamera</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="window.print()">🖨 Cetak</button>
+      </div>
+    </div>
+    <div class="rb-scroll">
+      <div id="rbKpiStrip" class="rb-kpi-strip"></div>
+      <div class="sla-section-card rb-table-card">
+        <div class="sla-card-hdr" id="rbTableHdr" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>🔁 Daftar Unit Rusak Berulang (Klik baris untuk popup riwayat part &amp; usia)</span>
+          <span id="rbFilterSummary" style="font-size:11.5px;font-weight:600;color:var(--muted);">0 unit</span>
+        </div>
+        <div class="rb-table-wrap">
+          <table class="clean-table" id="tblRusakBerulang" data-pop-tbl-key="tblRusakBerulang">
+            <thead>
+              <tr class="hdr-titles">
+                <th class="col-no" style="width:48px;text-align:center;">No</th>
+                <th>No Case (Terbaru)</th>
+                <th>No Seri</th>
+                <th>Type</th>
+                <th>Pemilik</th>
+                <th>Kota</th>
+                <th style="text-align:center;">Jml Rusak</th>
+                <th>Usia Rusak Berulang</th>
+                <th>Part Diganti</th>
+                <th>Tgl Ke-1</th>
+                <th>Tgl Terakhir</th>
+                <th>Teknisi</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+  content.appendChild(el);
+  return el;
+}
+
+async function openRusakBerulangView(pushHist = true) {
+  _ensureRusakBerulangViewDom();
+  if (pushHist) _pushHistory({ view: "RUSAK_BERULANG", table: "RUSAK_BERULANG" }, true);
+  state.activeView = "RUSAK_BERULANG";
+  state.activeTable = "RUSAK_BERULANG";
+  document.body.dataset.view = "RUSAK_BERULANG";
+  setPrintOrientation(true);
+  document.getElementById("pageTitle").textContent = "RUSAK BERULANG";
+  document.getElementById("pageSub").textContent = `No Seri > 1 dengan No Case berbeda • Lookup Part (${state.siteCode || "TSM"})`;
+  _hideAllMainViews();
+  const v = document.getElementById("rusakBerulangView");
+  if (v) v.style.display = "flex";
+  renderSidebar();
+  await _runWithLoader("Memuat Data Rusak Berulang...", () => loadRusakBerulangData(), pushHist ? 150 : 0);
+}
+
+function onRusakBerulangFilterChange() {
+  const mEl = document.getElementById("rbMonthSel");
+  const cEl = document.getElementById("rbMinCountSel");
+  const xEl = document.getElementById("rbExcludeCanceledChk");
+  rusakBerulangState.month = mEl ? (mEl.value || "ALL") : "ALL";
+  rusakBerulangState.min_count = cEl ? (Number(cEl.value) || 2) : 2;
+  rusakBerulangState.exclude_canceled = !!(xEl && xEl.checked);
+  loadRusakBerulangData();
+}
+
+function resetRusakBerulangFilter() {
+  rusakBerulangState.month = "ALL";
+  rusakBerulangState.min_count = 2;
+  rusakBerulangState.exclude_canceled = false;
+  const mEl = document.getElementById("rbMonthSel");
+  const cEl = document.getElementById("rbMinCountSel");
+  const xEl = document.getElementById("rbExcludeCanceledChk");
+  const sEl = document.getElementById("rbSearchInp");
+  if (mEl) mEl.value = "ALL";
+  if (cEl) cEl.value = "2";
+  if (xEl) xEl.checked = false;
+  if (sEl) sEl.value = "";
+  _resetModalPopupTableStates("rusakBerulangView");
+  loadRusakBerulangData();
+}
+
+async function loadRusakBerulangData() {
+  _ensureRusakBerulangViewDom();
+  const qs = new URLSearchParams({
+    month: rusakBerulangState.month || "ALL",
+    min_count: String(rusakBerulangState.min_count || 2),
+    exclude_canceled: rusakBerulangState.exclude_canceled ? "1" : "0",
+  });
+  let res;
+  try {
+    res = await apiGet(`/api/rusak_berulang?${qs.toString()}`);
+  } catch (err) {
+    showToast("Gagal memuat data Rusak Berulang");
+    return;
+  }
+  if (!res || !res.ok) {
+    showToast(res?.error || "Gagal memuat data Rusak Berulang");
+    return;
+  }
+  rusakBerulangState.available_months = Array.isArray(res.available_months) ? res.available_months : [];
+  rusakBerulangState.summary = res.summary || {};
+  rusakBerulangState.rows = Array.isArray(res.rows) ? res.rows : [];
+
+  const mSel = document.getElementById("rbMonthSel");
+  if (mSel) {
+    const cur = rusakBerulangState.month || "ALL";
+    mSel.innerHTML = `<option value="ALL">Semua Bulan</option>` +
+      rusakBerulangState.available_months.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+    mSel.value = (cur === "ALL" || rusakBerulangState.available_months.includes(cur)) ? cur : "ALL";
+  }
+  renderRusakBerulangView();
+}
+
+function renderRusakBerulangView() {
+  const sm = rusakBerulangState.summary || {};
+  const kpiEl = document.getElementById("rbKpiStrip");
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="rb-kpi-card"><div class="k">Unit Rusak Berulang</div><div class="v">${(sm.total_serial ?? 0).toLocaleString("id-ID")}</div><div class="s">No Seri unik (&ge; ${rusakBerulangState.min_count}x)</div></div>
+      <div class="rb-kpi-card"><div class="k">Total Case Terkait</div><div class="v">${(sm.total_cases ?? 0).toLocaleString("id-ID")}</div><div class="s">Case berbeda dari unit berulang</div></div>
+      <div class="rb-kpi-card"><div class="k">Unit &ge; 3x Rusak</div><div class="v">${(sm.repeat_3plus ?? 0).toLocaleString("id-ID")}</div><div class="s">Unit dengan 3+ case berbeda</div></div>
+      <div class="rb-kpi-card"><div class="k">Rata-Rata Jarak Rusak</div><div class="v">${sm.avg_gap_days ?? 0} hr</div><div class="s">${(sm.with_parts_serial ?? 0)} unit ada ganti part</div></div>
+    `;
+  }
+
+  const q = String(document.getElementById("rbSearchInp")?.value || "").trim().toLowerCase();
+  const hasAnyFilt = !!(q || (rusakBerulangState.month && rusakBerulangState.month !== "ALL") || Number(rusakBerulangState.min_count) > 2 || rusakBerulangState.exclude_canceled);
+  const resetBtn = document.getElementById("rbResetBtn");
+  if (resetBtn) resetBtn.style.display = hasAnyFilt ? "inline-flex" : "none";
+
+  const allRows = rusakBerulangState.rows || [];
+  const filtered = q
+    ? allRows.filter((r) => {
+        const hay = `${r.no_seri} ${r.no_cases_display} ${r.type_produk} ${r.pemilik} ${r.kota} ${r.parts_summary} ${r.last_teknisi} ${r.usia_chain_text}`.toLowerCase();
+        return hay.includes(q);
+      })
+    : allRows;
+  rusakBerulangState.filteredRows = filtered;
+
+  const sumEl = document.getElementById("rbFilterSummary");
+  if (sumEl) sumEl.textContent = `${filtered.length} unit seri • ${filtered.reduce((a, r) => a + Number(r.repeat_count || 0), 0)} case`;
+
+  const tbl = document.getElementById("tblRusakBerulang");
+  const tbody = tbl?.querySelector("tbody");
+  if (!tbody) return;
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:24px;">Tidak ada data unit rusak berulang untuk filter saat ini.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((r, idx) => {
+    const cntCls = Number(r.repeat_count || 0) >= 3 ? "rb-cnt-badge tier-3" : "rb-cnt-badge";
+    return `
+      <tr class="rb-row" data-paint-key="${escapeHtml(r.no_seri)}" onclick="openRusakBerulangDetail(${idx})" title="Klik untuk lihat detail part per kerusakan &amp; usia">
+        <td class="col-no">${idx + 1}</td>
+        <td><b>${escapeHtml(r.no_case_latest || "-")}</b></td>
+        <td><b>${escapeHtml(r.no_seri || "-")}</b></td>
+        <td>${escapeHtml(r.type_produk || "-")}</td>
+        <td>${escapeHtml(r.pemilik || "-")}</td>
+        <td>${escapeHtml(r.kota || "-")}</td>
+        <td style="text-align:center;"><span class="${cntCls}">${r.repeat_count}x</span></td>
+        <td style="font-weight:700;color:var(--accent);">${escapeHtml(r.usia_chain_text || "-")}</td>
+        <td style="max-width:280px;white-space:normal;font-size:11.5px;">${escapeHtml(r.parts_summary || "-")}</td>
+        <td>${escapeHtml(r.first_tgl || "-")}</td>
+        <td>${escapeHtml(r.last_tgl || "-")}</td>
+        <td>${escapeHtml(r.last_teknisi || "-")}</td>
+      </tr>
+    `;
+  }).join("");
+
+  _decorateTablePaintMarkers(tbl, "RUSAK_BERULANG");
+  _attachModalPopupTables("rusakBerulangView");
+}
+
+function openRusakBerulangDetail(rowIdx) {
+  const row = (rusakBerulangState.filteredRows && rusakBerulangState.filteredRows[rowIdx]) || (rusakBerulangState.rows && rusakBerulangState.rows[rowIdx]);
+  if (!row) return;
+  const occs = Array.isArray(row.occurrences) ? row.occurrences : [];
+  const titleEl = document.getElementById("rbModalTitle");
+  const bodyEl = document.getElementById("rbModalBody");
+  if (titleEl) {
+    titleEl.textContent = `🔁 Detail Rusak Berulang (${row.repeat_count}x) • Seri: ${row.no_seri}`;
+  }
+  if (!bodyEl) return;
+
+  const chainHtml = occs.map((o, i) => {
+    const arrow = i > 0
+      ? `<span class="rb-chain-arrow">── +${o.gap_prev_days} hr ──▶</span>`
+      : "";
+    return `${arrow}<div class="rb-chain-node"><b>Ke-${o.ke}</b><span>${escapeHtml(o.tgl_case || "-")}</span></div>`;
+  }).join("");
+
+  const cardsHtml = occs.map((o) => {
+    const parts = Array.isArray(o.parts) ? o.parts : [];
+    const partsChips = parts.length
+      ? parts.map((p) => {
+          const desc = p.diagram ? ` • ${p.diagram}` : "";
+          const qTxt = p.qty ? ` (x${p.qty})` : "";
+          return `<span class="rb-part-chip">${escapeHtml(p.code)}${escapeHtml(desc)}${escapeHtml(qTxt)}</span>`;
+        }).join("")
+      : `<span class="rb-part-empty">Tidak ada penggantian part tercatat (hanya jasa/pengecekan)</span>`;
+    return `
+      <div class="rb-occ-card">
+        <div class="rb-occ-hdr">
+          <span class="rb-occ-ke">Rusak Ke-${o.ke} • ${escapeHtml(o.tgl_case || "-")}</span>
+          <span class="rb-occ-age ${o.ke === 1 ? "is-first" : ""}">${escapeHtml(o.usia_label || "-")}</span>
+        </div>
+        <div style="font-size:12px;"><b>No Case:</b> ${escapeHtml(o.no_case)} &nbsp;•&nbsp; <b>No SCL:</b> ${_renderCopySclHtml(o.no_scl)}</div>
+        <div style="font-size:11.5px;color:var(--muted);"><b>Teknisi:</b> ${escapeHtml(o.teknisi || "-")} &nbsp;•&nbsp; <b>Status:</b> ${escapeHtml(o.status || "-")} &nbsp;•&nbsp; <b>Tgl Selesai:</b> ${escapeHtml(o.tgl_selesai || "-")}</div>
+        <div style="font-size:11.5px;"><b>Keluhan:</b> ${escapeHtml(o.keluhan || "-")}</div>
+        <div style="font-size:11.5px;"><b>Resolusi:</b> ${escapeHtml(o.resolusi || "-")}</div>
+        <div style="margin-top:2px;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px;">PART DIGANTI:</div>
+          <div class="rb-parts-box">${partsChips}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const tableRowsHtml = occs.map((o, i) => `
+    <tr>
+      <td class="col-no">${i + 1}</td>
+      <td><b>${escapeHtml(o.no_case || "-")}</b></td>
+      <td style="text-align:center;"><b>Ke-${o.ke}</b></td>
+      <td>${escapeHtml(o.tgl_case || "-")}</td>
+      <td style="font-weight:700;color:var(--accent);">${escapeHtml(o.usia_label || "-")}</td>
+      <td>${_renderCopySclHtml(o.no_scl)}</td>
+      <td style="max-width:220px;white-space:normal;">${escapeHtml(o.keluhan || "-")}</td>
+      <td style="max-width:220px;white-space:normal;">${escapeHtml(o.resolusi || "-")}</td>
+      <td style="max-width:240px;white-space:normal;">${escapeHtml(o.parts_text || "-")}</td>
+      <td>${escapeHtml(o.teknisi || "-")}</td>
+      <td>${escapeHtml(o.status || "-")}</td>
+    </tr>
+  `).join("");
+
+  bodyEl.innerHTML = `
+    <div class="rb-meta-grid">
+      <div class="rb-meta-box"><div class="k">No Seri</div><div class="v">${escapeHtml(row.no_seri)}</div></div>
+      <div class="rb-meta-box"><div class="k">Type / Kategori</div><div class="v">${escapeHtml(row.type_produk)} (${escapeHtml(row.kategori || "-")})</div></div>
+      <div class="rb-meta-box"><div class="k">Pemilik &amp; No HP</div><div class="v">${escapeHtml(row.pemilik)} (${escapeHtml(row.hp || "-")})</div></div>
+      <div class="rb-meta-box"><div class="k">Kota</div><div class="v">${escapeHtml(row.kota || "-")}</div></div>
+      <div class="rb-meta-box"><div class="k">Jumlah Rusak</div><div class="v">${row.repeat_count}x Kerusakan</div></div>
+      <div class="rb-meta-box"><div class="k">Total Usia (Ke-1 → Terakhir)</div><div class="v">${row.total_span_days ?? 0} Hari</div></div>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;">Alur Usia Antar Kerusakan (Ke-1 → Ke-${occs.length})</div>
+      <div class="rb-chain-wrap">${chainHtml}</div>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;">Riwayat Penggantian Part per Kerusakan</div>
+      <div class="rb-occ-list">${cardsHtml}</div>
+    </div>
+    <div class="rb-detail-table-wrap">
+      <table class="clean-table" id="tblRusakBerulangDetail" data-pop-tbl-key="tblRusakBerulangDetail" style="font-size:11.5px;">
+        <thead>
+          <tr class="hdr-titles">
+            <th class="col-no">No</th>
+            <th>No Case</th>
+            <th>Rusak Ke</th>
+            <th>Tgl Case</th>
+            <th>Usia / Jarak</th>
+            <th>No SCL</th>
+            <th>Keluhan</th>
+            <th>Resolusi</th>
+            <th>Part Diganti</th>
+            <th>Teknisi</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>${tableRowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+  _resetModalPopupTableStates("modalRusakBerulang");
+  _attachModalPopupTables("modalRusakBerulang");
+  openModalWithBack("modalRusakBerulang");
 }
 
 document.body.dataset.view = state.activeView || "DASHBOARD";
