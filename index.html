@@ -4380,7 +4380,7 @@ body[data-theme="dark"] .rb-chain-node {
 
 </style>
 </head>
-<body data-view="DASHBOARD">
+<body data-view="DASHBOARD" data-theme="light">
 <div id="appLayout" class="layout sidebar-collapsed">
   <!-- LEFT SLIDER SIDEBAR -->
   <aside class="sidebar no-print">
@@ -7106,6 +7106,7 @@ window.__INLINED_ASSETS__ = {"assets/forms/image1.png": "data:image/png;base64,i
     outputJobOverrides: {},
     outputIncludeBatal: true,
     outputEvRules: { l1: { digits: 1, code: "1" }, l2: { digits: 1, code: "2" }, l3: { digits: 1, code: "3" } },
+    nrTsnCache: { ok: false, no_tsn: "", map: {}, seri_kembali_count: 0, ts: 0, source: "local" },
     pdfFolderConfig: null,
     pdfDirHandles: {},
     _model: null,
@@ -8146,6 +8147,10 @@ function doPost(e) {
     mem.outputJobOverrides = (await idbGet("kv", "outputJobOverrides", {})) || {};
     mem.outputIncludeBatal = true;
     mem.outputEvRules = normalizeEvRulesLocal(await idbGet("kv", "outputEvRules", null));
+    const savedNrTsn = await idbGet("kv", "nrTsnCache", null);
+    if (savedNrTsn && typeof savedNrTsn === "object") {
+      mem.nrTsnCache = { ok: !!savedNrTsn.ok, no_tsn: _u(savedNrTsn.no_tsn), map: (savedNrTsn.map && typeof savedNrTsn.map === "object") ? savedNrTsn.map : {}, seri_kembali_count: Number(savedNrTsn.seri_kembali_count || 0), ts: Number(savedNrTsn.ts || 0), source: _s(savedNrTsn.source || "idb") };
+    }
     mem.pdfFolderConfig = await idbGet("kv", "pdfFolderConfig", null);
     mem.pdfDirHandles = (await idbGet("kv", "pdfDirHandles", {})) || {};
     ensureLocalPdfConfig();
@@ -8904,6 +8909,11 @@ function doPost(e) {
       } else if (caseSpecIdx < 0) {
         colSpecs = [{ c: 9008, l: "NO CASE", val: (x) => _s(x?.rec?.caseNo || x?.noReg || x?.caseNo) }, ...colSpecs];
       }
+      // WIP COMP: keep UPDATE (9003) right after No -> No | UPDATE | NO CASE | ...
+      const updSpecIdx = colSpecs.findIndex((s) => Number(s && s.c) === 9003);
+      if (updSpecIdx > 0) {
+        colSpecs = [colSpecs[updSpecIdx], ...colSpecs.slice(0, updSpecIdx), ...colSpecs.slice(updSpecIdx + 1)];
+      }
       const columns = [];
       for (const spec of colSpecs) columns.push({ col: spec.c, label: spec.l, ...(spec.printOnly ? { print_only: true } : {}), ...(spec.ssOnly ? { ss_only: true } : {}) });
       const rows = list.map((item, idx) => {
@@ -8989,7 +8999,13 @@ function doPost(e) {
         { c: 9, l: "SERI", val: (x) => x.rec.seri },
         { c: 10, l: "NAMA", val: (x) => x.rec.nama },
         { c: 11, l: "KETERANGAN", val: (x) => _u(x.rec.scRemarks) },
-        { c: 12, l: "SERI KEMBALI", val: (x) => finNrKet(x.rec.scRemarks) || x.rec.seriReturn || "" },
+        { c: 12, l: "SERI KEMBALI", val: (x) => {
+          const kRet = finNrKet(x.rec.scRemarks);
+          if (kRet) return kRet;
+          const sKey = _u(x.rec.seri).replace(/^'+/, "").replace(/[^A-Z0-9]/g, "");
+          const gsRet = sKey && mem.nrTsnCache && mem.nrTsnCache.map ? _s(mem.nrTsnCache.map[sKey]) : "";
+          return gsRet || x.rec.seriReturn || "";
+        } },
         { c: 13, l: "STATUS", val: (x) => x.rec.workStatus },
         { c: 14, l: "USIA", val: (x) => x.usia },
         { c: 18, l: "AKSI", val: () => "", cb: true, cbText: true, cbKey: (x) => x.rec.sclNo || x.rec.caseNo },
@@ -10706,6 +10722,10 @@ function doPost(e) {
 
     if (p.startsWith("/api/table/")) {
       const shName = decodeURIComponent(p.slice("/api/table/".length));
+      if (shName === "FBB NR" && _u(mem.siteCode || "TSM") === "TSM") {
+        const forceTsn = ["1", "true", "yes"].includes(String(u.searchParams.get("sync_tsn") || "").toLowerCase());
+        try { await syncNrTsnFromGsheetLocal(forceTsn); } catch {}
+      }
       const tbl = getSheetTableDef(shName);
       const q = _s(u.searchParams.get("q")).toLowerCase();
       const sortCol = u.searchParams.get("sort_col") ? Number(u.searchParams.get("sort_col")) : null;
@@ -10771,6 +10791,14 @@ function doPost(e) {
         page_size: pageSize,
         shapes: [],
         technicians: Array.from(allTechs).sort(),
+        nr_tsn: shName === "FBB NR" ? {
+          ok: !!(mem.nrTsnCache && mem.nrTsnCache.ok),
+          no_tsn: _u(mem.nrTsnCache?.no_tsn),
+          seri_kembali_count: Number(mem.nrTsnCache?.seri_kembali_count || Object.keys(mem.nrTsnCache?.map || {}).length),
+          source: _s(mem.nrTsnCache?.source || "local"),
+          sheet_id: NR_TSN_SHEET_ID_LOCAL,
+          error: _s(mem.nrTsnCache?.error),
+        } : null,
       };
     }
 
@@ -10860,6 +10888,10 @@ function doPost(e) {
         total_rows: rows.length,
         holiday_count: mem.holidays.length,
       };
+    }
+
+    if (p === "/api/fbb_nr/sync_tsn") {
+      return await syncNrTsnFromGsheetLocal(true);
     }
 
     if (p === "/api/gsheet/config") {
@@ -11171,15 +11203,7 @@ function doPost(e) {
         const up = _u(c).replace(/^'+/, "");
         return !up || up === "-" || up === "0" || up.startsWith("ZZ");
       };
-      const fmtPart = (pItem) => {
-        const code = _s(pItem.code);
-        const diag = _s(pItem.diagram);
-        const qty = _s(pItem.qty);
-        if (diag && qty) return `${code} (${diag} x${qty})`;
-        if (diag) return `${code} (${diag})`;
-        if (qty) return `${code} (x${qty})`;
-        return code;
-      };
+      const fmtPart = (pItem) => _s(pItem && pItem.code);
 
       const bySeri = new Map();
       const monthsSet = new Set();
@@ -11269,7 +11293,7 @@ function doPost(e) {
           const pItems = occ.parts || [];
           const partsTxt = pItems.length ? pItems.map(fmtPart).join(", ") : "-";
           if (pItems.length) {
-            partsSumSegs.push(`Ke-${ke}: ` + pItems.map((p) => `${p.code}${p.diagram ? ` (${p.diagram})` : ""}`).join(", "));
+            partsSumSegs.push(`Ke-${ke}: ` + pItems.map((p) => _s(p && p.code)).filter(Boolean).join(", "));
           }
           const { _dt_case, ...rest } = occ;
           return { ...rest, ke, gap_prev_days: gapPrev, age_from_first_days: ageFirst, usia_label: usiaLbl, parts_text: partsTxt };
@@ -12270,6 +12294,176 @@ function doPost(e) {
 
   const DEFAULT_REKAP_PDF_GAS_LOCAL = "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec";
   const DEFAULT_REKAP_PDF_SHEET_ID_LOCAL = "1ApCUWcIiwDfpT4mO5f62lXzvo8rX3dFEbHvq_L_3ZRs";
+  const NR_TSN_SHEET_ID_LOCAL = "1zV-Oc6YyVbfMb_N-TvsBW9_A8XFOwLS5n5EXnWxDvUs";
+
+  function _applyNrTsnGvizPayload(js, sid, sourceTag = "gviz") {
+    if (!js || js.status === "error") return null;
+    const tbl = js.table || {};
+    const colsMeta = Array.isArray(tbl.cols) ? tbl.cols : [];
+    const rawRows = Array.isArray(tbl.rows) ? tbl.rows : [];
+    const colLabels = colsMeta.map((c) => _s(c && (c.label || c.id)));
+    const rowMatrix = rawRows.map((tr) => (tr.c || []).map((cell) => (cell && (cell.f || cell.v)) != null ? _s(cell.f || cell.v) : ""));
+    let hdrLabels = colLabels;
+    let dataStart = 0;
+    if (rowMatrix.length && _u(rowMatrix[0][0]) === "SERI") {
+      hdrLabels = rowMatrix[0];
+      dataStart = 1;
+    } else if (rowMatrix.length > 1 && _u(rowMatrix[1][0]) === "SERI") {
+      hdrLabels = rowMatrix[1];
+      dataStart = 2;
+    }
+    let serIdx = 0, retIdx = 8, tsnIdx = -1;
+    hdrLabels.forEach((lbl, idx) => {
+      const lu = _u(lbl);
+      if (lu === "SERI") serIdx = idx;
+      else if (lu === "NO SERI KEMBALI") retIdx = idx;
+      else if (tsnIdx < 0 && (lu.startsWith("TSN") || lu === "NO TSN" || lu === "NO_TSN")) { tsnIdx = idx; }
+    });
+    if (tsnIdx < 0) tsnIdx = 9;
+    const noTsn = _u(hdrLabels[tsnIdx]);
+    const retMap = {};
+    let retCnt = 0;
+    for (let r = dataStart; r < rowMatrix.length; r++) {
+      const rw = rowMatrix[r];
+      const serRaw = _s(rw[serIdx]).replace(/^'+/, "");
+      const retRaw = _s(rw[retIdx]).replace(/^'+/, "");
+      if (serRaw && retRaw && retRaw !== "0") {
+        const serK = _u(serRaw).replace(/[^A-Z0-9]/g, "");
+        if (serK && !retMap[serK]) {
+          retMap[serK] = retRaw;
+          retCnt++;
+        }
+      }
+    }
+    mem.nrTsnCache = { ok: true, no_tsn: noTsn, map: retMap, seri_kembali_count: retCnt, ts: Date.now(), source: sourceTag, error: "" };
+    idbSet("kv", "nrTsnCache", mem.nrTsnCache).catch(() => {});
+    _polySiteSet("nr_tsn_cache", mem.nrTsnCache).catch(() => {});
+    return { ok: true, no_tsn: noTsn, seri_kembali_count: retCnt, source: sourceTag, sheet_id: sid };
+  }
+
+  function _fetchGvizJsonpBrowser(sid, queryPart, timeoutMs = 7000) {
+    return new Promise((resolve, reject) => {
+      if (typeof document === "undefined" || !document.head) {
+        reject(new Error("DOM tidak tersedia untuk JSONP"));
+        return;
+      }
+      const cbName = `__tsmNrGvizCb_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
+      let settled = false;
+      const script = document.createElement("script");
+      const cleanup = () => {
+        try { delete window[cbName]; } catch { window[cbName] = undefined; }
+        try { script.remove(); } catch {}
+      };
+      const tmr = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(new Error("Timeout membaca data TSN"));
+      }, timeoutMs);
+      window[cbName] = (payload) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(tmr);
+        cleanup();
+        resolve(payload);
+      };
+      script.async = true;
+      script.onerror = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(tmr);
+        cleanup();
+        reject(new Error("Gagal memuat data TSN"));
+      };
+      const tqx = encodeURIComponent(`out:json;responseHandler:${cbName}`);
+      script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sid)}/gviz/tq?tqx=${tqx}&${queryPart}&_ts=${Date.now()}`;
+      document.head.appendChild(script);
+    });
+  }
+
+  async function syncNrTsnFromGsheetLocal(forceRefresh = false) {
+    const curSite = _u(mem.siteCode || "TSM") || "TSM";
+    if (curSite !== "TSM") {
+      return { ok: false, skipped: true, blocked_non_tsm: true, site: curSite, no_tsn: "", seri_kembali_count: 0, sheet_id: NR_TSN_SHEET_ID_LOCAL, error: `Baca Google Sheet TSN khusus site TSM (site aktif: ${curSite}).` };
+    }
+    if (_isPolytronSitesHost()) {
+      const saved = await _polySiteGet("nr_tsn_cache", null);
+      if (saved && typeof saved === "object") {
+        mem.nrTsnCache = { ok: true, no_tsn: _u(saved.no_tsn), map: (saved.map && typeof saved.map === "object") ? saved.map : {}, seri_kembali_count: Number(saved.seri_kembali_count || 0), ts: Number(saved.ts || Date.now()), source: "polySiteData" };
+      }
+      return { ok: !!mem.nrTsnCache?.ok, poly_sites_local: true, no_tsn: _u(mem.nrTsnCache?.no_tsn), seri_kembali_count: Number(mem.nrTsnCache?.seri_kembali_count || 0), source: _hasPolySiteData() ? "polySiteData" : "local", sheet_id: NR_TSN_SHEET_ID_LOCAL };
+    }
+    const nowMs = Date.now();
+    if (!forceRefresh && mem.nrTsnCache && mem.nrTsnCache.ok && (nowMs - Number(mem.nrTsnCache.ts || 0)) < 20000) {
+      return { ok: true, no_tsn: mem.nrTsnCache.no_tsn, seri_kembali_count: mem.nrTsnCache.seri_kembali_count, source: mem.nrTsnCache.source || "cache", sheet_id: NR_TSN_SHEET_ID_LOCAL };
+    }
+    const sid = NR_TSN_SHEET_ID_LOCAL;
+    const isFileProto = typeof window !== "undefined" && window.location && window.location.protocol === "file:";
+    const tryFetchAll = async () => {
+      const urls = [
+        `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sid)}/gviz/tq?tqx=out:json&gid=0&_ts=${nowMs}`,
+        `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sid)}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent("DATA")}&_ts=${nowMs}`,
+      ];
+      let errMsg = "";
+      for (const u of urls) {
+        try {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const tmr = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+          const resp = await fetch(u, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+          if (tmr) clearTimeout(tmr);
+          if (!resp.ok) { errMsg = `HTTP ${resp.status}`; continue; }
+          const raw = await resp.text();
+          const sIdx = raw.indexOf("{");
+          const eIdx = raw.lastIndexOf("}");
+          if (sIdx < 0 || eIdx <= sIdx) continue;
+          const js = JSON.parse(raw.slice(sIdx, eIdx + 1));
+          const applied = _applyNrTsnGvizPayload(js, sid, "gviz");
+          if (applied) return { res: applied };
+        } catch (err) {
+          errMsg = String(err?.message || err);
+        }
+      }
+      return { err: errMsg };
+    };
+    const tryJsonpAll = async () => {
+      let errMsg = "";
+      for (const qp of ["gid=0", `sheet=${encodeURIComponent("DATA")}`]) {
+        try {
+          const js = await _fetchGvizJsonpBrowser(sid, qp, 7000);
+          const applied = _applyNrTsnGvizPayload(js, sid, "gviz_jsonp");
+          if (applied) return { res: applied };
+        } catch (err) {
+          errMsg = String(err?.message || err);
+        }
+      }
+      return { err: errMsg };
+    };
+
+    let lastErr = "Gagal membaca data SO BARANG TSM";
+    if (isFileProto) {
+      const rJsonp = await tryJsonpAll();
+      if (rJsonp.res) return rJsonp.res;
+      if (rJsonp.err) lastErr = rJsonp.err;
+      const rFetch = await tryFetchAll();
+      if (rFetch.res) return rFetch.res;
+      if (rFetch.err) lastErr = rFetch.err;
+    } else {
+      const rFetch = await tryFetchAll();
+      if (rFetch.res) return rFetch.res;
+      if (rFetch.err) lastErr = rFetch.err;
+      const rJsonp = await tryJsonpAll();
+      if (rJsonp.res) return rJsonp.res;
+      if (rJsonp.err) lastErr = rJsonp.err;
+    }
+    return {
+      ok: !!(mem.nrTsnCache && mem.nrTsnCache.ok),
+      no_tsn: _u(mem.nrTsnCache?.no_tsn),
+      seri_kembali_count: Number(mem.nrTsnCache?.seri_kembali_count || 0),
+      source: _s(mem.nrTsnCache?.source || "cache"),
+      sheet_id: sid,
+      error: lastErr === "Failed to fetch" ? "Gagal terhubung (periksa koneksi internet / proxy)" : lastErr,
+    };
+  }
   const _rekapPdfCacheLocal = { ts: 0, rows: [], source: "", ok: false, error: "" };
 
   function _normPdfTokLocal(v) {
@@ -12695,6 +12889,10 @@ function doPost(e) {
       }
       if (!matrix || !matrix.length) return { ok: false, error: "Isi file ReceivableBalances kosong atau tidak valid" };
       return await saveTagihanMatrixLocal(matrix, `Upload Manual (${_s(body.filename) || "ReceivableBalances"})`, Date.now());
+    }
+
+    if (p === "/api/fbb_nr/sync_tsn") {
+      return await syncNrTsnFromGsheetLocal(true);
     }
 
     if (p === "/api/gsheet/config") {
@@ -16778,6 +16976,21 @@ async function manualCheckRekapPdf() {
   showToast(`REKAP PDF SURAT diperbarui (${state.rekapPdf.rows.length} dokumen)`);
 }
 
+async function syncFbbNrTsn() {
+  showToast("Membaca Seri Kembali & NO TSN...");
+  try {
+    const res = await apiPost("/api/fbb_nr/sync_tsn", {});
+    await loadTableData({ resetScroll: false });
+    if (res && res.ok) {
+      showToast(`NO TSN: ${res.no_tsn || "-"} (${res.seri_kembali_count || 0} seri kembali)`);
+    } else {
+      showToast(res?.error || "Gagal membaca data NR");
+    }
+  } catch (err) {
+    showToast("Gagal sinkron data NR");
+  }
+}
+
 async function loadTableData(opts = {}) {
   const q = encodeURIComponent(document.getElementById("tableSearch").value.trim());
   const sortPart = state.sortCol ? `&sort_col=${state.sortCol}&sort_dir=${state.sortDir}` : "";
@@ -16787,7 +17000,13 @@ async function loadTableData(opts = {}) {
   state.tableMeta = d;
 
   document.getElementById("pageTitle").textContent = d.name;
-  document.getElementById("pageSub").textContent = `${d.total.toLocaleString("id-ID")} data aktif`;
+  let subTxt = `${d.total.toLocaleString("id-ID")} data aktif`;
+  if (d.name === "FBB NR" && d.nr_tsn && (d.nr_tsn.no_tsn || d.nr_tsn.ok)) {
+    const tsnPart = d.nr_tsn.no_tsn ? `NO TSN: ${d.nr_tsn.no_tsn}` : "NO TSN: -";
+    const skPart = `Seri Kembali: ${d.nr_tsn.seri_kembali_count || 0}`;
+    subTxt += ` • ${tsnPart} • ${skPart}`;
+  }
+  document.getElementById("pageSub").textContent = subTxt;
 
   const totalPages = Math.max(1, Math.ceil(d.total / d.page_size));
   state.totalPages = totalPages;
@@ -16863,6 +17082,7 @@ async function loadTableData(opts = {}) {
       { label: "Surat Jalan RTR", fn: "openSuratSheet('FORM NR')" },
       { label: "Form Grade", fn: "openSuratSheet('GRADE')" },
       { label: "Form CABO", fn: "openSuratSheet('FORM CABO')" },
+      { label: "↻ Cek TSN/Seri", fn: "syncFbbNrTsn()", cls: "btn-soft" },
       { label: "↻ Cek PDF", fn: "manualCheckRekapPdf()", cls: "btn-soft" },
     ],
     "PRINTED": [
@@ -16882,6 +17102,9 @@ async function loadTableData(opts = {}) {
   if (hasColFilters || state.sortCol || document.getElementById("tableSearch").value.trim()) {
     actHtml += `<button class="btn btn-sm" onclick="resetAllTableFilters()">Reset Filter</button>`;
   }
+  if (d.name === "FBB NR" && d.nr_tsn && d.nr_tsn.no_tsn) {
+    actHtml += `<span id="nrTsnBadge" class="badge info" style="font-size:12px;padding:4px 10px;" title="NO TSN (SO BARANG TSM)">NO TSN: ${escapeHtml(d.nr_tsn.no_tsn)}</span>`;
+  }
   actBox.innerHTML = actHtml;
 
   if (PDF_EYE_SHEETS.has(d.name) && (!state.rekapPdf.lastFetchedAt || (Date.now() - state.rekapPdf.lastFetchedAt) > 20000)) {
@@ -16900,6 +17123,9 @@ async function loadTableData(opts = {}) {
   const tbl = document.getElementById("dataTable");
   tbl.classList.toggle("wip-update-col-hl", !!state.wipUpdateColHighlighted);
   let html = "<thead><tr class='hdr-titles'><th class='col-no' style='width:52px;text-align:center;cursor:default;'>No</th>";
+  if (hasPdfCol) {
+    html += `<th class="col-pdf print-col-hide" title="PDF Surat Jalan / Dokumen">PDF</th>`;
+  }
   d.columns.forEach((col, colIdx) => {
     const isSorted = state.sortCol === col.col;
     const isFiltered = !!state.colFilters[String(col.col)];
@@ -16921,9 +17147,6 @@ async function loadTableData(opts = {}) {
       ? `<label class="tbl-chk-label hdr-chk-label no-print" onclick="event.stopPropagation()" title="Pilih / batalkan semua ceklis"><input type="checkbox" class="hdr-select-all-chk" data-col="${col.col}" data-indet="${!allCbChecked && someCbChecked ? "1" : "0"}" ${allCbChecked ? "checked" : ""} onclick="event.stopPropagation()" onchange="toggleAllTableCheckboxes('${d.name.replace(/'/g, "\\'")}',${col.col},this)" /></label>`
       : "";
     html += `<th class="${cls}" onclick="openColMenu(${col.col}, event)"${dblAttr} title="Klik untuk Urutkan &amp; Filter">${hdrChkHtml}${escapeHtml(col.label)}<span class="no-print" style="opacity:${(sortSym || filtSym) ? 1 : 0.65};font-size:11px;">${sortSym}${filtSym}${dropSym}</span></th>`;
-    if (hasPdfCol && colIdx === 0) {
-      html += `<th class="col-pdf print-col-hide" title="PDF Surat Jalan / Dokumen">PDF</th>`;
-    }
     if (hasMapCol && !mapAfterKota && colIdx === 0) {
       html += `<th class="col-map print-col-hide" title="Buka Lokasi di Google Maps">MAP</th>`;
     }
@@ -16938,6 +17161,15 @@ async function loadTableData(opts = {}) {
   } else {
     d.rows.forEach((rObj, idx) => {
       html += `<tr style="cursor:pointer;" ondblclick="openRowDetailModal(${idx})" title="Klik 2x pada baris untuk melihat detail"><td class="col-no">${startNo + idx + 1}</td>`;
+      if (hasPdfCol) {
+        const typVal = pdfColIdxMap.type ? (rObj.cells[pdfColIdxMap.type]?.display || "") : "";
+        const serVal = pdfColIdxMap.seri ? (rObj.cells[pdfColIdxMap.seri]?.display || "") : "";
+        const sretVal = pdfColIdxMap.seriKembali ? (rObj.cells[pdfColIdxMap.seriKembali]?.display || "") : "";
+        const sclVal = pdfColIdxMap.scl ? (rObj.cells[pdfColIdxMap.scl]?.display || "") : "";
+        const matches = _findRekapPdfsForRow(typVal, serVal, sretVal, sclVal);
+        state.rekapPdf.tableMatches[idx] = matches;
+        html += `<td class="col-pdf print-col-hide" style="text-align:center;" ondblclick="event.stopPropagation()">${_renderPdfEyeCellHtml(idx, matches)}</td>`;
+      }
       const mapAlamatVal = hasMapCol && mapColIdxMap.alamat ? (rObj.cells[mapColIdxMap.alamat]?.display || "") : "";
       const mapKotaVal = hasMapCol && mapColIdxMap.kota ? (rObj.cells[mapColIdxMap.kota]?.display || "") : "";
       const mapTdHtml = hasMapCol ? `<td class="col-map print-col-hide" style="text-align:center;" onclick="event.stopPropagation()" ondblclick="event.stopPropagation()">${_renderMapPinCellHtml(mapAlamatVal, mapKotaVal)}</td>` : "";
@@ -16975,15 +17207,6 @@ async function loadTableData(opts = {}) {
           html += `<td class="wip-updte-cell col-wip-update ${isDblHl ? "is-upd-dbl" : ""} ${tdPrintCls}" data-scl="${escapeHtml(sclKey)}" title="${escapeHtml(tip)}" onclick="event.stopPropagation();openWipCompUpdteCell(${idx}, event && event.detail >= 2)" ondblclick="event.stopPropagation();openWipCompUpdteCell(${idx}, true)">${inner}</td>`;
         } else {
           html += `<td class="${tdPrintCls}" title="${escapeHtml(disp)}">${content}</td>`;
-        }
-        if (hasPdfCol && colIdx === 0) {
-          const typVal = pdfColIdxMap.type ? (rObj.cells[pdfColIdxMap.type]?.display || "") : "";
-          const serVal = pdfColIdxMap.seri ? (rObj.cells[pdfColIdxMap.seri]?.display || "") : "";
-          const sretVal = pdfColIdxMap.seriKembali ? (rObj.cells[pdfColIdxMap.seriKembali]?.display || "") : "";
-          const sclVal = pdfColIdxMap.scl ? (rObj.cells[pdfColIdxMap.scl]?.display || "") : "";
-          const matches = _findRekapPdfsForRow(typVal, serVal, sretVal, sclVal);
-          state.rekapPdf.tableMatches[idx] = matches;
-          html += `<td class="col-pdf print-col-hide" style="text-align:center;" ondblclick="event.stopPropagation()">${_renderPdfEyeCellHtml(idx, matches)}</td>`;
         }
         if (hasMapCol && !mapAfterKota && colIdx === 0) {
           html += mapTdHtml;
@@ -22266,8 +22489,11 @@ function toggleTheme() {
 }
 
 (function initThemeOnLoad() {
-  let saved = "dark";
-  try { saved = localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark"; } catch {}
+  let saved = "light";
+  try {
+    const lsVal = localStorage.getItem(THEME_STORAGE_KEY);
+    saved = lsVal === "dark" ? "dark" : "light";
+  } catch {}
   applyTheme(saved, false);
 })();
 
@@ -24777,7 +25003,7 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
       lbl: isTech && m.up !== "TEKNISI" ? "TEKNISI" : m.lbl,
       up: isTech ? "TEKNISI" : m.up,
       isNo: m.th.classList.contains("col-no") || /^NO\.?$/.test(m.up),
-      isUsia: m.th.classList.contains("col-usia") || /\bUSIA\b|^UMUR$/i.test(m.up),
+      isUsia: !/USIA RUSAK BERULANG/i.test(m.up) && (m.th.classList.contains("col-usia") || /\bUSIA\b|^UMUR$/i.test(m.up)),
       isTech,
     });
   });
@@ -24826,14 +25052,19 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
     } else if (entry.isUsia) {
       colFixed.push(58);
       colWeights.push(0);
+    } else if (/^(JML\.?\s*RUSAK|JUMLAH\s*RUSAK)$/i.test(entry.up)) {
+      colFixed.push(54);
+      colWeights.push(0);
     } else if (/^(DK\/LK|LK\/DK)$/i.test(entry.up)) {
       colFixed.push(52);
       colWeights.push(0);
     } else {
       colFixed.push(0);
-      if (/\b(ALAMAT|KELUHAN|KERUSAKAN|KETERANGAN)\b/.test(entry.up)) colWeights.push(1.85);
-      else if (/\b(NO\.?\s*(CASE|SCL|PENDAFTARAN|PENDAFATARAN)|NAMA)\b/.test(entry.up)) colWeights.push(1.3);
-      else if (/\b(TYPE|TIPE|SERI|LAYANAN|TEKNISI|KELURAHAN|KECAMATAN|KOTA)\b/.test(entry.up)) colWeights.push(1.1);
+      if (/USIA RUSAK BERULANG|DURASI RUSAK/i.test(entry.up)) colWeights.push(2.15);
+      else if (/\b(ALAMAT|KELUHAN|KERUSAKAN|KETERANGAN|PART DIGANTI)\b/.test(entry.up)) colWeights.push(1.85);
+      else if (/\b(NO\.?\s*(CASE|SCL|PENDAFTARAN|PENDAFATARAN)|NAMA)\b/.test(entry.up)) colWeights.push(1.25);
+      else if (/^TGL\b/.test(entry.up)) colWeights.push(0.85);
+      else if (/\b(TYPE|TIPE|SERI|LAYANAN|TEKNISI|KELURAHAN|KECAMATAN|KOTA)\b/.test(entry.up)) colWeights.push(1.0);
       else colWeights.push(1.0);
     }
   });
@@ -24868,7 +25099,7 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
       rowCells.push({
         text: txt,
         badge: (entry.isTech || isDailyMatrix) ? null : _snapBadgePalette(td),
-        center: entry.isNo || entry.isUsia || isCenteredDaily || /^(DK\/LK|LK\/DK)$/i.test(entry.up),
+        center: entry.isNo || entry.isUsia || isCenteredDaily || /^(DK\/LK|LK\/DK|JML\.?\s*RUSAK|JUMLAH\s*RUSAK)$/i.test(entry.up),
       });
     }
     rows.push(rowCells);
@@ -24996,7 +25227,7 @@ function _buildTableSnapshotCanvas(tbl, titleText) {
       y += meta.h;
     }
   }
-  return { canvas: cv, headers, rowCount: rows.length, yellowRows: rowYellowFlags, sampleRows: rows.slice(0, 5).map((r) => r.map((c) => c.text)), lastRow: rows.length ? rows[rows.length - 1].map((c) => c.text) : [] };
+  return { canvas: cv, headers, colWidths: colW.map((w) => Math.round(w)), rowCount: rows.length, yellowRows: rowYellowFlags, sampleRows: rows.slice(0, 5).map((r) => r.map((c) => c.text)), lastRow: rows.length ? rows[rows.length - 1].map((c) => c.text) : [] };
 }
 
 async function _copyCanvasPngToClipboard(canvas) {
@@ -25075,6 +25306,7 @@ async function captureViewScreenshotToClipboard(btnEl) {
     method: res.method,
     titleText,
     headers: built.headers,
+    colWidths: built.colWidths || [],
     rowCount: built.rowCount,
     yellowRows: built.yellowRows || [],
     sampleRows: built.sampleRows,
@@ -25108,6 +25340,7 @@ async function captureOutputHarianScreenshotToClipboard(btnEl) {
     method: res.method,
     titleText,
     headers: built.headers,
+    colWidths: built.colWidths || [],
     rowCount: built.rowCount,
     sampleRows: built.sampleRows,
     lastRow: built.lastRow,
@@ -27558,9 +27791,7 @@ function _ensureRusakBerulangViewDom() {
         <button type="button" id="rbResetBtn" class="btn btn-sm" style="display:none;" onclick="resetRusakBerulangFilter()">Reset Filter</button>
       </div>
       <div class="bar-group">
-        <button type="button" class="btn btn-soft btn-sm" onclick="loadRusakBerulangData()">↻ Refresh</button>
         <button type="button" class="btn btn-soft btn-sm" onclick="captureViewScreenshotToClipboard(this)" title="Salin gambar tabel ke clipboard">📷 Kamera</button>
-        <button type="button" class="btn btn-soft btn-sm" onclick="window.print()">🖨 Cetak</button>
       </div>
     </div>
     <div class="rb-scroll">
@@ -27580,8 +27811,8 @@ function _ensureRusakBerulangViewDom() {
                 <th>Type</th>
                 <th>Pemilik</th>
                 <th>Kota</th>
-                <th style="text-align:center;">Jml Rusak</th>
-                <th>Usia Rusak Berulang</th>
+                <th style="width:54px;text-align:center;">Jml Rusak</th>
+                <th style="min-width:190px;">Usia Rusak Berulang</th>
                 <th>Part Diganti</th>
                 <th>Tgl Ke-1</th>
                 <th>Tgl Terakhir</th>
@@ -27755,9 +27986,7 @@ function openRusakBerulangDetail(rowIdx) {
     const parts = Array.isArray(o.parts) ? o.parts : [];
     const partsChips = parts.length
       ? parts.map((p) => {
-          const desc = p.diagram ? ` • ${p.diagram}` : "";
-          const qTxt = p.qty ? ` (x${p.qty})` : "";
-          return `<span class="rb-part-chip">${escapeHtml(p.code)}${escapeHtml(desc)}${escapeHtml(qTxt)}</span>`;
+          return `<span class="rb-part-chip">${escapeHtml(p.code)}</span>`;
         }).join("")
       : `<span class="rb-part-empty">Tidak ada penggantian part tercatat (hanya jasa/pengecekan)</span>`;
     return `
