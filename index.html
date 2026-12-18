@@ -14778,7 +14778,12 @@ function _pushHistory(viewState, pushHist) {
   }
   try {
     if (window.location.protocol !== "file:") {
-      history.pushState(viewState, "", viewState.view === "DASHBOARD" ? "#dashboard" : `#${encodeURIComponent(viewState.view + ":" + viewState.table)}`);
+      const hashUrl = viewState.view === "DASHBOARD" ? "#dashboard" : `#${encodeURIComponent(viewState.view + ":" + viewState.table)}`;
+      if (history.state && history.state.modal) {
+        history.replaceState(viewState, "", hashUrl);
+      } else {
+        history.pushState(viewState, "", hashUrl);
+      }
     }
   } catch {}
 }
@@ -15030,7 +15035,7 @@ function _requireMenuPassword(viewKey, onSuccess) {
     const val = (document.getElementById("pswGateInp")?.value || "").trim();
     if (val === "111111") {
       _protectedUnlocked.add(viewKey);
-      closeModalWithBack("modalPswGate");
+      closeModalWithBack("modalPswGate", true);
       onSuccess();
     } else {
       if (err) err.style.display = "block";
@@ -15095,16 +15100,18 @@ function openModalWithBack(id) {
   } catch {}
 }
 
-function closeModalWithBack(id) {
+function closeModalWithBack(id, skipHistoryBack = false) {
   closeColMenu();
   const el = document.getElementById(id);
   if (el) el.classList.remove("open");
   _syncGlobalSearchHighlight();
-  try {
-    if (window.location.protocol !== "file:" && history.state && history.state.modal === id) {
-      window.history.back();
-    }
-  } catch {}
+  if (!skipHistoryBack) {
+    try {
+      if (window.location.protocol !== "file:" && history.state && history.state.modal === id) {
+        window.history.back();
+      }
+    } catch {}
+  }
 }
 
 function goBack() {
@@ -26978,7 +26985,7 @@ async function jumpToGlobalSearchResult(idx, overrideMenu = "") {
     return (!s || s === "-") ? "" : s;
   };
   const jumpQuery = pickVal(item.jump_query) || pickVal(item.no_case) || pickVal(item.no_scl) || pickVal(item.no_invoice) || pickVal(item.pemilik);
-  closeModalWithBack("modalGlobalSearch");
+  closeModalWithBack("modalGlobalSearch", true);
   if (targetMenu === "TAGIHAN" || targetMenu === "TAGIHAN INVOICE") {
     await openTagihanInvoiceView(true, {
       initialQuery: jumpQuery,
